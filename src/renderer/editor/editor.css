@@ -1,0 +1,104 @@
+/* Node editor (React Flow) — dark theme to match the app */
+.react-flow { --xy-background-color: #151515; --xy-edge-stroke: #888; --xy-minimap-background-color: #1b1b1b; }
+.react-flow__node { font: 12px system-ui, sans-serif; color: #ddd; }
+.react-flow__node-av, .react-flow__node-group { padding: 0; border: 0; background: none; box-shadow: none; }
+
+.av-node { width: 250px; background: #262626; border: 1px solid #3a3a3a; border-radius: 6px; box-shadow: 0 2px 8px #0006; }
+.av-node.selected { border-color: #6af; box-shadow: 0 0 0 1px #6af, 0 2px 8px #0006; }
+.av-node .head { position: relative; display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px 0 4px; background: #303030; border-radius: 6px 6px 0 0; cursor: grab; }
+.av-node.collapsed .head { border-radius: 6px; }
+.av-node .title { flex: 1; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.av-node .fold { width: 20px; height: 20px; padding: 0; border: 0; border-radius: 4px; background: none; color: #aaa; cursor: pointer; }
+.av-node .fold:hover { background: #3c3c3c; color: #fff; }
+.av-node .dot { width: 8px; height: 8px; border-radius: 50%; background: #555; }
+.av-node .dot.err { background: #f33; box-shadow: 0 0 6px #f33; }
+.av-node.collapsed .head .react-flow__handle { top: 50%; }
+
+.av-node .slots { display: flex; justify-content: space-between; padding: 4px 0; }
+.av-node .slot { position: relative; height: 20px; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.av-node .slot.in { padding-left: 12px; color: #bbb; }
+.av-node .slot.out { padding-right: 12px; justify-content: flex-end; color: #bbb; }
+.av-node .meter { position: absolute; right: 12px; bottom: 1px; height: 2px; background: #6cf; }
+.react-flow__handle { width: 10px; height: 10px; border: 2px solid #262626; }
+/* connection kinds: the wires' colours (editor/kinds.ts), plus a shape each so they read without colour:
+   picture / signal round, sound a hollow ring, trigger a square, beat count a diamond */
+.react-flow__handle.h-picture { background: #E69F00; }
+.react-flow__handle.h-sound { background: #151515; border: 3px solid #009E73; }
+.react-flow__handle.h-signal { background: #56B4E9; }
+.react-flow__handle.h-trigger { background: #CC79A7; border-radius: 1px; }
+.react-flow__handle.h-count { background: #F0E442; border-radius: 1px; rotate: 45deg; }
+
+.av-node .widgets { display: flex; flex-direction: column; gap: 4px; padding: 4px 8px 8px; }
+.w-slider { position: relative; height: 22px; background: #1c1c1c; border: 1px solid #3a3a3a; border-radius: 4px; overflow: hidden; }
+.w-slider .fill { position: absolute; inset: 0 auto 0 0; border-radius: 3px 0 0 3px; background: #4a5a70; pointer-events: none; }
+.w-slider .marker { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #fc3; pointer-events: none; }
+.w-slider .txt { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px #000; }
+.w-slider input[type='range'] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+.w-slider:has(input:focus-visible) { outline: 2px solid #6af; }
+.w-combo, .w-toggle, .w-text { display: flex; align-items: center; gap: 6px; height: 24px; }
+.w-combo .name, .w-toggle span, .w-text span { color: #aaa; white-space: nowrap; }
+.w-combo select { flex: 1; min-width: 0; height: 22px; background: #1c1c1c; color: #ddd; border: 1px solid #3a3a3a; border-radius: 4px; font: inherit; }
+.w-toggle { justify-content: space-between; }
+.w-toggle input { appearance: none; width: 30px; height: 16px; border-radius: 8px; background: #444; position: relative; cursor: pointer; margin: 0; }
+.w-toggle input::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #bbb; transition: left 0.1s; }
+.w-toggle input:checked { background: #4a6a98; }
+.w-toggle input:checked::after { left: 16px; background: #fff; }
+.w-text input { flex: 1; min-width: 0; height: 20px; background: #1c1c1c; color: #ddd; border: 1px solid #3a3a3a; border-radius: 4px; font: inherit; padding: 0 6px; }
+.w-button { height: 24px; background: #333; color: #ddd; border: 1px solid #444; border-radius: 4px; font: inherit; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.w-button:hover { background: #3d3d3d; }
+.w-custom { display: block; width: 100%; cursor: pointer; }
+.w-combo select:focus-visible, .w-toggle input:focus-visible, .w-text input:focus-visible, .w-button:focus-visible, .av-node .fold:focus-visible { outline: 2px solid #6af; outline-offset: 1px; }
+.inline-edit { position: absolute; inset: 0; z-index: 2; width: 100%; box-sizing: border-box; background: #111; color: #fff; border: 1px solid #6af; border-radius: 4px; font: inherit; padding: 0 6px; }
+.av-node .head .inline-edit { position: static; flex: 1; height: 20px; }
+
+.av-group { width: 100%; height: 100%; box-sizing: border-box; background: #6af1; border: 1px solid #6af5; border-radius: 8px; }
+.av-group.selected { border-color: #6af; }
+.av-group .grp-title { padding: 8px 12px; font-weight: 600; color: #9bd; cursor: grab; }
+.av-group .inline-edit { position: static; margin: 6px; width: calc(100% - 12px); height: 24px; }
+.grp-handle { width: 10px !important; height: 10px !important; background: #6af !important; border: 0 !important; }
+.grp-line { border-color: #6af !important; }
+
+.add-menu { position: fixed; z-index: 1000; width: 220px; max-height: 340px; display: flex; flex-direction: column; background: #262626; border: 1px solid #444; border-radius: 6px; box-shadow: 0 6px 20px #000a; font: 13px system-ui, sans-serif; overflow: hidden; }
+.add-menu input { margin: 6px; padding: 5px 8px; background: #1a1a1a; color: #ddd; border: 1px solid #444; border-radius: 4px; font: inherit; }
+.add-menu .list { overflow: auto; padding-bottom: 6px; }
+.add-menu .cat { padding: 6px 10px 2px; color: #888; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+.add-menu button { display: block; width: 100%; padding: 5px 16px; text-align: left; background: none; color: #ddd; border: 0; font: inherit; cursor: pointer; }
+.add-menu button:hover, .add-menu button:focus-visible { background: #3d4a60; outline: none; }
+.add-menu .empty { padding: 8px 12px; color: #888; }
+
+/* wires: hover thickens, selected is white + glow (colour from the inline stroke), ends are grabbable */
+.react-flow__edge .wire { stroke-width: 2; transition: stroke-width 0.08s; }
+.react-flow__edge:hover .wire { stroke-width: 3.5; }
+.react-flow__edge .wire.selected { stroke-width: 4; }
+.wire-delete { position: absolute; pointer-events: all; width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 2px solid #fff; background: #c33; color: #fff; font: bold 14px/1 system-ui; cursor: pointer; box-shadow: 0 2px 6px #000a; }
+.wire-delete:hover { background: #e44; }
+.wire-delete:focus-visible { outline: 2px solid #6af; outline-offset: 2px; }
+/* reconnect anchors at a wire's ends: invisible until the wire is hovered or selected, then a white grab-dot */
+.react-flow__edgeupdater { cursor: grab; fill: transparent; stroke: none; }
+/* the grab area stays the anchor's full radius; what you see is a small dot in its middle (gradient in index.html) */
+.react-flow__edge:hover .react-flow__edgeupdater, .react-flow__edge.selected .react-flow__edgeupdater { fill: url(#grab-dot); }
+/* a connected input lets the pointer through to its wire's end (grab = move / unplug that wire) */
+.react-flow__handle.target.connected { pointer-events: none; }
+.react-flow__handle.source, .react-flow__handle.target:not(.connected) { cursor: crosshair; }
+.drag-hint { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 10; padding: 6px 12px; border-radius: 6px; background: #000c; color: #fff; font: 13px system-ui; pointer-events: none; white-space: nowrap; }
+
+/* slider reset: ↺ shows on hover when the value isn't the default; right-click menu */
+.w-slider { overflow: visible; }
+.w-slider .reset { position: absolute; right: 2px; top: 2px; bottom: 2px; z-index: 1; width: 18px; padding: 0; border: 0; border-radius: 3px; background: #000a; color: #fff; font-size: 12px; line-height: 1; cursor: pointer; display: none; }
+.w-slider:hover .reset.changed, .w-slider .reset.changed:focus-visible { display: block; }
+.w-slider .reset:hover { background: #3d4a60; }
+.slider-menu { position: absolute; top: 100%; left: 0; right: 0; z-index: 20; display: flex; flex-direction: column; background: #262626; border: 1px solid #444; border-radius: 6px; box-shadow: 0 6px 20px #000a; overflow: hidden; }
+.slider-menu button { padding: 6px 10px; text-align: left; background: none; color: #ddd; border: 0; font: inherit; cursor: pointer; }
+.slider-menu button:hover, .slider-menu button:focus-visible { background: #3d4a60; outline: none; }
+/* a selected wire is raised to z 1000 (React Flow, so its grab-dot wins); keep its × above it or the wire eats the click */
+.react-flow__edgelabel-renderer { z-index: 1001; }
+
+/* Custom shader node: wider, with a code box */
+.av-node.t-sources-Custom-shader { width: 440px; }
+.w-code { width: 100%; min-height: 220px; box-sizing: border-box; resize: vertical; background: #141414; color: #cfe; border: 1px solid #3a3a3a; border-radius: 4px; font: 11px/1.45 ui-monospace, Menlo, monospace; padding: 6px; tab-size: 2; }
+.w-code:focus-visible { outline: 2px solid #6af; }
+.w-info { font: 11px/1.4 ui-monospace, Menlo, monospace; color: #8c8; white-space: pre-wrap; word-break: break-word; }
+.w-info.err { color: #f77; }
+/* controls on the phone remote: a blue bar at their left edge */
+.w-remote { position: relative; display: flex; flex-direction: column; }
+.on-remote { box-shadow: -3px 0 0 #6af; }

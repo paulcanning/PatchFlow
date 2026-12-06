@@ -1,0 +1,867 @@
+<!doctype html>
+<!--
+  PatchFlow website: one self-contained page (plus the screenshots in img/).
+  Before publishing, find-and-replace  YOUR-USERNAME/patchflow  with your GitHub "user/repo".
+  Downloads: attach the DMGs and zips from `npm run dist` to a GitHub release. Each button links to the latest release,
+  and the script at the bottom swaps in the direct file link by matching the end of the file name
+  (…-mac-arm64.dmg, …-mac-arm64.zip, …-mac-x64.dmg, …-mac-x64.zip), so versioned names work.
+  To host it: GitHub repo › Settings › Pages › Deploy from a branch › /docs.
+-->
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PatchFlow</title>
+  <meta name="description" content="PatchFlow: audio-reactive visuals, patched together. A free node-based VJ app for macOS: wire audio, video and generators through shader effects onto any screen." />
+  <meta property="og:title" content="PatchFlow" />
+  <meta property="og:description" content="Audio-reactive visuals, patched together. Free for macOS." />
+  <meta property="og:image" content="img/editor.jpg" />
+  <link rel="icon" type="image/png" href="img/favicon.png" />
+  <link rel="apple-touch-icon" href="img/icon.png" />
+  <style>
+    :root {
+      --bg: #101012;
+      --bg2: #17171a;
+      --card: #1c1c20;
+      --line: #2c2c33;
+      --text: #e6e6ea;
+      --dim: #9a9aa6;
+      --blue: #66aaff;
+      --orange: #ffa53d;
+      --pink: #ff4fd8;
+      --cyan: #3fe8ff;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 72px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--blue);
+    }
+
+    a:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 3px;
+      border-radius: 6px;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    @media (max-width: 600px) {
+      .wrap {
+        padding: 0 16px;
+      }
+    }
+
+    /* nav */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #101012d9;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    nav .wrap {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      height: 60px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--text);
+      text-decoration: none;
+      letter-spacing: 0.01em;
+    }
+
+    .logo img {
+      width: 32px;
+      height: 32px;
+    }
+
+    nav ul {
+      display: flex;
+      gap: 22px;
+      margin: 0 0 0 auto;
+      padding: 0;
+      list-style: none;
+    }
+
+    nav ul a {
+      color: var(--dim);
+      text-decoration: none;
+      font-size: 15px;
+    }
+
+    nav ul a:hover {
+      color: var(--text);
+    }
+
+    @media (max-width: 640px) {
+      nav ul li.opt {
+        display: none;
+      }
+    }
+
+    /* hero */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 96px 0 72px;
+      text-align: center;
+    }
+
+    #scope {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .hero::after {
+      /* fade the animation into the page */
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, transparent 30%, var(--bg) 78%);
+      pointer-events: none;
+    }
+
+    .hero .wrap {
+      position: relative;
+      z-index: 1;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(44px, 9vw, 84px);
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+    }
+
+    .grad {
+      background: linear-gradient(90deg, var(--cyan), var(--blue) 40%, var(--pink));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .tagline {
+      margin: 18px auto 0;
+      max-width: 640px;
+      font-size: clamp(18px, 2.4vw, 22px);
+      color: var(--dim);
+    }
+
+    .cta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 36px;
+    }
+
+    .btn {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 220px;
+      padding: 13px 22px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+      transition: transform 0.15s, background 0.15s, border-color 0.15s;
+    }
+
+    .btn small {
+      font-weight: 400;
+      color: var(--dim);
+      font-size: 13px;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: #45454f;
+      background: #232328;
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, #2f6fe0, #8a3fe0);
+      border-color: transparent;
+    }
+
+    .btn.primary small {
+      color: #dfe6ff;
+    }
+
+    .btn.primary:hover {
+      background: linear-gradient(135deg, #3b7af0, #9a4ff0);
+    }
+
+    .fine {
+      margin-top: 16px;
+      font-size: 14px;
+      color: var(--dim);
+    }
+
+    .shot {
+      margin: 56px auto 0;
+      max-width: 1040px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      overflow: hidden;
+      box-shadow: 0 30px 80px #000a, 0 0 0 1px #ffffff08;
+    }
+
+    .shot img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* sections */
+    section {
+      padding: 88px 0;
+    }
+
+    section.alt {
+      background: var(--bg2);
+      border-block: 1px solid var(--line);
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: clamp(30px, 4.5vw, 42px);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .lead {
+      margin: 0 0 44px;
+      max-width: 680px;
+      color: var(--dim);
+      font-size: 18px;
+    }
+
+    h3 {
+      margin: 0 0 6px;
+      font-size: 18px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      padding: 22px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--dim);
+      font-size: 15px;
+    }
+
+    .icon {
+      display: inline-grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      margin-bottom: 14px;
+      border-radius: 10px;
+      background: #26262c;
+      font-size: 19px;
+    }
+
+    /* gallery */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+      gap: 14px;
+    }
+
+    figure {
+      margin: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #000;
+    }
+
+    figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+
+    figcaption {
+      padding: 10px 14px;
+      font-size: 14px;
+      color: var(--dim);
+      background: var(--card);
+    }
+
+    figcaption b {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* quick start */
+    .steps {
+      counter-reset: step;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 14px;
+    }
+
+    .steps>li {
+      counter-increment: step;
+      position: relative;
+      padding: 20px 22px 20px 72px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+
+    .steps>li::before {
+      content: counter(step);
+      position: absolute;
+      left: 22px;
+      top: 19px;
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2f6fe0, #8a3fe0);
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .steps p {
+      margin: 4px 0 0;
+      color: var(--dim);
+    }
+
+    .steps ul {
+      margin: 8px 0 0;
+      padding-left: 20px;
+      color: var(--dim);
+    }
+
+    .qs-head {
+      margin: 56px 0 16px;
+      font-size: 22px;
+    }
+
+    .qs-head:first-of-type {
+      margin-top: 0;
+    }
+
+    kbd {
+      display: inline-block;
+      padding: 1px 7px;
+      border: 1px solid #3a3a44;
+      border-bottom-width: 2px;
+      border-radius: 6px;
+      background: #24242a;
+      font: 13px/1.5 ui-monospace, Menlo, monospace;
+      color: var(--text);
+    }
+
+    b.ui {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .wire {
+      display: inline-block;
+      width: 26px;
+      height: 3px;
+      border-radius: 2px;
+      vertical-align: middle;
+      margin-right: 4px;
+    }
+
+    .note {
+      margin-top: 14px;
+      padding: 14px 18px;
+      border-left: 3px solid var(--orange);
+      background: #2a2117;
+      border-radius: 0 10px 10px 0;
+      color: #e8d9c4;
+      font-size: 15px;
+    }
+
+    .patch {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    .patch span {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #26262c;
+      border: 1px solid #34343c;
+      color: var(--text);
+    }
+
+    .patch i {
+      font-style: normal;
+      color: var(--dim);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px;
+    }
+
+    th,
+    td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--dim);
+      font-weight: 500;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+
+    .two {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+      gap: 16px;
+    }
+
+    /* downloads */
+    .dl {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+      gap: 16px;
+    }
+
+    .dl .card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .dl .card.rec {
+      border-color: #4a5fa0;
+      box-shadow: 0 0 0 1px #4a5fa055;
+    }
+
+    .badge {
+      display: none;
+      margin-left: 8px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: #2f4f99;
+      color: #dfe6ff;
+      font-size: 12px;
+      font-weight: 600;
+      vertical-align: 2px;
+    }
+
+    .rec .badge {
+      display: inline-block;
+    }
+
+    .dl .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .dl .btn {
+      min-width: 0;
+      flex: 1;
+    }
+
+    footer {
+      padding: 40px 0 56px;
+      color: var(--dim);
+      font-size: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    footer .wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 28px;
+      align-items: center;
+    }
+
+    footer a {
+      color: var(--dim);
+    }
+
+    footer a:hover {
+      color: var(--text);
+    }
+  </style>
+</head>
+
+<body>
+  <nav aria-label="Main">
+    <div class="wrap">
+      <a class="logo" href="#top" aria-label="PatchFlow home">
+        <img src="img/icon.png" width="32" height="32" alt="" />
+        PatchFlow
+      </a>
+      <ul>
+        <li class="opt"><a href="#features">Features</a></li>
+        <li><a href="#quick-start">Quick start</a></li>
+        <li><a href="#download">Download</a></li>
+        <li class="opt"><a href="https://github.com/YOUR-USERNAME/patchflow">GitHub</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main id="top">
+    <header class="hero">
+      <canvas id="scope" aria-hidden="true"></canvas>
+      <div class="wrap">
+        <h1><span class="grad">PatchFlow</span></h1>
+        <p class="tagline">Audio-reactive visuals, patched together. Wire sound, video and generators through shader effects and onto any screen, live.</p>
+        <div class="cta">
+          <a class="btn primary" data-arch="arm64" href="https://github.com/YOUR-USERNAME/patchflow/releases/latest" data-asset="mac-arm64.dmg">
+            Download for Mac<small>Apple Silicon · M1 and later</small>
+          </a>
+          <a class="btn" data-arch="x64" href="https://github.com/YOUR-USERNAME/patchflow/releases/latest" data-asset="mac-x64.dmg">
+            Download for Intel Mac<small>x86-64</small>
+          </a>
+        </div>
+        <p class="fine">Free<span id="version"></span> · macOS 12 Monterey or later · <a href="#quick-start">Quick start guide</a></p>
+        <div class="shot">
+          <img src="img/editor.jpg" width="1600" height="972" alt="The PatchFlow editor: an Audio In node's bass, scaled by a Map node, drives the zoom of a Feedback effect on a ring Shape, through Glow into an Output, with a live preview in the corner." />
+        </div>
+      </div>
+    </header>
+
+    <section id="features" class="alt">
+      <div class="wrap">
+        <h2>A visual instrument for your music</h2>
+        <p class="lead">Every slider has an input. Plug the bass into a shape's size, the beat into a strobe, a MIDI fader into a crossfade, and see exactly what drives what.</p>
+        <div class="grid">
+          <div class="card"><div class="icon" aria-hidden="true">🎛</div>
+            <h3>Node editor</h3>
+            <p>Drag wires between nodes to build a patch. Orange wires carry images, blue wires carry signals. It has auto-arrange, groups, copy and paste, and undo for everything.</p>
+          </div>
+          <div class="card"><div class="icon" aria-hidden="true">🔊</div>
+            <h3>Hears everything</h3>
+            <p>Mic, line-in or audio files with a waveform scrubber. Get level, bass, mid and high, kicks, onsets, brightness, the note being played, any frequency band, plus a BPM clock that locks to the beat.</p>
+          </div>
+          <div class="card"><div class="icon" aria-hidden="true">✨</div>
+            <h3>36 shader effects</h3>
+            <p>Glow, feedback tunnels, echo, datamosh, pixel sort, infinite Droste zoom, kaleidoscope, chromatic aberration, CRT, VHS, halftone, ASCII, slit-scan and more. Chain as many as you like.</p>
+          </div>
+          <div class="card"><div class="icon" aria-hidden="true">🧊</div>
+            <h3>2D and 3D</h3>
+            <p>Shapes, waves, text, noise fields, oscilloscopes, Lissajous and spirograph curves, SVG drawings traced like a scope beam, strange attractors, fractals, Game of Life and reaction-diffusion, Rutt-Etra scanlines, spectrograms, 3D objects with repeat layouts, your own glTF, OBJ and STL models, 50,000-particle systems, and red/cyan anaglyph for 3D glasses.</p>
+          </div>
+          <div class="card"><div class="icon" aria-hidden="true">🎞</div>
+            <h3>Your media</h3>
+            <p>Video files, cameras, screen and window capture, images, animated GIFs, SVG stencils and image sequences, all scrubbable by the music. Step through lyrics line by line, or paste in a Shadertoy shader.</p>
+          </div>
+          <div class="card"><div class="icon" aria-hidden="true">🖥</div>
+            <h3>Any screen</h3>
+            <p>Output to a window or fullscreen on any display, with corner-pin warp for projection mapping. Record to video, or send to OBS and Resolume over Syphon.</p>
+          </div>
+          <div class="card"><div class="icon" aria-hidden="true">🎹</div>
+            <h3>Play it live</h3>
+            <p>MIDI-learn any slider, and paint patterns into a step sequencer that locks to the beat. Eight snapshots per scene store whole looks and morph between them, recalled with a key, even from a fullscreen output.</p>
+          </div>
+          <div class="card"><div class="icon" aria-hidden="true">💾</div>
+            <h3>Scenes and examples</h3>
+            <p>Save scenes as .patchflow files and double-click them to open. Autosave brings back your last session, and seven built-in examples show you how things are wired.</p>
+          </div>
+          <div class="card"><div class="icon" aria-hidden="true">📱</div>
+            <h3>Phone and browser</h3>
+            <p>Scan a QR code and your phone becomes a remote: big sliders, buttons and snapshot pads for the controls you choose. Stream any output at up to 1080p60 to a browser on another device on your network: a tablet, a TV, the laptop running the projector.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="gallery">
+      <div class="wrap">
+        <h2>Straight from the examples</h2>
+        <p class="lead">Each of these is a built-in example scene reacting to music, captured straight from the app.</p>
+        <div class="gallery">
+          <figure><img src="img/ring.jpg" width="960" height="540" loading="lazy" alt="A ring of glowing cyan 3D boxes, each sized by its own frequency band." />
+            <figcaption><b>3D spectrum ring</b>: 32 boxes, bass to treble</figcaption>
+          </figure>
+          <figure><img src="img/scope.jpg" width="960" height="540" loading="lazy" alt="A glowing cyan oscilloscope trace of the left and right channels." />
+            <figcaption><b>Neon oscilloscope</b>: stereo as a trace</figcaption>
+          </figure>
+          <figure><img src="img/particles.jpg" width="960" height="540" loading="lazy" alt="A cloud of blue-violet particles bursting outward from a bright centre." />
+            <figcaption><b>Particle bursts</b>: explodes on every kick</figcaption>
+          </figure>
+          <figure><img src="img/plasma.jpg" width="960" height="540" loading="lazy" alt="A soft magenta and pink plasma field." />
+            <figcaption><b>Beat-switched looks</b>: a new deck every bar</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="quick-start" class="alt">
+      <div class="wrap">
+        <h2>Quick start</h2>
+        <p class="lead">From download to visuals on a second screen in about five minutes.</p>
+
+        <h3 class="qs-head">Install</h3>
+        <ol class="steps">
+          <li><b class="ui">Download the DMG</b> for your Mac (<a href="#download">which one?</a>), open it, and drag <b class="ui">PatchFlow</b> into <b class="ui">Applications</b>.</li>
+          <li><b class="ui">Open it the first time.</b>
+            <p>PatchFlow isn't signed with a paid Apple developer certificate yet, so macOS stops the first launch with a warning that it can't check the app.</p>
+            <ul>
+              <li>Click <b class="ui">Done</b> (or <b class="ui">OK</b>), then open <b class="ui">System Settings › Privacy &amp; Security</b>.</li>
+              <li>Scroll down to <i>"PatchFlow" was blocked</i> and click <b class="ui">Open Anyway</b>, then confirm.</li>
+              <li>You only do this once. After that it opens like any other app.</li>
+            </ul>
+          </li>
+          <li><b class="ui">Allow the microphone</b> when asked, so visuals can react to sound (and the camera, if you want to use one). You can change this later in Privacy &amp; Security.</li>
+        </ol>
+
+        <h3 class="qs-head">Your first patch</h3>
+        <ol class="steps">
+          <li><b class="ui">Start from the Start panel.</b> It opens at launch with <b class="ui">New scene</b>, your recent scenes and <b class="ui">Examples</b>. The first time, a ready-made patch is waiting:
+            <div class="patch" aria-label="Audio In, then Map, then Shape, then Glow, then Trails, then Output">
+              <span>Audio In</span><i>→</i><span>Map</span><i>→</i><span>Shape</span><i>→</i><span>Glow</span><i>→</i><span>Trails</span><i>→</i><span>Output</span>
+            </div>
+            <p>The bass from Audio In, scaled by Map, drives the shape's size.</p>
+          </li>
+          <li><b class="ui">Give it sound.</b> On the <b class="ui">Audio In</b> node, set <b class="ui">source</b> to your mic or line-in, or click <b class="ui">load file</b> (or drag a music file onto the node). Turn on <b class="ui">monitor</b> to hear a file.</li>
+          <li><b class="ui">Watch it react</b> in the preview at the bottom right. Click any node to preview its image instead.</li>
+          <li><b class="ui">Shape it.</b> Drag sliders to change things. Turn <b class="ui">gain</b> on the Map node up or down to set how strongly the music moves the shape. Then try more:
+            <ul>
+              <li>Right-click the canvas (or drag a wire into empty space) to add a node. Type to search.</li>
+              <li>Drag from an output dot on the right of a node to an input dot on the left of another to wire them.</li>
+              <li>Swap Shape for a <b class="ui">3D Object</b>, or add <b class="ui">Kaleidoscope</b>, <b class="ui">Feedback</b> or <b class="ui">Aberration</b> before the Output.</li>
+            </ul>
+          </li>
+          <li><b class="ui">Put it on a screen.</b> On the <b class="ui">Output</b> node, pick a <b class="ui">display</b>, set <b class="ui">mode</b> to <i>fullscreen</i> and press <b class="ui">open / close</b>. <kbd>Esc</kbd> closes it.</li>
+          <li><b class="ui">Save</b> with <kbd>⌘S</kbd>. Your last session also comes back automatically next time.</li>
+        </ol>
+
+        <h3 class="qs-head">Good to know</h3>
+        <div class="two">
+          <div class="card">
+            <h3>Wires and sliders</h3>
+            <p><span class="wire" style="background:var(--orange)"></span><b class="ui">Orange</b> wires carry images. <span class="wire" style="background:var(--blue)"></span><b class="ui">Blue</b> wires carry numbers: audio levels, beats, LFOs, MIDI.</p>
+            <p style="margin-top:10px">Wire a 0–1 signal into a slider and it sweeps the slider's range from wherever the slider sits. A yellow marker shows the live value. Put a <b class="ui">Map</b> node in between to control strength and smoothing. Right-click a slider to reset it or <b class="ui">MIDI learn</b> it.</p>
+          </div>
+          <div class="card">
+            <h3>Playing a show</h3>
+            <p><b class="ui">Snapshots 1–8</b> in the toolbar store whole looks: <kbd>Shift</kbd>+click or <kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>8</kbd> stores, and a click or <kbd>1</kbd>–<kbd>8</kbd> recalls, gliding over the <b class="ui">morph</b> time. The keys work in a fullscreen output too.</p>
+            <p style="margin-top:10px">To play from the floor, right-click any slider, switch or button and choose <b class="ui">Show on phone remote</b>, then click <b class="ui">Phone remote</b> in the toolbar and scan the code with your phone. It must be on the same Wi-Fi as the Mac, and the first time, let macOS allow incoming connections.</p>
+            <p style="margin-top:10px">To change looks on the beat, use a <b class="ui">BPM Clock</b> with follow sync input, a <b class="ui">Trigger</b> and a <b class="ui">Switcher</b>. The <i>Beat-switched looks</i> example shows how.</p>
+          </div>
+        </div>
+
+        <h3 class="qs-head">Handy shortcuts</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Key</th>
+                <th scope="col">Does</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><kbd>⌘S</kbd> <kbd>⇧⌘S</kbd> <kbd>⌘O</kbd></td><td>Save, save as, open</td></tr>
+              <tr><td><kbd>⌘Z</kbd> <kbd>⇧⌘Z</kbd></td><td>Undo, redo: nodes, wires, moves and slider values</td></tr>
+              <tr><td><kbd>F</kbd> / <kbd>P</kbd></td><td>Fit everything in view / show or hide the preview</td></tr>
+              <tr><td>Drag on empty canvas</td><td>Box-select; then <kbd>⌘C</kbd> <kbd>⌘V</kbd> <kbd>⌘D</kbd> to copy, paste, duplicate</td></tr>
+              <tr><td>Two-finger scroll · pinch</td><td>Pan · zoom</td></tr>
+              <tr><td><kbd>1</kbd>–<kbd>8</kbd> / <kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>8</kbd></td><td>Recall / store a snapshot (editor or output window)</td></tr>
+              <tr><td><kbd>Esc</kbd> · <kbd>F</kbd></td><td>In an output window: close it · toggle the fps readout</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="fine">Every node and setting is explained in the <a href="https://github.com/YOUR-USERNAME/patchflow#readme">full guide on GitHub</a>.</p>
+      </div>
+    </section>
+
+    <section id="download">
+      <div class="wrap">
+        <h2>Download</h2>
+        <p class="lead">Free, for macOS 12 Monterey or later. Not sure which Mac you have? Open the Apple menu › <b class="ui">About This Mac</b>: if it says <i>Chip: Apple M…</i>, choose Apple Silicon; if it says <i>Processor: Intel</i>, choose Intel.</p>
+        <div class="dl">
+          <div class="card" data-arch="arm64">
+            <h3>Apple Silicon <span class="badge">Your Mac</span></h3>
+            <p>M1, M2, M3, M4 and later.</p>
+            <div class="links">
+              <a class="btn primary" href="https://github.com/YOUR-USERNAME/patchflow/releases/latest" data-asset="mac-arm64.dmg">DMG<small>installer</small></a>
+              <a class="btn" href="https://github.com/YOUR-USERNAME/patchflow/releases/latest" data-asset="mac-arm64.zip">ZIP<small>app only</small></a>
+            </div>
+          </div>
+          <div class="card" data-arch="x64">
+            <h3>Intel <span class="badge">Your Mac</span></h3>
+            <p>Macs with an Intel processor.</p>
+            <div class="links">
+              <a class="btn primary" href="https://github.com/YOUR-USERNAME/patchflow/releases/latest" data-asset="mac-x64.dmg">DMG<small>installer</small></a>
+              <a class="btn" href="https://github.com/YOUR-USERNAME/patchflow/releases/latest" data-asset="mac-x64.zip">ZIP<small>app only</small></a>
+            </div>
+          </div>
+        </div>
+        <p class="note">The first launch needs one extra click in <b>System Settings › Privacy &amp; Security › Open Anyway</b>, because the app isn't notarized by Apple yet. See <a href="#quick-start">Install</a>.</p>
+        <p class="fine">Older versions and release notes are on the <a href="https://github.com/YOUR-USERNAME/patchflow/releases">releases page</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>PatchFlow</span>
+      <a href="https://github.com/YOUR-USERNAME/patchflow">Source on GitHub</a>
+      <a href="https://github.com/YOUR-USERNAME/patchflow#readme">Full guide</a>
+      <a href="https://github.com/YOUR-USERNAME/patchflow/releases">Releases</a>
+      <a href="https://github.com/YOUR-USERNAME/patchflow/issues">Report a problem</a>
+    </div>
+  </footer>
+
+  <script>
+    // Mark the download that matches this Mac. Browsers report "MacIntel" on every Mac, so the GPU name gives it away:
+    // Apple Silicon reports an "Apple M…" / "Apple GPU" renderer. If unsure, nothing is marked.
+    (() => {
+      let arch = null
+      try {
+        const gl = document.createElement('canvas').getContext('webgl')
+        const ext = gl && gl.getExtension('WEBGL_debug_renderer_info')
+        const gpu = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : ''
+        if (/Mac/.test(navigator.platform)) arch = /Apple (M\d|GPU)/i.test(gpu) ? 'arm64' : /Intel|AMD|Radeon|NVIDIA/i.test(gpu) ? 'x64' : null
+      } catch (e) {}
+      if (!arch) return
+      document.querySelectorAll('.dl .card[data-arch="' + arch + '"]').forEach((c) => c.classList.add('rec'))
+      if (arch === 'x64') { // put the Intel download first in the hero
+        const a = document.querySelector('.cta [data-arch="arm64"]'), b = document.querySelector('.cta [data-arch="x64"]')
+        a.classList.remove('primary'); b.classList.add('primary'); b.after(a)
+      }
+    })()
+
+    // Direct download links: ask GitHub for the latest release and point each button at its file (matched by the end of
+    // the name, so versioned names work). Without this (offline, rate-limited) the buttons open the release page.
+    ;(() => {
+      const repo = /github\.com\/([^/]+\/[^/]+)\/releases/.exec(document.querySelector('[data-asset]').href)?.[1]
+      if (!repo || repo.startsWith('YOUR-USERNAME')) return
+      fetch('https://api.github.com/repos/' + repo + '/releases/latest')
+        .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+        .then((rel) => {
+          document.querySelectorAll('[data-asset]').forEach((a) => {
+            const f = rel.assets.find((x) => x.name.endsWith('-' + a.dataset.asset))
+            if (f) a.href = f.browser_download_url
+          })
+          if (rel.tag_name) document.getElementById('version').textContent = ' · ' + rel.tag_name
+        })
+        .catch(() => {})
+    })()
+
+    // Hero background: a slow, glowing oscilloscope figure (a nod to the app's Neon oscilloscope). Still if reduced motion.
+    ;(() => {
+      const c = document.getElementById('scope'), ctx = c.getContext('2d')
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+      let w, h, t = 0
+      const size = () => {
+        const r = devicePixelRatio || 1
+        w = c.width = c.offsetWidth * r
+        h = c.height = c.offsetHeight * r
+      }
+      size()
+      addEventListener('resize', size)
+      function draw() {
+        ctx.fillStyle = 'rgba(16,16,18,0.18)' // fade the last frame: trails
+        ctx.fillRect(0, 0, w, h)
+        const s = Math.min(w, h) * 0.42, cx = w / 2, cy = h / 2
+        for (const [k, col] of [[0, '#3fe8ff'], [1, '#ff4fd8']]) {
+          ctx.beginPath()
+          for (let i = 0; i <= 600; i++) {
+            const a = (i / 600) * Math.PI * 2
+            const x = Math.sin(a * 3 + t * 0.7 + k) * (0.8 + 0.2 * Math.sin(t * 0.9 + a * 5))
+            const y = Math.sin(a * 2 + t * 0.5) * (0.8 + 0.2 * Math.cos(t * 1.3 + a * 7 + k))
+            const px = cx + x * s * 1.6, py = cy + y * s
+            i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)
+          }
+          ctx.strokeStyle = col
+          ctx.lineWidth = 2 * (devicePixelRatio || 1)
+          ctx.shadowColor = col
+          ctx.shadowBlur = 18
+          ctx.stroke()
+        }
+        t += 0.008
+        if (!still) requestAnimationFrame(draw)
+      }
+      draw()
+    })()
+  </script>
+</body>
+
+</html>

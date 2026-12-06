@@ -1,0 +1,756 @@
+<!doctype html>
+<html>
+
+<head>
+  <meta charset="utf-8" />
+  <title>PatchFlow</title>
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: media:; media-src 'self' blob: media:; connect-src 'self' media: ws:" />
+  <style>
+    html,
+    body {
+      margin: 0;
+      height: 100%;
+      background: #151515;
+      color: #ddd;
+      font: 13px system-ui, sans-serif;
+      overflow: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* toolbar (1 or 2 rows) + the editor filling the rest */
+    #bar {
+      flex: none;
+      min-height: 36px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 18px;
+      align-items: center;
+      padding: 4px 10px;
+      box-sizing: border-box;
+      background: #222;
+      border-bottom: 1px solid #333;
+    }
+
+    #bar>* {
+      flex: none;
+      white-space: nowrap;
+    }
+
+    /* never break a label; wrap whole controls onto a second row instead */
+    #bar label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    #bar button,
+    #bar select,
+    .b-actions button {
+      background: #333;
+      color: #ddd;
+      border: 1px solid #444;
+      border-radius: 4px;
+      padding: 4px 10px;
+      font: inherit;
+    }
+
+    #bar button:hover,
+    .b-actions button:hover:not(:disabled) {
+      background: #3d3d3d;
+    }
+
+    #bar button:disabled,
+    .b-actions button:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    #bar button:focus-visible,
+    #bar select:focus-visible,
+    .b-actions button:focus-visible {
+      outline: 2px solid #6af;
+    }
+
+    #scene {
+      margin-left: 4px;
+      opacity: 0.7;
+      max-width: 220px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .grp {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* dividers are drawn in the gap and never change layout: hiding one at a row start can't make the bar re-wrap
+         (a divider with its own width made a group fit / not fit on alternate frames: the toolbar shook) */
+    .grp+.grp::before {
+      content: '';
+      position: absolute;
+      left: -10px;
+      top: 3px;
+      bottom: 3px;
+      width: 1px;
+      background: #444;
+    }
+
+    .grp.row-start::before {
+      display: none;
+    }
+
+    #fps {
+      margin-left: auto;
+      opacity: 0.6;
+      font-variant-numeric: tabular-nums;
+      min-width: 4.5em;
+      text-align: right;
+    }
+
+    /* fixed width: a changing number can't re-wrap the bar */
+    #graph {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+    }
+
+    #snaps {
+      display: flex;
+      gap: 2px;
+    }
+
+    #bar button.snap {
+      width: 26px;
+      padding: 4px 0;
+      text-align: center;
+    }
+
+    #bar button.snap.has {
+      background: #3d4a60;
+      border-color: #5a6a88;
+      color: #fff;
+    }
+
+    #bar button.snap.flash {
+      background: #6af;
+      color: #000;
+    }
+
+    #bar button[aria-pressed='true'] {
+      background: #3d4a60;
+      border-color: #5a6a88;
+    }
+
+    #previewBox {
+      position: absolute;
+      z-index: 5;
+      right: 12px;
+      bottom: 12px;
+      width: 480px;
+    }
+
+    #previewBar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 6px;
+      height: 24px;
+    }
+
+    #previewLabel {
+      opacity: 0.7;
+    }
+
+    #previewClose,
+    #previewBg {
+      background: #333;
+      color: #ddd;
+      border: 1px solid #444;
+      border-radius: 4px;
+      width: 22px;
+      height: 20px;
+      padding: 0;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    #previewBg {
+      width: auto;
+      padding: 0 6px;
+      font: inherit;
+    }
+
+    #previewClose:focus-visible,
+    #previewBg:focus-visible {
+      outline: 2px solid #6af;
+    }
+
+    #preview {
+      display: block;
+      width: 480px;
+      height: 270px;
+      background: #000;
+      border: 1px solid #444;
+    }
+
+    /* start panel */
+    #welcome {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000a;
+    }
+
+    /* pairing QR (phone remote, Output streams) */
+    #lan {
+      width: min(400px, calc(100vw - 32px));
+      padding: 24px 28px 20px;
+      color: #ddd;
+      text-align: center;
+    }
+
+    #lan::backdrop {
+      background: #000a;
+    }
+
+    #lan h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+      text-transform: none;
+      letter-spacing: 0;
+      color: #eee;
+    }
+
+    #lan img {
+      display: block;
+      width: 240px;
+      height: 240px;
+      margin: 0 auto 12px;
+      border-radius: 8px;
+      image-rendering: pixelated;
+    }
+
+    #lan a {
+      display: block;
+      color: #8ab4ff;
+      word-break: break-all;
+      font: 12px ui-monospace, monospace;
+      cursor: copy;
+    }
+
+    .lan-hint {
+      color: #999;
+      line-height: 1.5;
+    }
+
+    .lan-warn {
+      color: #f9a;
+    }
+
+    /* scene bundle: the media files that will be copied */
+    /* help: the README */
+    #help {
+      width: min(920px, calc(100vw - 32px));
+      height: calc(100vh - 64px);
+      max-height: none;
+      padding: 0;
+      color: #ddd;
+      overflow: hidden;
+    }
+
+    #help[open] {
+      display: flex;
+      flex-direction: column;
+    }
+
+    #help::backdrop {
+      background: #000a;
+    }
+
+    .help-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px 12px 24px;
+      border-bottom: 1px solid #333;
+    }
+
+    #help .help-bar h2 {
+      margin: 0;
+      flex: 1;
+      font-size: 16px;
+      text-transform: none;
+      letter-spacing: 0;
+      color: #eee;
+    }
+
+    #helpFind {
+      width: 220px;
+      height: 26px;
+      padding: 0 8px;
+      background: #1c1c1c;
+      color: #ddd;
+      border: 1px solid #444;
+      border-radius: 4px;
+      font: inherit;
+    }
+
+    #helpFind.nomatch {
+      border-color: #c66;
+    }
+
+    #helpCount {
+      min-width: 70px;
+      color: #999;
+      font-size: 12px;
+    }
+
+    .help-bar .w-x {
+      position: static;
+    }
+
+    .help-body {
+      flex: 1;
+      overflow: auto;
+      padding: 8px 32px 40px;
+      line-height: 1.55;
+      font-size: 14px;
+    }
+
+    #help .help-body h1, #help .help-body h2, #help .help-body h3, #help .help-body h4 { /* #help: beats the start panel's .w-card h2 capitals */
+      color: #fff;
+      text-transform: none;
+      letter-spacing: 0;
+      scroll-margin-top: 12px;
+    }
+
+    #help .help-body h1 { font-size: 26px; margin: 18px 0 8px; }
+    #help .help-body h2 { font-size: 21px; margin: 32px 0 8px; padding-bottom: 4px; border-bottom: 1px solid #333; }
+    #help .help-body h3 { font-size: 17px; margin: 26px 0 6px; }
+    #help .help-body h4 { font-size: 15px; margin: 22px 0 6px; }
+    .help-body a { color: #7ab8ff; }
+    .help-body code { background: #2a2a2a; padding: 1px 5px; border-radius: 4px; font: 12.5px ui-monospace, Menlo, monospace; color: #f0d9a0; }
+    .help-body pre { background: #1a1a1a; border: 1px solid #333; border-radius: 6px; padding: 10px 12px; overflow: auto; }
+    .help-body pre code { background: none; padding: 0; color: #cfe; }
+    .help-body table { border-collapse: collapse; margin: 10px 0; font-size: 13px; }
+    .help-body th, .help-body td { border: 1px solid #3a3a3a; padding: 5px 9px; text-align: left; vertical-align: top; }
+    .help-body th { background: #262626; color: #eee; }
+    .help-body li { margin: 2px 0; }
+    .help-body blockquote { margin: 8px 0; padding: 2px 14px; border-left: 3px solid #555; color: #bbb; }
+    ::highlight(help-find) { background-color: #5a4a00; color: #fff; }
+    ::highlight(help-current) { background-color: #f0e442; color: #000; }
+
+    #bundleDlg {
+      width: min(640px, calc(100vw - 32px));
+      padding: 24px 28px 20px;
+      color: #ddd;
+    }
+
+    #bundleDlg::backdrop {
+      background: #000a;
+    }
+
+    #bundleDlg h2 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      text-transform: none;
+      letter-spacing: 0;
+      color: #eee;
+    }
+
+    #b-save {
+      background: #3d4a60;
+      border-color: #5a6a88;
+      color: #fff;
+    }
+
+    .b-list {
+      max-height: 45vh;
+      overflow: auto;
+      margin: 12px 0;
+      border: 1px solid #333;
+      border-radius: 6px;
+    }
+
+    .b-list table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .b-list th,
+    .b-list td {
+      padding: 6px 10px;
+      text-align: left;
+      border-bottom: 1px solid #2a2a2a;
+      vertical-align: top;
+    }
+
+    .b-list th {
+      position: sticky;
+      top: 0;
+      background: #262626;
+      color: #999;
+      font-weight: normal;
+    }
+
+    .b-list td.b-size {
+      text-align: right;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .b-list .b-file {
+      word-break: break-all;
+    }
+
+    .b-list .b-dir {
+      color: #888;
+      font-size: 11px;
+    }
+
+    .b-list tr.b-missing td {
+      color: #f9a;
+    }
+
+    .b-total {
+      font-weight: 600;
+    }
+
+    .b-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .b-actions label {
+      margin-right: auto;
+    }
+
+    .b-status {
+      min-height: 1.4em;
+      color: #999;
+      word-break: break-all;
+    }
+
+    .b-status.b-err {
+      color: #f9a;
+    }
+
+    #welcome[hidden] {
+      display: none;
+    }
+
+    .w-card {
+      position: relative;
+      width: min(820px, calc(100vw - 32px));
+      max-height: calc(100vh - 48px);
+      overflow: auto;
+      box-sizing: border-box;
+      padding: 28px 32px 20px;
+      background: #1e1e1e;
+      border: 1px solid #3a3a3a;
+      border-radius: 12px;
+      box-shadow: 0 20px 60px #000c;
+    }
+
+    .w-card h1 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: 0.02em;
+    }
+
+    .w-sub {
+      margin: 4px 0 20px;
+      color: #999;
+    }
+
+    .w-card h2 {
+      margin: 18px 0 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .w-card section>h2:first-child {
+      margin-top: 0;
+    }
+
+    .w-cols {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); /* minmax: long text can't squeeze the other column */
+      gap: 28px;
+    }
+
+    @media (max-width: 640px) {
+      .w-cols {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .w-big {
+      display: block;
+      width: 100%;
+      margin-bottom: 6px;
+      padding: 9px 12px;
+      text-align: left;
+      background: #2a2a2a;
+      color: #eee;
+      border: 1px solid #3c3c3c;
+      border-radius: 6px;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .w-big:hover {
+      background: #33405a;
+      border-color: #4a5a7a;
+    }
+
+    .w-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .w-list button {
+      display: block;
+      width: 100%;
+      padding: 7px 10px;
+      text-align: left;
+      background: none;
+      color: #ddd;
+      border: 0;
+      border-radius: 6px;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .w-list button:hover {
+      background: #2c2c2c;
+    }
+
+    .w-name {
+      display: block;
+      color: #fff;
+    }
+
+    .w-meta {
+      display: block;
+      color: #888;
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #w-examples .w-meta {
+      white-space: normal; /* descriptions wrap; recent folders get an ellipsis */
+    }
+
+    .w-empty {
+      padding: 7px 10px;
+      color: #777;
+    }
+
+    .w-hint {
+      margin: 10px 10px 0;
+      color: #888;
+      font-size: 12px;
+    }
+
+    .w-x {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: 0;
+      border-radius: 6px;
+      background: none;
+      color: #aaa;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .w-x:hover {
+      background: #333;
+      color: #fff;
+    }
+
+    .w-startup {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 18px;
+      color: #999;
+    }
+
+    .w-card button:focus-visible,
+    .w-card input:focus-visible {
+      outline: 2px solid #6af;
+      outline-offset: 1px;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="bar">
+    <!-- groups wrap as a whole when the window is narrow -->
+    <span class="grp" role="group" aria-label="Scene">
+      <button id="home" title="Start panel: new, recent, examples">Home</button>
+      <button id="helpBtn" title="Help: the full guide (?)">Help</button>
+      <button id="new">New</button>
+      <button id="open">Open…</button>
+      <button id="save">Save</button>
+      <button id="saveAs">Save As…</button>
+      <button id="bundle" title="Save the scene and all its media files in one folder (and a .zip), to move it to another computer">Bundle…</button>
+    </span>
+    <span class="grp" role="group" aria-label="History">
+      <button id="undo" title="Undo (⌘Z)" aria-label="Undo">↶</button>
+      <button id="redo" title="Redo (⇧⌘Z)" aria-label="Redo">↷</button>
+    </span>
+    <span class="grp" role="group" aria-label="Layout">
+      <button id="arrange" title="Lay nodes out left to right by signal flow">Arrange</button>
+      <button id="collapse" title="Collapse or expand the selected nodes, or all of them">Collapse all</button>
+      <button id="group" title="Put the selected nodes in a group">Group</button>
+      <button id="ungroup" title="Dissolve the selected groups (nodes stay)">Ungroup</button>
+    </span>
+    <span class="grp" role="group" aria-label="View">
+      <button id="fit" title="Zoom to show every node (F)">Fit</button>
+      <button id="previewToggle" title="Show / hide the preview (P)" aria-pressed="true">Preview</button>
+      <button id="zoomOut" title="Zoom out" aria-label="Zoom out">−</button>
+      <button id="zoom100" title="Actual size">100%</button>
+      <button id="zoomIn" title="Zoom in" aria-label="Zoom in">+</button>
+    </span>
+    <span class="grp" role="group" aria-label="Phone remote">
+      <button id="remote" title="Control PatchFlow from your phone: shows a QR code to scan">Phone remote</button>
+    </span>
+    <span class="grp" role="group" aria-label="Snapshots">
+      <span id="snaps" role="group"
+        aria-label="Snapshots: click to recall (or store into an empty slot), Shift-click to store, Alt-click to clear, keys 1–8">
+        <button class="snap">1</button><button class="snap">2</button><button class="snap">3</button><button
+          class="snap">4</button><button class="snap">5</button><button class="snap">6</button><button
+          class="snap">7</button><button class="snap">8</button>
+      </span>
+      <label title="How long a snapshot recall morphs sliders">morph
+        <select id="morph">
+          <option value="0">cut</option>
+          <option value="0.5">0.5 s</option>
+          <option value="1" selected>1 s</option>
+          <option value="2">2 s</option>
+          <option value="4">4 s</option>
+        </select>
+      </label>
+    </span>
+    <span class="grp" role="group" aria-label="Project">
+      <label>Resolution
+        <select id="res">
+          <option>1280x720</option>
+          <option selected>1920x1080</option>
+          <option>2560x1440</option>
+          <option>3840x2160</option>
+          <option>1080x1920</option>
+          <option>1080x1080</option>
+        </select>
+      </label>
+    </span>
+    <span id="fps"></span>
+  </div>
+  <div id="graph"></div>
+  <dialog id="help" class="w-card" aria-labelledby="help-title">
+    <div class="help-bar">
+      <h2 id="help-title">PatchFlow help</h2>
+      <input id="helpFind" type="search" placeholder="Find…" aria-label="Find in help" />
+      <span id="helpCount" aria-live="polite"></span>
+      <button id="helpClose" class="w-x" title="Close (Esc)" aria-label="Close help">×</button>
+    </div>
+    <div id="helpBody" class="help-body"></div>
+  </dialog>
+  <dialog id="lan" class="w-card" aria-labelledby="lan-title">
+    <button class="w-x" aria-label="Close">×</button>
+    <h2 id="lan-title"></h2>
+    <img alt="QR code: scan it with a phone or tablet camera" hidden />
+    <a title="Click to copy"></a>
+    <p class="lan-hint"></p>
+    <p class="lan-warn"></p>
+  </dialog>
+  <dialog id="bundleDlg" class="w-card" aria-labelledby="bundle-title">
+    <button class="w-x" aria-label="Close">×</button>
+    <h2 id="bundle-title">Save scene bundle</h2>
+    <p class="lan-hint">Copies the scene and every media file it uses into one folder, so it opens on another computer. Your scene file itself isn't changed.</p>
+    <div class="b-list">
+      <table>
+        <thead><tr><th scope="col">File</th><th scope="col">Used by</th><th scope="col" style="text-align: right">Size</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="b-total"></p>
+    <div class="b-actions">
+      <label><input type="checkbox" id="b-zip" checked /> Also make a .zip</label>
+      <button id="b-cancel">Cancel</button>
+      <button id="b-save">Save Bundle…</button>
+    </div>
+    <p class="b-status" role="status"></p>
+  </dialog>
+  <!-- start panel: shown at launch (unless turned off) and from Home -->
+  <div id="welcome" hidden>
+    <div class="w-card" role="dialog" aria-modal="true" aria-labelledby="w-title">
+      <button id="w-close" class="w-x" aria-label="Close">×</button>
+      <h1 id="w-title">PatchFlow</h1>
+      <p class="w-sub">Audio-reactive visuals, patched together.</p>
+      <div class="w-cols">
+        <section>
+          <h2>Start</h2>
+          <button id="w-continue" class="w-big">Continue where you left off</button>
+          <button id="w-new" class="w-big">New scene</button>
+          <button id="w-open" class="w-big">Open…</button>
+          <h2>Recent</h2>
+          <ul id="w-recent" class="w-list"></ul>
+        </section>
+        <section>
+          <h2>Examples</h2>
+          <ul id="w-examples" class="w-list"></ul>
+          <p class="w-hint">Examples react to sound: choose a source on their <b>Audio In</b> node, or drop a music file on it.</p>
+        </section>
+      </div>
+      <label class="w-startup"><input type="checkbox" id="w-startup" checked /> Show at startup</label>
+    </div>
+  </div>
+  <!-- wire grab-dot: white centre, clear edge (editor.css) -->
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <defs>
+      <radialGradient id="grab-dot">
+        <stop offset="0.3" stop-color="#fff" />
+        <stop offset="0.42" stop-color="#000" />
+        <stop offset="0.5" stop-color="#0000" />
+      </radialGradient>
+    </defs>
+  </svg>
+  <div id="previewBox">
+    <div id="previewBar">
+      <span id="previewLabel">preview</span>
+      <button id="previewBg" title="What shows through this node's transparent parts in the preview (black, white, checkerboard). Only the preview: the output is unchanged.">bg: black</button>
+      <button id="previewClose" title="Hide preview (P)" aria-label="Hide preview">×</button>
+    </div>
+    <canvas id="preview" title="Preview of the selected node"></canvas>
+  </div>
+  <script type="module" src="./main.ts"></script>
+</body>
+
+</html>
