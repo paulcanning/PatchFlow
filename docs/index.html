@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   PatchFlow website: one self-contained page (plus the screenshots in img/).
-  Before publishing, find-and-replace  YOUR-USERNAME/patchflow  with your GitHub "user/repo".
+  Repo: https://github.com/paulcanning/PatchFlow
   Downloads: attach the DMGs and zips from `npm run dist` to a GitHub release. Each button links to the latest release,
   and the script at the bottom swaps in the direct file link by matching the end of the file name
   (…-mac-arm64.dmg, …-mac-arm64.zip, …-mac-x64.dmg, …-mac-x64.zip), so versioned names work.
@@ -423,14 +423,18 @@
       font-weight: 600;
     }
 
+    /* a wire's look in the app: colour and line style (editor/kinds.ts), so the key reads without colour too */
     .wire {
       display: inline-block;
       width: 26px;
-      height: 3px;
-      border-radius: 2px;
+      height: 0;
+      border-top: 3px solid currentColor;
       vertical-align: middle;
       margin-right: 4px;
     }
+
+    .wire.dash { border-top-style: dashed; }
+    .wire.dot { border-top-style: dotted; }
 
     .note {
       margin-top: 14px;
@@ -580,7 +584,7 @@
         <li class="opt"><a href="#features">Features</a></li>
         <li><a href="#quick-start">Quick start</a></li>
         <li><a href="#download">Download</a></li>
-        <li class="opt"><a href="https://github.com/YOUR-USERNAME/patchflow">GitHub</a></li>
+        <li class="opt"><a href="https://github.com/paulcanning/PatchFlow">GitHub</a></li>
       </ul>
     </div>
   </nav>
@@ -592,10 +596,10 @@
         <h1><span class="grad">PatchFlow</span></h1>
         <p class="tagline">Audio-reactive visuals, patched together. Wire sound, video and generators through shader effects and onto any screen, live.</p>
         <div class="cta">
-          <a class="btn primary" data-arch="arm64" href="https://github.com/YOUR-USERNAME/patchflow/releases/latest" data-asset="mac-arm64.dmg">
+          <a class="btn primary" data-arch="arm64" href="https://github.com/paulcanning/PatchFlow/releases/latest" data-asset="mac-arm64.dmg">
             Download for Mac<small>Apple Silicon · M1 and later</small>
           </a>
-          <a class="btn" data-arch="x64" href="https://github.com/YOUR-USERNAME/patchflow/releases/latest" data-asset="mac-x64.dmg">
+          <a class="btn" data-arch="x64" href="https://github.com/paulcanning/PatchFlow/releases/latest" data-asset="mac-x64.dmg">
             Download for Intel Mac<small>x86-64</small>
           </a>
         </div>
@@ -613,23 +617,23 @@
         <div class="grid">
           <div class="card"><div class="icon" aria-hidden="true">🎛</div>
             <h3>Node editor</h3>
-            <p>Drag wires between nodes to build a patch. Orange wires carry images, blue wires carry signals. It has auto-arrange, groups, copy and paste, and undo for everything.</p>
+            <p>Drag wires between nodes to build a patch. Wires show what they carry, by colour and by pattern (colour-blind safe): pictures, signals, triggers, sound data and the beat count. It has auto-arrange, groups, copy and paste, undo for everything, and the full guide built in.</p>
           </div>
           <div class="card"><div class="icon" aria-hidden="true">🔊</div>
             <h3>Hears everything</h3>
             <p>Mic, line-in or audio files with a waveform scrubber. Get level, bass, mid and high, kicks, onsets, brightness, the note being played, any frequency band, plus a BPM clock that locks to the beat.</p>
           </div>
           <div class="card"><div class="icon" aria-hidden="true">✨</div>
-            <h3>36 shader effects</h3>
-            <p>Glow, feedback tunnels, echo, datamosh, pixel sort, infinite Droste zoom, kaleidoscope, chromatic aberration, CRT, VHS, halftone, ASCII, slit-scan and more. Chain as many as you like.</p>
+            <h3>64 shader effects</h3>
+            <p>Glow, feedback tunnels, echo, datamosh, pixel sort, infinite Droste zoom, hex kaleidoscope, psychedelic contours, gooey melting text, Magic Eye stereograms, Unknown Pleasures ridgelines, shatter, zoom and spin blur, CRT, VHS, halftone, ASCII, slit-scan and more. Chain as many as you like.</p>
           </div>
           <div class="card"><div class="icon" aria-hidden="true">🧊</div>
             <h3>2D and 3D</h3>
-            <p>Shapes, waves, text, noise fields, oscilloscopes, Lissajous and spirograph curves, SVG drawings traced like a scope beam, strange attractors, fractals, Game of Life and reaction-diffusion, Rutt-Etra scanlines, spectrograms, 3D objects with repeat layouts, your own glTF, OBJ and STL models, 50,000-particle systems, and red/cyan anaglyph for 3D glasses.</p>
+            <p>Shapes, waves, text, noise fields, oscilloscopes, curves, strange attractors, fractals, tunnels, flights through 3D fractals, metaballs and lava-lamp blobs, a spiking ferrofluid, lightning, laser rooms, aurora, caustics, Chladni figures, a spinning 4D tesseract, plexus networks, Rutt-Etra scanlines, 3D objects, your own glTF, OBJ and STL models, 50,000-particle systems with fireworks and bubbles, and red/cyan anaglyph for 3D glasses.</p>
           </div>
           <div class="card"><div class="icon" aria-hidden="true">🎞</div>
             <h3>Your media</h3>
-            <p>Video files, cameras, screen and window capture, images, animated GIFs, SVG stencils and image sequences, all scrubbable by the music. Step through lyrics line by line, or paste in a Shadertoy shader.</p>
+            <p>Video files, cameras, screen and window capture, images, animated GIFs, SVG stencils and image sequences, all scrubbable by the music. Body tracking turns a dancer's hands and head into signals and their outline into a mask. Step through lyrics line by line, or paste in a Shadertoy shader.</p>
           </div>
           <div class="card"><div class="icon" aria-hidden="true">🖥</div>
             <h3>Any screen</h3>
@@ -637,11 +641,11 @@
           </div>
           <div class="card"><div class="icon" aria-hidden="true">🎹</div>
             <h3>Play it live</h3>
-            <p>MIDI-learn any slider, and paint patterns into a step sequencer that locks to the beat. Eight snapshots per scene store whole looks and morph between them, recalled with a key, even from a fullscreen output.</p>
+            <p>MIDI-learn any slider, and paint patterns into a step sequencer that locks to the beat. Switch between looks with 20 transitions: wipes, iris, clock, blinds, slices, zoom, ripple, swirl, burn. Eight snapshots per scene store whole looks and morph between them, recalled with a key, even from a fullscreen output.</p>
           </div>
           <div class="card"><div class="icon" aria-hidden="true">💾</div>
             <h3>Scenes and examples</h3>
-            <p>Save scenes as .patchflow files and double-click them to open. Autosave brings back your last session, and seven built-in examples show you how things are wired.</p>
+            <p>Save scenes as .patchflow files and double-click them to open, or bundle a scene with all its media into one folder to move it to another computer. Autosave brings back your last session, and eleven built-in examples show you how things are wired.</p>
           </div>
           <div class="card"><div class="icon" aria-hidden="true">📱</div>
             <h3>Phone and browser</h3>
@@ -716,7 +720,12 @@
         <div class="two">
           <div class="card">
             <h3>Wires and sliders</h3>
-            <p><span class="wire" style="background:var(--orange)"></span><b class="ui">Orange</b> wires carry images. <span class="wire" style="background:var(--blue)"></span><b class="ui">Blue</b> wires carry numbers: audio levels, beats, LFOs, MIDI.</p>
+            <p>Wires show what they carry, by colour and by line, and the dots they plug into match:</p>
+            <p><span class="wire" style="color:#E69F00"></span><b class="ui">orange</b>: pictures<br />
+              <span class="wire" style="color:#56B4E9"></span><b class="ui">sky blue</b>: signals (levels, LFOs, MIDI faders)<br />
+              <span class="wire dash" style="color:#CC79A7"></span><b class="ui">purple, dashed</b>: triggers (beats, hits)<br />
+              <span class="wire" style="color:#009E73"></span><b class="ui">green</b>, ring dot: sound data (the spectrum)<br />
+              <span class="wire dot" style="color:#F0E442"></span><b class="ui">yellow, dotted</b>: the beat count</p>
             <p style="margin-top:10px">Wire a 0–1 signal into a slider and it sweeps the slider's range from wherever the slider sits. A yellow marker shows the live value. Put a <b class="ui">Map</b> node in between to control strength and smoothing. Right-click a slider to reset it or <b class="ui">MIDI learn</b> it.</p>
           </div>
           <div class="card">
@@ -747,7 +756,7 @@
             </tbody>
           </table>
         </div>
-        <p class="fine">Every node and setting is explained in the <a href="https://github.com/YOUR-USERNAME/patchflow#readme">full guide on GitHub</a>.</p>
+        <p class="fine">Every node and setting is explained in the <a href="https://github.com/paulcanning/PatchFlow#readme">full guide on GitHub</a>.</p>
       </div>
     </section>
 
@@ -760,21 +769,21 @@
             <h3>Apple Silicon <span class="badge">Your Mac</span></h3>
             <p>M1, M2, M3, M4 and later.</p>
             <div class="links">
-              <a class="btn primary" href="https://github.com/YOUR-USERNAME/patchflow/releases/latest" data-asset="mac-arm64.dmg">DMG<small>installer</small></a>
-              <a class="btn" href="https://github.com/YOUR-USERNAME/patchflow/releases/latest" data-asset="mac-arm64.zip">ZIP<small>app only</small></a>
+              <a class="btn primary" href="https://github.com/paulcanning/PatchFlow/releases/latest" data-asset="mac-arm64.dmg">DMG<small>installer</small></a>
+              <a class="btn" href="https://github.com/paulcanning/PatchFlow/releases/latest" data-asset="mac-arm64.zip">ZIP<small>app only</small></a>
             </div>
           </div>
           <div class="card" data-arch="x64">
             <h3>Intel <span class="badge">Your Mac</span></h3>
             <p>Macs with an Intel processor.</p>
             <div class="links">
-              <a class="btn primary" href="https://github.com/YOUR-USERNAME/patchflow/releases/latest" data-asset="mac-x64.dmg">DMG<small>installer</small></a>
-              <a class="btn" href="https://github.com/YOUR-USERNAME/patchflow/releases/latest" data-asset="mac-x64.zip">ZIP<small>app only</small></a>
+              <a class="btn primary" href="https://github.com/paulcanning/PatchFlow/releases/latest" data-asset="mac-x64.dmg">DMG<small>installer</small></a>
+              <a class="btn" href="https://github.com/paulcanning/PatchFlow/releases/latest" data-asset="mac-x64.zip">ZIP<small>app only</small></a>
             </div>
           </div>
         </div>
         <p class="note">The first launch needs one extra click in <b>System Settings › Privacy &amp; Security › Open Anyway</b>, because the app isn't notarized by Apple yet. See <a href="#quick-start">Install</a>.</p>
-        <p class="fine">Older versions and release notes are on the <a href="https://github.com/YOUR-USERNAME/patchflow/releases">releases page</a>.</p>
+        <p class="fine">Older versions and release notes are on the <a href="https://github.com/paulcanning/PatchFlow/releases">releases page</a>.</p>
       </div>
     </section>
   </main>
@@ -782,10 +791,11 @@
   <footer>
     <div class="wrap">
       <span>PatchFlow</span>
-      <a href="https://github.com/YOUR-USERNAME/patchflow">Source on GitHub</a>
-      <a href="https://github.com/YOUR-USERNAME/patchflow#readme">Full guide</a>
-      <a href="https://github.com/YOUR-USERNAME/patchflow/releases">Releases</a>
-      <a href="https://github.com/YOUR-USERNAME/patchflow/issues">Report a problem</a>
+      <a href="https://github.com/paulcanning/PatchFlow">Source on GitHub</a>
+      <a href="https://github.com/paulcanning/PatchFlow#readme">Full guide</a>
+      <a href="https://github.com/paulcanning/PatchFlow/releases">Releases</a>
+      <a href="https://github.com/paulcanning/PatchFlow/issues">Report a problem</a>
+      <a href="https://github.com/paulcanning/PatchFlow/blob/master/LICENSE">© 2026 Paul Canning · All rights reserved</a>
     </div>
   </footer>
 
@@ -812,7 +822,7 @@
     // the name, so versioned names work). Without this (offline, rate-limited) the buttons open the release page.
     ;(() => {
       const repo = /github\.com\/([^/]+\/[^/]+)\/releases/.exec(document.querySelector('[data-asset]').href)?.[1]
-      if (!repo || repo.startsWith('YOUR-USERNAME')) return
+      if (!repo) return
       fetch('https://api.github.com/repos/' + repo + '/releases/latest')
         .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
         .then((rel) => {
