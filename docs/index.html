@@ -13,7 +13,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>PatchFlow</title>
-  <meta name="description" content="PatchFlow: audio-reactive visuals, patched together. A free node-based VJ app for macOS: wire audio, video and generators through shader effects onto any screen." />
+  <meta name="description" content="PatchFlow: audio-reactive visuals, patched together. A free node-based VJ app for macOS and Windows: wire audio, video and generators through shader effects onto any screen." />
   <meta property="og:title" content="PatchFlow" />
   <meta property="og:description" content="Audio-reactive visuals, patched together. Free for macOS." />
   <meta property="og:image" content="img/editor.jpg" />
@@ -602,8 +602,11 @@
           <a class="btn" data-arch="x64" href="https://github.com/paulcanning/PatchFlow/releases/latest" data-asset="mac-x64.dmg">
             Download for Intel Mac<small>x86-64</small>
           </a>
+          <a class="btn" data-arch="win" href="https://github.com/paulcanning/PatchFlow/releases/latest" data-asset="win-x64.exe">
+            Download for Windows<small>Windows 10 and 11 · 64-bit</small>
+          </a>
         </div>
-        <p class="fine">Free<span id="version"></span> · macOS 12 Monterey or later · <a href="#quick-start">Quick start guide</a></p>
+        <p class="fine">Free<span id="version"></span> · macOS 12 Monterey or later · Windows 10 or later · <a href="#quick-start">Quick start guide</a></p>
         <div class="shot">
           <img src="img/editor.jpg" width="1600" height="972" alt="The PatchFlow editor: an Audio In node's bass, scaled by a Map node, drives the zoom of a Feedback effect on a ring Shape, through Glow into an Output, with a live preview in the corner." />
         </div>
@@ -763,7 +766,7 @@
     <section id="download">
       <div class="wrap">
         <h2>Download</h2>
-        <p class="lead">Free, for macOS 12 Monterey or later. Not sure which Mac you have? Open the Apple menu › <b class="ui">About This Mac</b>: if it says <i>Chip: Apple M…</i>, choose Apple Silicon; if it says <i>Processor: Intel</i>, choose Intel.</p>
+        <p class="lead">Free, for macOS 12 Monterey or later and 64-bit Windows 10 and 11. Not sure which Mac you have? Open the Apple menu › <b class="ui">About This Mac</b>: if it says <i>Chip: Apple M…</i>, choose Apple Silicon; if it says <i>Processor: Intel</i>, choose Intel.</p>
         <div class="dl">
           <div class="card" data-arch="arm64">
             <h3>Apple Silicon <span class="badge">Your Mac</span></h3>
@@ -781,8 +784,15 @@
               <a class="btn" href="https://github.com/paulcanning/PatchFlow/releases/latest" data-asset="mac-x64.zip">ZIP<small>app only</small></a>
             </div>
           </div>
+          <div class="card" data-arch="win">
+            <h3>Windows <span class="badge">Your PC</span></h3>
+            <p>Windows 10 and 11, 64-bit (Intel or AMD).</p>
+            <div class="links">
+              <a class="btn primary" href="https://github.com/paulcanning/PatchFlow/releases/latest" data-asset="win-x64.exe">EXE<small>installer</small></a>
+            </div>
+          </div>
         </div>
-        <p class="note">The first launch needs one extra click in <b>System Settings › Privacy &amp; Security › Open Anyway</b>, because the app isn't notarized by Apple yet. See <a href="#quick-start">Install</a>.</p>
+        <p class="note">The first launch needs one extra click in <b>System Settings › Privacy &amp; Security › Open Anyway</b>, because the app isn't notarized by Apple yet. See <a href="#quick-start">Install</a>. On Windows the installer isn't code-signed yet, so SmartScreen may warn: click <b>More info › Run anyway</b>. Syphon is Mac only, and the Windows version is new.</p>
         <p class="fine">Older versions and release notes are on the <a href="https://github.com/paulcanning/PatchFlow/releases">releases page</a>.</p>
       </div>
     </section>
@@ -800,21 +810,27 @@
   </footer>
 
   <script>
-    // Mark the download that matches this Mac. Browsers report "MacIntel" on every Mac, so the GPU name gives it away:
-    // Apple Silicon reports an "Apple M…" / "Apple GPU" renderer. If unsure, nothing is marked.
+    // Mark the download that matches this computer. Windows says so; browsers report "MacIntel" on every Mac, so the
+    // GPU name gives it away: Apple Silicon reports an "Apple M…" / "Apple GPU" renderer. If unsure, nothing is marked.
     (() => {
       let arch = null
       try {
-        const gl = document.createElement('canvas').getContext('webgl')
-        const ext = gl && gl.getExtension('WEBGL_debug_renderer_info')
-        const gpu = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : ''
-        if (/Mac/.test(navigator.platform)) arch = /Apple (M\d|GPU)/i.test(gpu) ? 'arm64' : /Intel|AMD|Radeon|NVIDIA/i.test(gpu) ? 'x64' : null
+        if (/Win/.test(navigator.platform) || /Windows/.test(navigator.userAgent)) arch = 'win'
+        else if (/Mac/.test(navigator.platform)) {
+          const gl = document.createElement('canvas').getContext('webgl')
+          const ext = gl && gl.getExtension('WEBGL_debug_renderer_info')
+          const gpu = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : ''
+          arch = /Apple (M\d|GPU)/i.test(gpu) ? 'arm64' : /Intel|AMD|Radeon|NVIDIA/i.test(gpu) ? 'x64' : null
+        }
       } catch (e) {}
       if (!arch) return
       document.querySelectorAll('.dl .card[data-arch="' + arch + '"]').forEach((c) => c.classList.add('rec'))
-      if (arch === 'x64') { // put the Intel download first in the hero
-        const a = document.querySelector('.cta [data-arch="arm64"]'), b = document.querySelector('.cta [data-arch="x64"]')
-        a.classList.remove('primary'); b.classList.add('primary'); b.after(a)
+      // in the hero, the matching download goes first and becomes the main button
+      const pick = document.querySelector('.cta [data-arch="' + arch + '"]'), first = document.querySelector('.cta .btn')
+      if (pick && pick !== first) {
+        document.querySelectorAll('.cta .btn').forEach((b) => b.classList.remove('primary'))
+        pick.classList.add('primary')
+        first.before(pick)
       }
     })()
 

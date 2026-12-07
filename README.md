@@ -1257,10 +1257,11 @@ Params, combos and textures become uniforms with the same names, so avoid GLSL r
 - Each node saves its values by name, so params can be added or reordered without breaking old scenes.
 - A node that throws is marked red and skipped; the rest of the show keeps running.
 
-**Packaging the Mac app.** `npm run dist` builds and writes to `release/`:
+**Packaging.** `npm run dist` builds the Mac and Windows apps (`npm run dist:mac` or `npm run dist:win` for one) and writes to `release/`:
 - `PatchFlow-<version>-mac-arm64.dmg` and `PatchFlow-<version>-mac-x64.dmg`: drag-to-Applications installers for Apple Silicon and Intel.
 - `PatchFlow-<version>-mac-arm64.zip` and `PatchFlow-<version>-mac-x64.zip`: the same apps, zipped.
 - `mac-arm64/PatchFlow.app` and `mac/PatchFlow.app`: the unpacked apps.
+- `PatchFlow-<version>-win-x64.exe`: the Windows installer (64-bit Intel/AMD PCs; it lets you choose the install folder and adds Start menu and desktop shortcuts). `win-unpacked/` holds the unpacked app. It builds on a Mac with no extra tools.
 
 Settings live in the `build` field of `package.json`. They build for both Apple Silicon (`arm64`) and Intel (`x64`). node-syphon is unpacked from the archive so its native module and Syphon.framework load. The app is **ad-hoc signed** (no Apple Developer certificate), so it isn't notarized:
 - It opens normally on the Mac that built it.
@@ -1268,6 +1269,8 @@ Settings live in the `build` field of `package.json`. They build for both Apple 
 - To distribute without that step, add a Developer ID certificate and notarization (`mac.identity`, `mac.notarize`, and `hardenedRuntime: true` with microphone and camera entitlements).
 
 `release/mac-arm64/PatchFlow.app/Contents/MacOS/PatchFlow --selftest` runs the self-test inside the packaged app.
+
+**On Windows.** **Syphon** isn't available (it's macOS only; the Windows build leaves it out and the Output's syphon switch says so). Spout, the Windows equivalent, isn't supported yet. The Windows build hasn't been tested on a Windows PC yet. The installer isn't code-signed, so Windows SmartScreen warns on first run: click **More info › Run anyway**. To avoid that, sign it with a code-signing certificate (`win.signtoolOptions` / `CSC_LINK`).
 
 **App icon.** `build/icon.png` (1024 px, transparent corners) is the app icon; electron-builder turns it into the `.icns`, and `npm run dev` shows it in the Dock. It was cut from `logo.jpeg` (2048 px): the tile cropped just outside its glowing border (x 166–1882, y 166–1906, corner radius about 355 px), corners rounded to transparent, and fitted at 824 px on a 1024 canvas (Apple's icon grid). To redo it, measure a new logo's border and adjust the crop and mask numbers:
 

@@ -221,8 +221,8 @@ app.whenReady().then(async () => {
   // window frame: the scene's file (macOS proxy icon) and the unsaved-changes dot in the close button
   ipcMain.on('window:doc', (e, path: string | null, edited: boolean) => {
     const w = BrowserWindow.fromWebContents(e.sender)
-    if (isMac) w?.setRepresentedFilename(path ?? '')
-    w?.setDocumentEdited(edited)
+    // macOS only (title-bar proxy icon, unsaved dot); the methods don't exist on Windows
+    if (isMac) w?.setRepresentedFilename(path ?? ''), w?.setDocumentEdited(edited)
   })
   // Syphon (macOS): each Output can publish its frames for Resolume / OBS / MadMapper… to pick up
   const syphons = new Map<string, any>()

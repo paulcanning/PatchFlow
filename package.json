@@ -12,7 +12,9 @@
     "selftest": "electron-vite build && electron . --selftest",
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "dist": "electron-vite build && electron-builder --mac"
+    "dist": "electron-vite build && electron-builder --mac --win",
+    "dist:mac": "electron-vite build && electron-builder --mac",
+    "dist:win": "electron-vite build && electron-builder --win"
   },
   "dependencies": {
     "node-syphon": "^1.5.5"
@@ -98,6 +100,28 @@
         "role": "Editor",
         "rank": "Owner"
       }
-    ]
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "${productName}-${version}-win-${arch}.${ext}",
+      "files": [
+        "out/**/*",
+        "package.json",
+        "!node_modules/node-syphon/**"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "PatchFlow"
+    }
   }
 }
