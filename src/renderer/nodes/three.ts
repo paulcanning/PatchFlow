@@ -50,6 +50,8 @@ export class Scene3D extends AVNode {
   persp = new THREE.PerspectiveCamera(50, 16 / 9, 0.05, 100)
   ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, -10, 10)
   stereo = new THREE.StereoCamera()
+  swing = new THREE.PerspectiveCamera() // wiggle / sway: the camera, swung round the subject
+  swingPhase = 0
   out: THREE.WebGLRenderTarget
   eyes: THREE.WebGLRenderTarget[] = []
 
@@ -72,7 +74,19 @@ export class Scene3D extends AVNode {
       this.persp.updateProjectionMatrix()
       this.persp.updateMatrixWorld()
     }
-    if (this.w.stereo?.value === 'anaglyph' && !flat) {
+    const mode = this.w.stereo?.value
+    if ((mode === 'wiggle' || mode === 'sway') && !flat) {
+      // the subject: the origin, or (nodes with no distance, whose scene sits round the camera) 3 units ahead
+      this.swingPhase += (this.def.params.wiggle ? this.param('wiggle') : 3) * clock.dt
+      const s = mode === 'wiggle' ? (this.swingPhase % 1 < 0.5 ? -1 : 1) : Math.sin(this.swingPhase * 2 * Math.PI)
+      const ahead = this.persp.position.z || 3, pivot = this.persp.localToWorld(new THREE.Vector3(0, 0, -ahead))
+      const c = this.swing.copy(this.persp)
+      c.position.sub(pivot).applyAxisAngle(this.persp.up, s * Math.atan2(this.param('eyeSep') / 2, ahead)).add(pivot)
+      c.lookAt(pivot)
+      c.updateMatrixWorld()
+      cam = c
+    }
+    if (mode === 'anaglyph' && !flat) {
       if (!this.eyes.length) this.eyes = [makeTarget(), makeTarget()]
       this.stereo.eyeSep = this.param('eyeSep')
       this.stereo.update(this.persp)
@@ -96,8 +110,10 @@ export class Scene3D extends AVNode {
   }
 }
 
-export const STEREO = { stereo: ['off', 'anaglyph'] }
-export const CAM: Record<string, Range> = { distance: [3, 1, 10], eyeSep: [0.08, 0, 0.4] }
+// wiggle / sway: no glasses. The camera swings between the two eye positions round the subject (it stays put; what's
+// nearer and farther moves against it), flicking (wiggle, like a wigglegram) or gliding (sway) `wiggle` times a second
+export const STEREO = { stereo: ['off', 'anaglyph', 'wiggle', 'sway'] }
+export const CAM: Record<string, Range> = { distance: [3, 1, 10], eyeSep: [0.08, 0, 0.4], wiggle: [3, 0.5, 6] }
 
 class Helix extends THREE.Curve<THREE.Vector3> {
   constructor() {

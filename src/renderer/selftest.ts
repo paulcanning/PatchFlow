@@ -40,6 +40,8 @@ export async function selftest(graph: Graph, step: () => void) {
     const obj = nodes.find((n) => n.type === '3d/3D Object')
     for (const shape of obj.def.combos.shape) (obj.w.shape.value = shape), run(1)
     obj.w.copies.value = 50
+    for (const st of obj.def.combos.stereo) (obj.w.stereo.value = st), run(2)
+    obj.w.stereo.value = 'off'
     for (const layout of obj.def.combos.layout) (obj.w.layout.value = layout), run(1)
     const parts = nodes.find((n) => n.type === '3d/Particles')
     for (const shape of parts.def.combos.shape) (parts.w.shape.value = shape), run(1)

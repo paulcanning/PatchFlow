@@ -1508,6 +1508,39 @@ void main() {
 }
 register(SignalLoss)
 
+// ---- Wiggle 3D: depth without glasses for any picture. A depth map (the picture's brightness, or the `depth` input:
+// bright = near) slides each pixel sideways by how far it is from the `focus` depth, back and forth: near things one
+// way, far ones the other, so the picture rocks like a wigglegram. Each pixel looks up where it came from, refined a
+// few times, as the shift depends on the depth there
+class Wiggle3D extends shaderNode({
+  type: 'effects/Wiggle 3D',
+  textures: ['src', 'depth'],
+  params: { amount: [0.015, 0, 0.06], wiggle: [3, 0.5, 6], focus: [0.5, 0, 1], soften: [0.4, 0, 1] },
+  combos: { style: ['wiggle', 'sway'] },
+  uniforms: 'uniform float depthOn, swing;',
+  frag: [
+    { mips: true, frag: 'void main() { gl_FragColor = vec4(vec3(luma((depthOn > 0.5 ? texture2D(depth, vUv) : texture2D(src, vUv)).rgb)), 1.0); }' },
+    {
+      frag: /* glsl */ `
+float Z(vec2 uv) { return textureLod(uPass0, uv, soften * 6.0).r; } // softened: sharp depth edges tear
+void main() {
+  float k = swing * amount; // this frame's sideways shift (frame widths) per unit of depth from the focus
+  vec2 q = vUv;
+  for (int i = 0; i < 4; i++) q.x = vUv.x - k * (Z(q) - focus);
+  gl_FragColor = texture2D(src, clamp(q, 0.0, 1.0));
+}`
+    }
+  ]
+}) {
+  phase = 0
+  update(u) {
+    this.phase += this.param('wiggle') * clock.dt
+    ;(u.swing ??= { value: 0 }).value = this.w.style.value === 'wiggle' ? (this.phase % 1 < 0.5 ? -1 : 1) : Math.sin(this.phase * 2 * Math.PI)
+    ;(u.depthOn ??= { value: 0 }).value = this.input('depth') ? 1 : 0
+  }
+}
+register(Wiggle3D)
+
 // ---- Stereogram: a Magic Eye picture. The input's brightness is depth (bright = near). A pattern repeats across
 // the frame; where the picture is near, the repeat is shorter, and relaxed (or crossed) eyes see the shape in 3D.
 // Thimbleby, Inglis & Witten's SIRDS (1994): each point of the surface ties two pixels together, one for each eye,

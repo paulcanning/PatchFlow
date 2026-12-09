@@ -556,7 +556,7 @@ class Spectrogram extends Scene3D {
   static def = {
     type: 'sources/Spectrogram',
     textures: ['spectrum'],
-    params: { height: [0.6, 0, 2], spread: [0.5, 0, 1], tilt: [0.35, 0, 0.5], ...COLOR, distance: [3, 1, 10], eyeSep: [0.08, 0, 0.4] },
+    params: { height: [0.6, 0, 2], spread: [0.5, 0, 1], tilt: [0.35, 0, 0.5], ...COLOR, ...CAM },
     combos: { mode: ['2d waterfall', '3d terrain'], ...COLOUR_MODE, ...STEREO }
   } as any
   hist = new THREE.DataTexture(new Uint8Array(512 * ROWS), 512, ROWS, THREE.RedFormat)
@@ -1447,7 +1447,7 @@ class Synthwave extends Scene3D {
     params: {
       speed: [1.5, 0, 8], height: [0.5, 0, 1.5], lift: [0, 0, 1], valley: [0.9, 0, 1], density: [20, 6, 32, 1],
       thickness: [2, 1, 8], sun: [0.5, 0, 1], camera: [0.35, 0.05, 1.5],
-      hue: [0.85, 0, 1], sat: [0.8, 0, 1], bright: [1, 0, 2], alpha: [1, 0, 1], eyeSep: CAM.eyeSep
+      hue: [0.85, 0, 1], sat: [0.8, 0, 1], bright: [1, 0, 2], alpha: [1, 0, 1], eyeSep: CAM.eyeSep, wiggle: CAM.wiggle
     },
     combos: { ...COLOUR_MODE, ...STEREO }
   } as any
