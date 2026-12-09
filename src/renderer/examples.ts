@@ -13,6 +13,42 @@ export interface Example {
 
 export const EXAMPLES: Example[] = [
   {
+    title: 'Main stage',
+    blurb: 'A whole show: four looks (a fractal dive, a neon tunnel, a psychedelic mandala, ferrofluid in a laser room) changing on an 8-bar plan with burn transitions, lightning on every snare and a punch on every kick.',
+    build(add, wire) {
+      const au = add('audio/Audio In'), clk = add('control/BPM Clock', { follow: 'follow sync input' })
+      // the set list: a look per bar, painted on the Sequencer (0 = a, 0.33 = b, 0.67 = c, 1 = d); repaint to change it
+      const seq = pattern(add('control/Sequencer', { steps: 8, rate: 0.25 }), [0, 0, 0.34, 0.34, 0.67, 0.67, 1, 1])
+      const sw = add('mix/Switcher', { time: 0.8, style: 'burn' })
+      const bass = add('signal/Map', { gain: 0.35, release: 0.3 }) // the bass, smoothed: drives the flying and flowing
+      // a: flying through an endless Menger sponge
+      const dive = add('sources/Dive', { world: 'menger', speed: 0.5, turn: 0.03, glow: 0.5, hue: 0.58, spread: 0.4 })
+      // b: a neon hexagon tunnel of winding Truchet paths
+      const tun = add('sources/Tunnel', { style: 'truchet', shape: 'hexagon', segments: 18, speed: 0.6, twist: 0.6, hue: 0.85, spread: 0.06 })
+      // c: a psychedelic mandala
+      // big grid cells leave room for many nested bands
+      const grid = add('sources/Shape', { shape: 'grid' }), kal = add('effects/Kaleidoscope', { segments: 8, spin: 0.03 })
+      const con = add('effects/Contours', { density: 12, lines: 0.15, sat: 0.85, flow: 0.3 })
+      // d: ferrofluid spiking with the music, in a laser room
+      const ferro = add('sources/Ferrofluid', { react: 1.4, spikes: 0.2 }), lasers = add('sources/Laser room', { origin: 'bottom', beams: 8, haze: 0.5, spread: 0.3 })
+      const room = add('mix/Blend', { mode: 'screen' })
+      // on top of every look: lightning on each snare, a zoom punch on each kick, and a glow with a high threshold
+      // (only the bright bits bloom, so the full-frame looks keep their colour)
+      const snare = add('audio/Band', { low: 2000, high: 5000 }), bolt = add('sources/Lightning', { rate: 0, bolts: 4, hue: 0.62 })
+      const strike = add('mix/Blend', { mode: 'add' }), kick = add('signal/Map', { gain: 0.5, release: 0.15 })
+      const punch = add('effects/Zoom blur', { amount: 0 }), g = add('effects/Glow', { intensity: 1.1, threshold: 0.7 }), o = add('output/Output')
+      wire(au, 'beat', clk, 'sync'), wire(clk, 'beats', seq, 'beats'), wire(seq, 'out', sw, 'select')
+      wire(au, 'bass', bass, 'in'), wire(bass, 'out', dive, 'speed'), wire(bass, 'out', tun, 'speed'), wire(bass, 'out', con, 'flow')
+      wire(grid, 'out', kal, 'src'), wire(kal, 'out', con, 'src')
+      wire(au, 'spectrum', ferro, 'spectrum'), wire(lasers, 'out', room, 'a'), wire(ferro, 'out', room, 'b')
+      wire(dive, 'out', sw, 'a'), wire(tun, 'out', sw, 'b'), wire(con, 'out', sw, 'c'), wire(room, 'out', sw, 'd')
+      wire(au, 'spectrum', snare, 'spectrum'), wire(snare, 'hit', bolt, 'trigger')
+      wire(sw, 'out', strike, 'a'), wire(bolt, 'out', strike, 'b')
+      wire(au, 'beat', kick, 'in'), wire(kick, 'out', punch, 'amount')
+      wire(strike, 'out', punch, 'src'), wire(punch, 'out', g, 'src'), wire(g, 'out', o, 'in')
+    }
+  },
+  {
     title: 'Kick pulse',
     blurb: 'The bass makes a glowing shape breathe, leaving trails.',
     build(add, wire) {

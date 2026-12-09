@@ -2,8 +2,8 @@ import * as THREE from 'three'
 import { COMMON, VERT, black, clock, freeTarget, globals, makeTarget, pass, renderer, res } from '../engine/gl'
 import { AVNode, COLOUR_MODE, type Range, defineShaderNode, register, shaderNode } from '../engine/node'
 import { Edge } from '../engine/signal'
-import { CAM, STEREO, Scene3D } from './three'
-import { ATTRACTORS, CURVES, CURVE_HELP, type CurveShape, SOLIDS, attractorPoints, beamLight, curvePoints, fit, polylinesToPoints, solidEdges, traceContours } from '../engine/curves'
+import { CAM, STEREO, Scene3D, openModel } from './three'
+import { ATTRACTORS, CURVES, CURVE_HELP, type CurveShape, SOLIDS, SURFACES, type Surface, attractorPoints, surfaceSegments, EPI_MAX, EPI_SEG, epicycles, beamLight, curvePoints, fit, polylinesToPoints, solidEdges, traceContours } from '../engine/curves'
 import { FONTS } from './sources'
 import { fileLabel, mediaUrl } from '../engine/media'
 import { Line2 } from 'three/examples/jsm/lines/Line2.js'
@@ -279,6 +279,65 @@ void main() {
 }
 register(Plexus)
 
+// ---- Phyllotaxis: seeds packed the way a sunflower does it, each one a fixed angle round from the last (137.5°, the
+// golden angle) and further out. Nudging the angle off golden breaks the packing into spokes and spirals within spirals.
+const PHYLLO_MAX = 4000
+class Phyllotaxis extends Scene3D {
+  static def = {
+    type: 'sources/Phyllotaxis',
+    params: {
+      count: [800, 10, PHYLLO_MAX, 1], angle: [137.508, 120, 160], sweep: [0, -1, 1], size: [0.9, 0.1, 2], dots: [12, 1, 60],
+      ripple: [0, 0, 1], spin: [0.05, -1, 1], spread: [0.4, 0, 1], ...COLOR
+    },
+    combos: COLOUR_MODE
+  } as any
+  xyz = new Float32Array(PHYLLO_MAX * 3)
+  rgb = new Float32Array(PHYLLO_MAX * 3)
+  big = new Float32Array(PHYLLO_MAX)
+  swept = 0 // degrees the sweep has moved the angle so far
+  turned = 0
+  u = { px: { value: 1 }, alpha: { value: 1 } }
+  dots: THREE.Points
+  constructor() {
+    super()
+    const g = new THREE.BufferGeometry()
+    g.setAttribute('position', new THREE.BufferAttribute(this.xyz, 3))
+    g.setAttribute('color', new THREE.BufferAttribute(this.rgb, 3))
+    g.setAttribute('big', new THREE.BufferAttribute(this.big, 1))
+    this.dots = new THREE.Points(g, new THREE.ShaderMaterial({
+      uniforms: this.u, transparent: true, depthWrite: false, depthTest: false,
+      blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+      vertexShader: /* glsl */ `attribute vec3 color; attribute float big; uniform float px; varying vec3 vC;
+void main() { vC = color; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_PointSize = px * big; }`,
+      fragmentShader: /* glsl */ `uniform float alpha; varying vec3 vC;
+void main() { float m = smoothstep(0.5, 0.4, length(gl_PointCoord - 0.5)) * alpha; gl_FragColor = vec4(vC * m, m); }`
+    }))
+    this.dots.frustumCulled = false
+    this.scene.add(this.dots)
+  }
+  onExecute() {
+    const n = Math.round(this.param('count')), size = this.param('size'), ripple = this.param('ripple'), spread = this.param('spread')
+    this.swept += this.param('sweep') * clock.dt
+    this.turned += this.param('spin') * clock.dt * Math.PI * 2
+    const step = ((this.param('angle') + this.swept) * Math.PI) / 180, t = globals.uTime.value
+    const hsv = this.w.colour.value !== 'rgb', h = this.param('hue'), sa = this.param('sat'), b = this.param('bright'), flat = nodeRgb(this)
+    for (let i = 0; i < n; i++) {
+      const f = (i + 0.5) / n, r = size * Math.sqrt(f), th = i * step + this.turned
+      this.xyz[i * 3] = r * Math.cos(th)
+      this.xyz[i * 3 + 1] = r * Math.sin(th)
+      this.big[i] = 1 + ripple * Math.max(0, Math.sin(f * 12 - t * 6)) // a ring of swollen seeds rolling outwards
+      this.rgb.set(hsv ? hsvToRgb(h + spread * f, sa, b) : flat, i * 3)
+    }
+    const g = this.dots.geometry
+    g.attributes.position.needsUpdate = g.attributes.color.needsUpdate = g.attributes.big.needsUpdate = true
+    g.setDrawRange(0, n)
+    this.u.px.value = (this.param('dots') * res.h) / 1080
+    this.u.alpha.value = this.param('alpha')
+    this.render3D(true)
+  }
+}
+register(Phyllotaxis)
+
 // ---- Curve: parametric line figures (Lissajous, rose, spirograph…) or an SVG's outlines, drawn as a scope beam
 const CURVE_POINTS = 4096
 class Curve extends Scene3D {
@@ -289,11 +348,14 @@ class Curve extends Scene3D {
       audio: [0.3, 0, 1],
       a: [3, 0, 16], b: [2, 0, 16], c: [0.5, 0, 1], phase: [0, 0, 1], drift: [0.05, -1, 1],
       draw: [1, 0, 1], trace: [0, 0, 20], tail: [1, 0.02, 1], beam: [0.6, 0, 1], wobble: [0, 0, 1],
-      size: [0.8, 0.1, 2], rotation: [0, 0, 1], spin: [0, -1, 1], thickness: [3, 1, 20], ...COLOR
+      size: [0.8, 0.1, 2], rotation: [0, 0, 1], spin: [0, -1, 1], thickness: [3, 1, 20], circles: [60, 1, EPI_MAX, 1], rings: [0.4, 0, 1], ...COLOR
     },
-    combos: { shape: [...CURVES], font: FONTS, ...COLOUR_MODE }
+    combos: { shape: [...CURVES], mode: ['line', 'epicycles'], font: FONTS, ...COLOUR_MODE }
   } as any
   beam = new Beam(CURVE_POINTS)
+  ring = new Beam(EPI_MAX * (EPI_SEG + 1) + 1) // epicycles: every circle and arm as one line
+  ringXY = new Float32Array((EPI_MAX * (EPI_SEG + 1) + 1) * 2)
+  ringLight = new Float32Array(EPI_MAX * (EPI_SEG + 1) + 1)
   xy = new Float32Array(CURVE_POINTS * 2)
   xyz = new Float32Array(CURVE_POINTS * 3) // attractors are 3D
   attractorKey = ''
@@ -307,7 +369,7 @@ class Curve extends Scene3D {
 
   constructor() {
     super()
-    this.scene.add(this.beam.line)
+    this.scene.add(this.ring.line, this.beam.line)
     this.properties.svg = ''
     this.w.load = this.addWidget('button', 'load svg', null, () =>
       window.av.pickFile('svg').then((p) => p && this.loadFile(p), (e) => (this.w.load.label = `⚠ couldn't open the file picker: ${e?.message ?? e}`))
@@ -377,11 +439,13 @@ class Curve extends Scene3D {
     this.spun += this.param('spin') * dt
     this.head += this.param('trace') * dt
     const phase = (this.param('phase') + this.drifted) * Math.PI * 2
-    if (shape === 'svg' || shape === 'text') {
+    const epi = this.w.mode.value === 'epicycles', drawn = shape === 'svg' || shape === 'text'
+    if (drawn) {
       const src = shape === 'svg' ? this.svg : this.textPoints()
       if (!src) return this.beam.update(p, 0, this.light, [0, 0, 0], 0, 1), this.render3D(true) // nothing to draw yet: empty
-      // phase moves where along the drawing the beam starts (matters for draw and trace)
-      const k = Math.floor((((phase / (Math.PI * 2)) % 1) + 1) % 1 * n)
+      // phase moves where along the drawing the beam starts (matters for draw and trace). Epicycles add it to the
+      // circles' time instead: shifting the points would resample them differently every frame, so the figure wobbles
+      const k = epi ? 0 : Math.floor((((phase / (Math.PI * 2)) % 1) + 1) % 1 * n)
       p.set(src.subarray(k * 2), 0)
       p.set(src.subarray(0, k * 2), (n - k) * 2)
     } else if ((ATTRACTORS as readonly string[]).includes(shape)) {
@@ -411,13 +475,21 @@ class Curve extends Scene3D {
       }
       for (let i = 0; i < n; i++) (p[i * 2] += this.scratch[i]), (p[i * 2 + 1] += this.light[i])
     }
+    if (epi) this.w.help.label = 'epicycles: circles = how many, rings = their brightness, trace = speed, tail = trail'
+    let count: number, rings = 0
+    if (epi) {
+      // the beam head is the tip of a chain of turning circles; laps per second = trace (0 → a slow 0.1)
+      if (this.param('trace') === 0) this.head += 0.1 * dt
+      ;[count, rings] = epicycles(p, n, Math.round(this.param('circles')), this.head + (drawn ? phase / (Math.PI * 2) : 0), this.param('tail'), this.param('rings'), this.param('beam'), this.ringXY, this.ringLight, this.light)
+    } else {
     beamLight(p, n, this.param('beam'), this.light, this.scratch)
     // draw: how much of the figure is shown; trace: a beam head running round it, the lit tail fading behind it
-    const count = Math.max(2, Math.round(this.param('draw') * n))
+    count = Math.max(2, Math.round(this.param('draw') * n))
     const trace = this.param('trace'), tail = this.param('tail'), head = this.head - Math.floor(this.head)
     if (trace > 0) for (let i = 0; i < count - 1; i++) {
       const age = (((head - i / count) % 1) + 1) % 1 // 0 = just drawn
       this.light[i] *= Math.max(0, 1 - age / tail)
+    }
     }
     // place it: wobble (scope noise), rotation + spin, size; the figure's 1 = the frame's half height
     const wob = this.param('wobble') * 0.03, rot = (this.param('rotation') + this.spun) * Math.PI * 2, size = this.param('size')
@@ -427,6 +499,13 @@ class Curve extends Scene3D {
       p[i * 2] = x * cs - y * sn
       p[i * 2 + 1] = x * sn + y * cs
     }
+    const q = this.ringXY
+    for (let i = 0; i < rings; i++) {
+      const x = q[i * 2], y = q[i * 2 + 1]
+      q[i * 2] = x * cs - y * sn
+      q[i * 2 + 1] = x * sn + y * cs
+    }
+    this.ring.update(q, rings, this.ringLight, nodeRgb(this), this.param('alpha'), Math.max(1, this.param('thickness') * 0.4))
     this.beam.update(p, count, this.light, nodeRgb(this), this.param('alpha'), this.param('thickness'))
     this.render3D(true)
   }
@@ -1217,48 +1296,287 @@ const SOLID_EDGES = Object.fromEntries(Object.entries(SOLIDS).map(([k, v]) => [k
 class Wireframe extends Scene3D {
   static def = {
     type: '3d/Wireframe',
-    params: { size: [1, 0.2, 2.5], spinX: [0.15, -2, 2], spinY: [0.25, -2, 2], spin4d: [0.3, -2, 2], thickness: [3, 1, 12], ...COLOR, ...CAM },
-    combos: { shape: Object.keys(SOLIDS), ...COLOUR_MODE, ...STEREO }
+    params: {
+      size: [1, 0.2, 2.5], spinX: [0.15, -2, 2], spinY: [0.25, -2, 2], spin4d: [0.3, -2, 2], thickness: [3, 1, 12],
+      detail: [16, 4, 48, 1], flow: [0.1, -2, 2], edges: [20, 1, 90], ...COLOR, ...CAM
+    },
+    combos: { shape: [...Object.keys(SOLIDS), ...SURFACES, 'model'], ...COLOUR_MODE, ...STEREO }
   } as any
   mat = new LineMaterial({ vertexColors: false, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor })
   lines: LineSegments2
+  cap = 0 // segments the line buffers hold; grown when a shape needs more
+  obj = new Float32Array(0) // this frame's segments before spinning (6 numbers each)
+  flowed = 0 // integrated, so a wired flow speeds up smoothly
+  model: Float32Array | null = null // the loaded model's edges
+  modelKey = ''
   constructor() {
     super()
-    const g = new LineSegmentsGeometry()
-    g.setPositions(new Float32Array(40 * 6)) // enough for any solid here (tesseract: 32 edges); refilled every frame
+    this.properties.model = ''
     this.mat.onBeforeCompile = (sh) => (sh.fragmentShader = sh.fragmentShader.replace('gl_FragColor = vec4( diffuseColor.rgb, alpha );', 'gl_FragColor = vec4( diffuseColor.rgb * alpha, alpha );'))
-    this.lines = new LineSegments2(g, this.mat)
+    this.lines = new LineSegments2(new LineSegmentsGeometry(), this.mat)
     this.lines.frustumCulled = false
     this.scene.add(this.lines)
+    this.w.load = this.addWidget('button', 'load model', null, () => void window.av.pickFile('model').then((p) => p && this.loadFile(p)))
+    const ws = (this as any).widgets
+    ws.splice(ws.indexOf(this.w.load), 1), ws.splice(ws.indexOf(this.w.shape) + 1, 0, this.w.load)
+    this.w.load.label = fileLabel('load model', '')
+  }
+  onConfigure(info) {
+    super.onConfigure(info)
+    if (this.properties.model) this.loadModelFile()
+  }
+  loadFile(path: string) {
+    this.properties.model = path
+    this.w.shape.value = 'model'
+    this.loadModelFile()
+  }
+  async loadModelFile() {
+    const path: string = this.properties.model
+    this.w.load.label = fileLabel('load model', path, 'loading…')
+    this.boxcolor = null
+    try {
+      const { geo, tex } = await openModel(path)
+      tex?.dispose()
+      if (path !== this.properties.model) return geo.dispose()
+      geo.computeBoundingSphere()
+      const r = geo.boundingSphere?.radius || 1
+      geo.scale(1 / r, 1 / r, 1 / r)
+      this.modelGeo?.dispose()
+      this.modelGeo = geo
+      this.modelKey = ''
+      this.w.load.label = fileLabel('', path)
+    } catch (e) {
+      console.error('Wireframe:', path, e)
+      this.w.load.label = `⚠ can't read ${fileLabel('', path)}`
+      this.boxcolor = '#f33'
+    }
+  }
+  modelGeo: THREE.BufferGeometry | null = null
+  // the model's edges: where the faces meet at more than `edges` degrees (so flat faces don't fill with lines)
+  modelSegments() {
+    if (!this.modelGeo) return 0
+    const key = String(Math.round(this.param('edges')))
+    if (key !== this.modelKey) {
+      const eg = new THREE.EdgesGeometry(this.modelGeo, Number(key))
+      this.model = (eg.attributes.position.array as Float32Array).slice()
+      eg.dispose()
+      this.modelKey = key
+      const n = this.model.length / 6
+      this.w.load.label = fileLabel('', this.properties.model, `(${n.toLocaleString()} edges)`)
+    }
+    this.need(this.model.length / 6)
+    this.obj.set(this.model)
+    return this.model.length / 6
+  }
+  need(n: number) {
+    if (this.obj.length < n * 6) this.obj = new Float32Array(n * 6)
+    if (this.cap >= n) return
+    this.cap = Math.max(n, 64)
+    const g = new LineSegmentsGeometry()
+    g.setPositions(new Float32Array(this.cap * 6)) // refilled in place every frame
+    this.lines.geometry.dispose()
+    this.lines.geometry = g
   }
   onExecute() {
-    const name = this.w.shape.value, v = SOLIDS[name], e = SOLID_EDGES[name], t = globals.uTime.value
+    const name = this.w.shape.value, t = globals.uTime.value
     const ax = this.param('spinX') * t * 2 * Math.PI * 0.2, ay = this.param('spinY') * t * 2 * Math.PI * 0.2, a4 = this.param('spin4d') * t * 2 * Math.PI * 0.2
-    const R = Math.max(...v.map((p) => Math.hypot(...p))), s = this.param('size') / R
-    const pts = v.map((p) => {
-      let [x, y, z, w = 0] = p
-      if (p.length === 4) {
-        ;[x, w] = [x * Math.cos(a4) - w * Math.sin(a4), x * Math.sin(a4) + w * Math.cos(a4)] // turn through the 4th dimension
-        ;[z, w] = [z * Math.cos(a4 * 0.7) - w * Math.sin(a4 * 0.7), z * Math.sin(a4 * 0.7) + w * Math.cos(a4 * 0.7)]
-        const k = 2.2 / (3 - w) // seen from 4D: the far cube (w = −1) smaller, the near one bigger
-        ;[x, y, z] = [x * k, y * k, z * k]
-      }
-      ;[y, z] = [y * Math.cos(ax) - z * Math.sin(ax), y * Math.sin(ax) + z * Math.cos(ax)]
-      ;[x, z] = [x * Math.cos(ay) + z * Math.sin(ay), -x * Math.sin(ay) + z * Math.cos(ay)]
-      return [x * s, y * s, z * s]
-    })
-    const g = this.lines.geometry as any, seg = g.attributes.instanceStart.data.array as Float32Array
-    e.forEach(([i, j], k) => (seg.set(pts[i], k * 6), seg.set(pts[j], k * 6 + 3)))
+    this.flowed += this.param('flow') * clock.dt
+    let n = 0
+    if (SOLIDS[name]) {
+      const v = SOLIDS[name], e = SOLID_EDGES[name], R = Math.max(...v.map((p) => Math.hypot(...p)))
+      const pts = v.map((p) => {
+        let [x, y, z, w = 0] = p
+        if (p.length === 4) {
+          ;[x, w] = [x * Math.cos(a4) - w * Math.sin(a4), x * Math.sin(a4) + w * Math.cos(a4)] // turn through the 4th dimension
+          ;[z, w] = [z * Math.cos(a4 * 0.7) - w * Math.sin(a4 * 0.7), z * Math.sin(a4 * 0.7) + w * Math.cos(a4 * 0.7)]
+          const k = 2.2 / (3 - w) // seen from 4D: the far cube (w = −1) smaller, the near one bigger
+          ;[x, y, z] = [x * k, y * k, z * k]
+        }
+        return [x / R, y / R, z / R]
+      })
+      this.need(e.length)
+      e.forEach(([i, j], k) => (this.obj.set(pts[i], k * 6), this.obj.set(pts[j], k * 6 + 3)))
+      n = e.length
+    } else if ((SURFACES as readonly string[]).includes(name)) {
+      const lines = Math.round(this.param('detail')), samples = 48
+      this.need(lines * samples * 2)
+      n = surfaceSegments(name as Surface, lines, samples, this.flowed, this.obj)
+    } else n = this.modelSegments()
+    // spin about x then y, scale, into the line buffer
+    const g = this.lines.geometry as any, seg = g.attributes.instanceStart.data.array as Float32Array, s = this.param('size')
+    const cx = Math.cos(ax), sx = Math.sin(ax), cy = Math.cos(ay), sy = Math.sin(ay), o = this.obj
+    for (let i = 0; i < n * 2; i++) {
+      const x = o[i * 3], y = o[i * 3 + 1], z = o[i * 3 + 2]
+      const y1 = y * cx - z * sx, z1 = y * sx + z * cx
+      seg[i * 3] = (x * cy + z1 * sy) * s
+      seg[i * 3 + 1] = y1 * s
+      seg[i * 3 + 2] = (-x * sy + z1 * cy) * s
+    }
     g.attributes.instanceStart.data.needsUpdate = true
-    g.instanceCount = e.length
+    g.instanceCount = n
     this.mat.color.setRGB(...nodeRgb(this))
     this.mat.opacity = this.param('alpha')
     this.mat.linewidth = this.param('thickness') * (res.h / 1080)
     this.mat.resolution.set(res.w, res.h)
     this.render3D(false)
   }
+  onRemoved() {
+    super.onRemoved()
+    this.modelGeo?.dispose()
+  }
 }
 register(Wireframe)
+
+// ---- Synthwave: the 80s neon grid rolling towards you through a valley of wireframe mountains, with a striped sun on
+// the horizon. The camera sits still and the land scrolls; heights come from value noise at each grid point's place
+// in the world, so a row keeps its shape as it travels. Wire a beat or level into lift to make the mountains jump.
+const SYN_FAR = 24, SYN_W = 20 // how far the grid runs, and its half-width (wide enough to fill the view at the far end)
+const SYN_MAX = 2 * Math.ceil((SYN_FAR * 32) / 5) * (2 * Math.ceil((SYN_W * 32) / 5) + 1) // segments at the top density (cells 5/32 wide)
+function synNoise(x: number, z: number) {
+  const h = (i: number, j: number) => {
+    const n = Math.sin(i * 127.1 + j * 311.7) * 43758.5453
+    return n - Math.floor(n)
+  }
+  const i = Math.floor(x), j = Math.floor(z), fx = x - i, fz = z - j
+  const u = fx * fx * (3 - 2 * fx), v = fz * fz * (3 - 2 * fz)
+  return (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v
+}
+class Synthwave extends Scene3D {
+  static def = {
+    type: '3d/Synthwave',
+    params: {
+      speed: [1.5, 0, 8], height: [0.5, 0, 1.5], lift: [0, 0, 1], valley: [0.9, 0, 1], density: [20, 6, 32, 1],
+      thickness: [2, 1, 8], sun: [0.5, 0, 1], camera: [0.35, 0.05, 1.5],
+      hue: [0.85, 0, 1], sat: [0.8, 0, 1], bright: [1, 0, 2], alpha: [1, 0, 1], eyeSep: CAM.eyeSep
+    },
+    combos: { ...COLOUR_MODE, ...STEREO }
+  } as any
+  mat = new LineMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor })
+  lines: LineSegments2
+  seg = new Float32Array(SYN_MAX * 6)
+  col = new Float32Array(SYN_MAX * 6)
+  travelled = 0
+  sunU = { top: { value: new THREE.Color() }, bottom: { value: new THREE.Color() }, alpha: { value: 1 }, floor: { value: 0 }, t: { value: 0 } }
+  sunMesh: THREE.Mesh
+  // the land as an invisible surface that only fills the depth buffer, so near hills hide the lines and sun behind them
+  ground = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }))
+  groundKey = ''
+  constructor() {
+    super()
+    this.ground.renderOrder = -1
+    this.ground.frustumCulled = false
+    const g = new LineSegmentsGeometry()
+    g.setPositions(this.seg)
+    g.setColors(this.col)
+    const ga = g.attributes as any
+    ;[this.seg, this.col] = [ga.instanceStart.data.array, ga.instanceColorStart.data.array] // refilled in place each frame
+    // additive and premultiplied; the vertex colour is how far into the haze the line is
+    this.mat.onBeforeCompile = (sh) => (sh.fragmentShader = sh.fragmentShader.replace('gl_FragColor = vec4( diffuseColor.rgb, alpha );', 'gl_FragColor = vec4( diffuseColor.rgb * alpha, alpha * vColor.r );'))
+    this.lines = new LineSegments2(g, this.mat)
+    this.lines.frustumCulled = false
+    this.lines.renderOrder = 1
+    this.sunMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(2, 2),
+      new THREE.ShaderMaterial({
+        uniforms: this.sunU,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+        vertexShader: /* glsl */ `
+varying vec2 vUv; varying float wy;
+void main() { vUv = uv * 2.0 - 1.0; wy = (modelMatrix * vec4(position, 1.0)).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+        fragmentShader: /* glsl */ `
+varying vec2 vUv; varying float wy;
+uniform vec3 top, bottom; uniform float alpha, floor, t;
+void main() {
+  float d = length(vUv), aa = fwidth(d);
+  float a = 1.0 - smoothstep(1.0 - aa, 1.0, d);
+  // the lower part sliced into bars that thicken towards the bottom and drift down
+  float y = vUv.y, gap = clamp((0.25 - y) / 1.25, 0.0, 1.0) * 0.75, band = fract((y + t) / 0.15);
+  a *= step(gap, band) * step(floor, wy); // and nothing below the ground
+  vec3 c = mix(bottom, top, smoothstep(-0.9, 0.9, y));
+  gl_FragColor = vec4(c, 1.0) * a * alpha;
+}`
+      })
+    )
+    this.scene.add(this.ground, this.sunMesh, this.lines)
+  }
+  onExecute() {
+    const sp = 5 / Math.round(this.param('density')), d = Math.ceil(SYN_W / sp), cols = 2 * d + 1, rows = Math.ceil(SYN_FAR / sp)
+    let cam = this.param('camera')
+    const amp = this.param('height') * 3, lift = this.param('lift') * 2, valley = this.param('valley')
+    this.travelled += this.param('speed') * clock.dt
+    const slide = sp - (this.travelled % sp) // the nearest row sits between sp and 0 in front of the camera, never on it
+    // each grid point's height and haze
+    const H = new Float32Array(rows * cols), F = new Float32Array(rows)
+    for (let r = 0; r < rows; r++) {
+      const z = -r * sp - slide, wz = (z - this.travelled) * 0.35
+      F[r] = 1 - Math.min(1, Math.max(0, (-z - SYN_FAR * 0.5) / (SYN_FAR * 0.5)))
+      for (let c = 0; c < cols; c++) {
+        const x = (c - d) * sp, side = Math.min(1, Math.max(0, (Math.abs(x) - 1.5) / 5))
+        const hill = side * side * (3 - 2 * side), shape = 1 - valley + valley * hill // valley 1: a flat road down the middle, mountains at the sides
+        H[r * cols + c] = synNoise(x * 0.35 + 50, wz) ** 1.5 * amp * (shape + lift * hill) // lift raises the mountains, never the road
+      }
+    }
+    // fly over whatever is under the camera rather than through it
+    let under = 0
+    for (let r = 0; r < Math.min(rows, 4); r++) under = Math.max(under, H[r * cols + d])
+    cam += under
+    let n = 0
+    const add = (r0: number, c0: number, r1: number, c1: number) => {
+      const o = n * 6
+      this.seg[o] = (c0 - d) * sp, this.seg[o + 1] = H[r0 * cols + c0] - cam, this.seg[o + 2] = -r0 * sp - slide
+      this.seg[o + 3] = (c1 - d) * sp, this.seg[o + 4] = H[r1 * cols + c1] - cam, this.seg[o + 5] = -r1 * sp - slide
+      this.col.fill(F[r0], o, o + 3), this.col.fill(F[r1], o + 3, o + 6)
+      n++
+    }
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      if (c + 1 < cols) add(r, c, r, c + 1)
+      if (r + 1 < rows) add(r, c, r + 1, c)
+    }
+    const g = this.lines.geometry as any
+    g.attributes.instanceStart.data.needsUpdate = true
+    g.attributes.instanceColorStart.data.needsUpdate = true
+    g.instanceCount = n
+    // the ground under the lines: same points, two triangles a cell (rebuilt when the density changes)
+    const gg = this.ground.geometry
+    if (this.groundKey !== `${rows}x${cols}`) {
+      this.groundKey = `${rows}x${cols}`
+      const idx: number[] = []
+      for (let r = 0; r + 1 < rows; r++) for (let c = 0; c + 1 < cols; c++) {
+        const i = r * cols + c
+        idx.push(i, i + cols, i + 1, i + 1, i + cols, i + cols + 1)
+      }
+      gg.setIndex(idx)
+      gg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(rows * cols * 3), 3))
+    }
+    const gp = gg.attributes.position.array as Float32Array
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const i = (r * cols + c) * 3
+      gp[i] = (c - d) * sp, gp[i + 1] = H[r * cols + c] - cam, gp[i + 2] = -r * sp - slide
+    }
+    gg.attributes.position.needsUpdate = true
+    const rgb = nodeRgb(this), a = this.param('alpha')
+    this.mat.color.setRGB(...rgb)
+    this.mat.opacity = a
+    this.mat.linewidth = this.param('thickness') * (res.h / 1080)
+    this.mat.resolution.set(res.w, res.h)
+    // the sun: the node's colour at the bottom, shading to warm yellow at the top
+    const r = this.param('sun') * SYN_FAR * 0.4
+    this.sunMesh.visible = r > 0
+    this.sunMesh.position.set(0, -cam + r * 0.4, -SYN_FAR)
+    this.sunMesh.scale.set(r || 1, r || 1, 1)
+    this.sunU.bottom.value.setRGB(...rgb)
+    const hsl = { h: 0, s: 0, l: 0 }
+    this.sunU.top.value.setRGB(...rgb).getHSL(hsl)
+    this.sunU.top.value.setHSL((hsl.h + 0.3) % 1, hsl.s, Math.min(0.75, hsl.l + 0.15))
+    this.sunU.alpha.value = a
+    this.sunU.floor.value = -cam
+    this.sunU.t.value = -this.travelled * 0.02
+    this.render3D(false)
+  }
+}
+register(Synthwave)
 
 // ---- Ferrofluid: a glossy liquid-metal blob that grows spikes with the music, like magnetic fluid near a speaker.
 // Spikes sit on a grid over the six faces of a cube wrapped round the ball; each listens to its own frequency band

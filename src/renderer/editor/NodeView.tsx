@@ -348,9 +348,10 @@ export const NodeView = memo(function NodeView({ data, selected }: NodeProps<any
   useLive(() => dot.current?.classList.toggle('err', node.boxcolor === '#f33'))
   const collapsed = !!node.flags.collapsed
   const toggle = () => ((node.flags.collapsed = !collapsed), node.graph?.changed())
+  const off = !!node.flags.bypass
   const [renaming, setRenaming] = useState(false)
   return (
-    <div className={`av-node t-${node.type.replace(/\W+/g, '-')}${selected ? ' selected' : ''}${collapsed ? ' collapsed' : ''}`}>
+    <div className={`av-node t-${node.type.replace(/\W+/g, '-')}${selected ? ' selected' : ''}${collapsed ? ' collapsed' : ''}${off ? ' bypassed' : ''}`}>
       <div className="head">
         <button className="fold nodrag" onClick={toggle} aria-label={collapsed ? 'Expand node' : 'Collapse node'} aria-expanded={!collapsed}>
           {collapsed ? '▸' : '▾'}
@@ -370,6 +371,17 @@ export const NodeView = memo(function NodeView({ data, selected }: NodeProps<any
           </span>
         )}
         <span ref={dot} className="dot" title="red: this node has a problem (see its file / source)" />
+        {node.outputs.length > 0 && (
+          <button
+            className="power nodrag"
+            onClick={() => ((node.flags.bypass = !off), node.graph?.changed())}
+            aria-pressed={!off}
+            aria-label={off ? 'Bypassed: turn node back on (B)' : 'Bypass node (B)'}
+            title={off ? 'Bypassed: its picture passes straight through. Click (or B) to turn it back on' : 'Bypass (B): switch it off without unwiring'}
+          >
+            <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M8 1.5v6M4.2 4a5.2 5.2 0 1 0 7.6 0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+          </button>
+        )}
         {collapsed && (
           // keep every handle so wires stay attached; stacked on the title bar
           <>

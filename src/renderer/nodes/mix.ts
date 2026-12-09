@@ -4,9 +4,11 @@ import { shaderNode } from '../engine/node'
 import { DEFAULT_CORNERS, convex, warpMatrix } from '../engine/warp'
 import { recordingAudio } from './audio'
 import { shareStream, showQR, viewers } from '../lan'
-import { AVNode, defineShaderNode, register } from '../engine/node'
+import { AVNode, register, type ShaderNode } from '../engine/node'
+import { adaptTransition } from '../engine/glt'
+import { GL_TRANSITIONS } from './gl-transitions'
 
-defineShaderNode({
+class Blend extends shaderNode({
   type: 'mix/Blend',
   textures: ['a', 'b'],
   params: { opacity: [1, 0, 1] },
@@ -24,21 +26,61 @@ void main() {
   if (mode > 4.5) { vec4 top = B * k; gl_FragColor = top + A * (1.0 - top.a); return; }
   gl_FragColor = vec4(mix(A.rgb, c, k), max(A.a, B.a * k));
 }`
-})
+}) {
+  idleInputs() {
+    return this.param('opacity') <= 0 ? ['b'] : []
+  }
+}
+register(Blend)
 
 // Transitions from picture A to picture B, shared by Crossfade (driven by its `fade`) and Switcher (played over
 // `time` when `select` changes). Each node defines A(uv) and B(uv); f is the progress 0 → 1.
-const TRANSITIONS = ['mix', 'additive', 'wipe right', 'wipe up', 'wipe diagonal', 'luma wipe', 'dissolve', 'iris', 'diamond', 'clock', 'blinds', 'blocks', 'slide', 'push up', 'slices', 'slices vertical', 'zoom', 'pixelate', 'ripple', 'swirl', 'burn']
+const BUILT_IN_STYLES = ['mix', 'additive', 'wipe right', 'wipe up', 'wipe diagonal', 'luma wipe', 'dissolve', 'iris', 'diamond', 'clock', 'blinds', 'blocks', 'slide', 'push up', 'slices', 'slices vertical', 'zoom', 'pixelate', 'ripple', 'swirl', 'burn']
+// from gl-transitions (see gl-transitions.ts): [its name, the name in the menu, settings that differ from its defaults]
+const LIBRARY: [string, string, Record<string, any>?][] = [
+  ['FadeColor', 'dip to black'], ['FadeColor', 'dip to white', { color: [1, 1, 1, 1] }], ['FlashFade', 'flash'], ['CrossZoom', 'cross zoom'],
+  ['WhipPan', 'whip pan'], ['WhipSpin', 'whip spin'], ['DirectionalWarp', 'warp wipe'], ['WarpSpeed', 'warp speed'], ['SpeedLines', 'speed lines'],
+  ['Cube', 'cube'], ['InsideCube', 'inside cube'], ['BookFlip', 'book flip'], ['InvertedPageCurl', 'page curl'], ['Doorway', 'doorway'],
+  ['Swap', 'swap'], ['Globe', 'globe'], ['Fold', 'fold'], ['PaperTear', 'paper tear'], ['StrobeToss', 'photo toss'],
+  ['GlitchMemories', 'glitch'], ['GlitchDisplace', 'glitch displace'], ['StripDatamoshGlitch', 'datamosh'], ['BadBytes', 'bad bytes'],
+  ['VhsTracking', 'vhs tracking'], ['TvRoll', 'tv roll'], ['TvTurnOff', 'tv off'], ['StaticFade', 'static'], ['SplitFlap', 'split flap'],
+  ['Morph', 'morph'], ['InkBleed', 'ink bleed'], ['WaterDrop', 'water drop'], ['DoomMelt', 'melt'], ['FilmBurn', 'film burn'],
+  ['LightningFlash', 'lightning'], ['Shatter', 'shatter'], ['Wormhole', 'wormhole'], ['GravityLens', 'black hole'], ['Tunnel', 'tunnel'],
+  ['PowerKaleido', 'kaleidoscope'], ['CodeRain', 'code rain'], ['Hexagonalize', 'hexagons'], ['LedWall', 'led wall'], ['Halftone', 'halftone'],
+  ['HeartWipe', 'heart'], ['StarWipe', 'star'], ['Pinwheel', 'pinwheel'], ['PolkaDotsCurtain', 'polka dots']
+]
+const TRANSITIONS = [...BUILT_IN_STYLES, ...LIBRARY.map((l) => l[1])]
+// each library style is compiled only when picked: its code sits behind #if GLT == n, and GLT is set on the material
+const LIBRARY_GLSL = LIBRARY.map(([name, , over], i) => {
+  const t = GL_TRANSITIONS.find((x) => x.name === name)
+  const params = Object.fromEntries(Object.entries(t.params).map(([k, p]) => [k, { ...p, default: over?.[k] ?? p.default }]))
+  return `#if GLT == ${i + 1}\n${adaptTransition(t.glsl, params, 'g_')}\n#endif`
+}).join('\n')
+/** Point the node's shader at its style: 0 for the built-in ones, n for the nth library one (compiled once, then cached). */
+function pickStyle(n: ShaderNode) {
+  const m = n.passes[0].mat, k = Math.max(0, TRANSITIONS.indexOf(n.w.style.value) - BUILT_IN_STYLES.length + 1)
+  if (m.defines?.GLT !== k) (m.defines = { ...m.defines, GLT: k }), (m.needsUpdate = true)
+}
 // the wipes' settings: edge softness, slat / slice / block count, wipe angle (turns), centre, and direction
 const TRANSITION_PARAMS: Record<string, [number, number, number, number?]> = { soft: [0.05, 0, 0.5], count: [8, 2, 32, 1], angle: [0, 0, 1], x: [0, -1, 1], y: [0, -1, 1] }
 const TRANSITION_COMBOS = { style: TRANSITIONS, direction: ['forward', 'reverse'] }
 const TRANSITION_GLSL = /* glsl */ `
+// library styles read the pictures and progress through these (reverse: played backwards, B back to A)
+float gltP, gltR;
+vec4 gltFrom(vec2 uv) { return direction > 0.5 ? B(uv) : A(uv); }
+vec4 gltTo(vec2 uv) { return direction > 0.5 ? A(uv) : B(uv); }
+${LIBRARY_GLSL}
 // how far along a straight wipe this pixel is, 0 → 1 across the frame, in the direction a (radians; 0 = rightwards)
 float along(vec2 uv, float a) {
   vec2 d = vec2(cos(a), sin(a)), A2 = vec2(aspect(), 1.0);
   return dot((uv - 0.5) * A2, d) / (abs(d.x) * A2.x + abs(d.y)) + 0.5;
 }
 vec4 transition(vec2 uv, float f) {
+#if GLT > 0
+  gltP = direction > 0.5 ? 1.0 - f : f;
+  gltR = aspect();
+  return g_transition(uv);
+#endif
   float s = soft + 1e-4, e = smoothstep(0.0, 1.0, f), turn = angle * 6.2832, rev = direction > 0.5 ? 1.0 : 0.0;
   vec2 A2 = vec2(aspect(), 1.0), p = cuv(uv) - vec2(x * aspect(), y); // centred on (x, y)
   vec2 cuvC = vec2(x, y) * 0.5 + 0.5; // the centre in uv
@@ -96,13 +138,22 @@ vec4 transition(vec2 uv, float f) {
 }`
 
 // Crossfade: A → B by `fade` (wire an LFO / MIDI fader / Trigger), in one of many transition styles
-defineShaderNode({
+class Crossfade extends shaderNode({
   type: 'mix/Crossfade',
   textures: ['a', 'b'],
   params: { fade: [0, 0, 1], ...TRANSITION_PARAMS },
   combos: TRANSITION_COMBOS,
   frag: 'vec4 A(vec2 uv) { return texture2D(a, uv); }\nvec4 B(vec2 uv) { return texture2D(b, uv); }\n' + TRANSITION_GLSL + '\nvoid main() { gl_FragColor = transition(vUv, clamp(fade, 0.0, 1.0)); }'
-})
+}) {
+  update() {
+    pickStyle(this)
+  }
+  idleInputs() {
+    const f = this.param('fade')
+    return f <= 0 ? ['b'] : f >= 1 ? ['a'] : []
+  }
+}
+register(Crossfade)
 
 // Switcher (decks): four inputs; changing `select` plays a transition to that input over `time` seconds
 class Switcher extends shaderNode({
@@ -123,7 +174,14 @@ vec4 B(vec2 uv) { return pick(to, uv); }
   from = 0
   to = 0
   start = -Infinity
+  // the deck shown, and the one it's leaving while a transition plays (select is already this frame's: numbers run first)
+  idleInputs() {
+    const sel = Math.round(this.param('select')), from = sel !== this.to ? this.to : this.from
+    const time = this.param('time'), fading = time > 0 && (sel !== this.to || clock.t - this.start < time)
+    return ['a', 'b', 'c', 'd'].filter((_, i) => i !== sel && !(fading && i === from))
+  }
   update(u) {
+    pickStyle(this)
     const sel = Math.round(this.param('select'))
     if (sel !== this.to) (this.from = this.to), (this.to = sel), (this.start = clock.t)
     const time = this.param('time')

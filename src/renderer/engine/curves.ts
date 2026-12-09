@@ -1,6 +1,6 @@
 // Parametric line figures and oscilloscope-beam brightness (pure; tested in test/curves.test.ts).
 
-export const ATTRACTORS = ['lorenz', 'aizawa', 'thomas', 'halvorsen'] as const
+export const ATTRACTORS = ['lorenz', 'aizawa', 'thomas', 'halvorsen', 'rössler', 'chen', 'dadras', 'sprott'] as const
 export const CURVES = ['lissajous', 'rose', 'spirograph', 'harmonograph', 'superformula', 'spiral', ...ATTRACTORS, 'text', 'svg'] as const
 export type CurveShape = (typeof CURVES)[number]
 
@@ -16,6 +16,10 @@ export const CURVE_HELP: Record<CurveShape, string> = {
   aizawa: 'a, b, c: its a, b and e (3 / 2 / 0.5 = classic) · phase turns it in 3D',
   thomas: 'b: damping (2 = classic; lower = wilder) · phase turns it in 3D',
   halvorsen: 'a: its a (3 = classic) · phase turns it in 3D',
+  rössler: 'a, b, c: its a, b, c (3 / 2 / 0.5 = classic; raise c for more folds) · phase turns it in 3D',
+  chen: 'a, b, c: its a, b, c (3 / 2 / 0.5 = classic) · phase turns it in 3D',
+  dadras: 'a, b, c: its a, c, e (3 / 2 / 0.5 = classic) · phase turns it in 3D',
+  sprott: 'a, b: its a and b (3 / 2 = classic) · phase turns it in 3D',
   text: 'type in the text box; the letters’ outlines are traced, left to right',
   svg: 'load an SVG: its lines and outlines are traced in order'
 }
@@ -129,7 +133,11 @@ const FLOWS: Record<(typeof ATTRACTORS)[number], { f: (p: V3, a: number, b: numb
     f: ([x, y, z], a) => { const A = 1.4 * (a / 3); return [-A * x - 4 * y - 4 * z - y * y, -A * y - 4 * z - 4 * x - z * z, -A * z - 4 * x - 4 * y - x * x] },
     // three-fold symmetric about (1, 1, 1): look straight down that axis to see its propeller
     dt: 0.012, start: [-1.48, -1.51, 2.04], view: ([x, y, z]) => [(x - y) / Math.SQRT2, (x + y - 2 * z) / Math.sqrt(6), (x + y + z) / Math.sqrt(3)]
-  }
+  },
+  rössler: { f: ([x, y, z], a, b, c) => [-y - z, x + 0.2 * (a / 3) * y, 0.2 * (b / 2) + z * (x - 5.7 * (c / 0.5))], dt: 0.03, start: [1, 1, 0], view: ([x, y, z]) => [x, z, y] },
+  chen: { f: ([x, y, z], a, b, c) => { const A = 35 * (a / 3), B = 3 * (b / 2), C = 28 * (c / 0.5); return [A * (y - x), (C - A) * x - x * z + C * y, x * y - B * z] }, dt: 0.002, start: [-10, 0, 37], view: ([x, y, z]) => [x, z, y] },
+  dadras: { f: ([x, y, z], a, b, c) => [y - 3 * (a / 3) * x + 2.7 * y * z, 1.7 * (b / 2) * y - x * z + z, 2 * x * y - 9 * (c / 0.5) * z], dt: 0.005, start: [1, 1, 0], view: (p) => p },
+  sprott: { f: ([x, y, z], a, b) => [y + 2.07 * (a / 3) * x * y + x * z, 1 - 1.79 * (b / 2) * x * x + y * z, x - x * x - y * y], dt: 0.01, start: [0.63, 0.47, -0.54], view: ([x, y, z]) => [x, z, y] }
 }
 
 /** Fill `out` (n points as x, y, z) with the attractor's path (y up), centred and fitted inside the unit sphere. */
@@ -246,4 +254,159 @@ export function solidEdges(v: number[][]) {
   const e: [number, number][] = []
   for (let i = 0; i < v.length; i++) for (let j = i + 1; j < v.length; j++) if (dist(v[i], v[j]) < min + 1e-6) e.push([i, j])
   return e
+}
+
+// ---- Parametric surfaces for the Wireframe node, drawn as a mesh of u and v lines. u and v run 0 → 1.
+export const SURFACES = ['möbius', 'klein bottle', 'seashell', 'torus knot', 'dini'] as const
+export type Surface = (typeof SURFACES)[number]
+const TAU = Math.PI * 2
+function surfaceRaw(s: Surface, u: number, v: number, o: number[]) {
+  if (s === 'möbius') { // a strip with a half twist: one side, one edge
+    const a = u * TAU, w = (v * 2 - 1) * 0.5, r = 1 + w * Math.cos(a / 2)
+    o[0] = r * Math.cos(a), o[1] = w * Math.sin(a / 2), o[2] = r * Math.sin(a)
+  } else if (s === 'klein bottle') { // the figure-8 immersion: a bottle whose inside is its outside
+    const a = u * TAU, b = v * TAU, r = 2 + Math.cos(a / 2) * Math.sin(b) - Math.sin(a / 2) * Math.sin(2 * b)
+    o[0] = r * Math.cos(a), o[1] = Math.sin(a / 2) * Math.sin(b) + Math.cos(a / 2) * Math.sin(2 * b), o[2] = r * Math.sin(a)
+  } else if (s === 'seashell') { // a spiral tube widening as it winds (three turns)
+    const a = u * 6 * Math.PI, b = v * TAU, g = Math.exp(a / (6 * Math.PI)), c2 = Math.cos(b / 2) ** 2
+    o[0] = 2 * (1 - g) * Math.cos(a) * c2, o[1] = 1 - Math.exp(a / (3 * Math.PI)) - Math.sin(b) + g * Math.sin(b), o[2] = 2 * (-1 + g) * Math.sin(a) * c2
+  } else if (s === 'torus knot') { // a tube round the (2, 3) trefoil knot
+    const a = u * TAU, b = v * TAU, p = 2, q = 3
+    const c = (t: number) => [(2 + Math.cos(q * t)) * Math.cos(p * t), Math.sin(q * t), (2 + Math.cos(q * t)) * Math.sin(p * t)]
+    const P = c(a), N = c(a + 1e-3), T = [N[0] - P[0], N[1] - P[1], N[2] - P[2]]
+    const tl = Math.hypot(...T), t = T.map((x) => x / tl)
+    let n = [P[0], 0, P[2]] // a normal: away from the knot's axis, made square to the tangent
+    const d = n[0] * t[0] + n[2] * t[2]
+    n = [n[0] - d * t[0], -d * t[1], n[2] - d * t[2]]
+    const nl = Math.hypot(...n)
+    n = n.map((x) => x / nl)
+    const bn = [t[1] * n[2] - t[2] * n[1], t[2] * n[0] - t[0] * n[2], t[0] * n[1] - t[1] * n[0]], r = 0.45
+    for (let i = 0; i < 3; i++) o[i] = P[i] + r * (Math.cos(b) * n[i] + Math.sin(b) * bn[i])
+  } else { // Dini's surface: a twisted horn spiralling upwards
+    const a = u * 4 * Math.PI, b = 0.02 + v * 1.9
+    o[0] = Math.cos(a) * Math.sin(b), o[2] = Math.sin(a) * Math.sin(b), o[1] = (Math.cos(b) + Math.log(Math.tan(b / 2))) + 0.2 * a
+  }
+}
+// each surface scaled to fit a unit sphere round its centre (found once, by sampling)
+const fits = new Map<Surface, { c: number[]; s: number }>()
+function surfaceFit(s: Surface) {
+  if (fits.has(s)) return fits.get(s)!
+  const o = [0, 0, 0], pts: number[][] = []
+  for (let i = 0; i <= 40; i++) for (let j = 0; j <= 40; j++) surfaceRaw(s, i / 40, j / 40, o), pts.push([...o])
+  const lo = [0, 1, 2].map((k) => Math.min(...pts.map((p) => p[k]))), hi = [0, 1, 2].map((k) => Math.max(...pts.map((p) => p[k])))
+  const c = lo.map((l, k) => (l + hi[k]) / 2), r = Math.max(...pts.map((p) => Math.hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2])))
+  fits.set(s, { c, s: 1 / r })
+  return fits.get(s)!
+}
+/** A point on the surface, fitted to the unit sphere. */
+export function surfacePoint(s: Surface, u: number, v: number, o: number[]) {
+  const f = surfaceFit(s)
+  surfaceRaw(s, u, v, o)
+  for (let k = 0; k < 3; k++) o[k] = (o[k] - f.c[k]) * f.s
+  return o
+}
+/** The surface as line segments (6 numbers each): `lines` lines each way, every one `samples` segments long.
+ * `flow` slides the lines along u, so the mesh seems to stream over the surface. */
+export function surfaceSegments(s: Surface, lines: number, samples: number, flow: number, out: Float32Array) {
+  let k = 0
+  const a = [0, 0, 0], b = [0, 0, 0]
+  const seg = (u0: number, v0: number, u1: number, v1: number) => {
+    surfacePoint(s, u0, v0, a), surfacePoint(s, u1, v1, b)
+    out[k++] = a[0], out[k++] = a[1], out[k++] = a[2], out[k++] = b[0], out[k++] = b[1], out[k++] = b[2]
+  }
+  const f = ((flow % 1) + 1) % 1
+  for (let i = 0; i < lines; i++) {
+    const u = (((i + f) / lines) % 1), v = i / (lines - 1)
+    for (let j = 0; j < samples; j++) seg(u, j / samples, u, (j + 1) / samples) // a line along v at this u
+    for (let j = 0; j < samples; j++) seg(j / samples, v, (j + 1) / samples, v) // a line along u at this v
+  }
+  return k / 6
+}
+
+// Epicycles: the figure as a chain of turning circles (its Fourier series, biggest circles first) whose tip draws it.
+export const EPI_MAX = 2048, EPI_SEG = 32 // most circles, segments per circle
+
+/** In-place radix-2 FFT of re / im (length a power of 2): sign −1 forward, +1 inverse (unscaled). */
+export function fft(re: Float64Array, im: Float64Array, sign: number) {
+  const n = re.length
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1
+    for (; j & bit; bit >>= 1) j ^= bit
+    j ^= bit
+    if (i < j) [re[i], re[j], im[i], im[j]] = [re[j], re[i], im[j], im[i]]
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const h = len >> 1, a = (sign * 2 * Math.PI) / len, wr = Math.cos(a), wi = Math.sin(a)
+    for (let i = 0; i < n; i += len) {
+      let cr = 1, ci = 0
+      for (let k = i; k < i + h; k++) {
+        const tr = re[k + h] * cr - im[k + h] * ci, ti = re[k + h] * ci + im[k + h] * cr
+        re[k + h] = re[k] - tr, im[k + h] = im[k] - ti, re[k] += tr, im[k] += ti
+        ;[cr, ci] = [cr * wr - ci * wi, cr * wi + ci * wr]
+      }
+    }
+  }
+}
+
+/**
+ * Fourier epicycles for the closed figure `p` (n x,y points, n a power of 2). Writes the trail the tip leaves over the
+ * last `tail` of a lap ending at `head` (laps) into `p` (n points a lap, evenly spaced along it), with brightness rising to the tip
+ * and the figure's jumps between separate shapes faded by `beam` (as in line mode) in `light`; and the circles and arms
+ * as one line into `ring` / `ringLight` (each arm's tip is the next circle's centre). Returns [trail points, ring points].
+ */
+export function epicycles(p: Float32Array, n: number, circles: number, head: number, tail: number, bright: number, beam: number, ring: Float32Array, ringLight: Float32Array, light: Float32Array) {
+  // where the figure jumps between shapes (from its own points, the closing step included)
+  const loop = new Float32Array((n + 1) * 2), jump = new Float32Array(n)
+  loop.set(p.subarray(0, n * 2)), loop.set(p.subarray(0, 2), n * 2)
+  beamLight(loop, n + 1, beam, jump, new Float32Array(n))
+  // walk the loop at an even speed, jumps included: a jump is a step the circles can't follow (they ring all along
+  // the figure), but a line across it they can, so the jumps become travel, dimmed below like line mode's jumps
+  const re = new Float64Array(n), im = new Float64Array(n), from = new Int32Array(n)
+  let total = 0
+  for (let j = 0; j < n; j++) total += Math.hypot(loop[j * 2 + 2] - loop[j * 2], loop[j * 2 + 3] - loop[j * 2 + 1])
+  for (let i = 0, j = 0, at = 0; i < n; i++) {
+    const want = (i * total) / n
+    let L = Math.hypot(loop[j * 2 + 2] - loop[j * 2], loop[j * 2 + 3] - loop[j * 2 + 1])
+    while (at + L < want && j < n - 1) (at += L), j++, (L = Math.hypot(loop[j * 2 + 2] - loop[j * 2], loop[j * 2 + 3] - loop[j * 2 + 1]))
+    const f = L > 0 ? Math.min(1, (want - at) / L) : 0
+    re[i] = (loop[j * 2] + (loop[j * 2 + 2] - loop[j * 2]) * f) / n
+    im[i] = (loop[j * 2 + 1] + (loop[j * 2 + 3] - loop[j * 2 + 1]) * f) / n
+    from[i] = j
+  }
+  // c_k = 1/n Σ z_j e^(−2πikj/n): circle k turns k times a lap (k − n above n/2, the other way)
+  fft(re, im, -1)
+  const freq = (k: number) => (k < n / 2 ? k : k - n), mag = re.map((r, k) => Math.hypot(r, im[k]))
+  const order = Array.from({ length: n - 1 }, (_, i) => i + 1).sort((a, b) => mag[b] - mag[a]).slice(0, circles)
+  // the trail: the chosen circles' sum at times t0 + i/n, all at once by an inverse FFT (each term turned to t0 first)
+  const count = Math.max(2, Math.round(tail * n)), t0 = head - (count - 1) / n, f0 = t0 - Math.floor(t0)
+  const tr = new Float64Array(n), ti = new Float64Array(n)
+  tr[0] = re[0], ti[0] = im[0]
+  for (const k of order) {
+    const a = 2 * Math.PI * freq(k) * f0, c = Math.cos(a), s = Math.sin(a)
+    tr[k] = re[k] * c - im[k] * s, ti[k] = re[k] * s + im[k] * c
+  }
+  fft(tr, ti, 1)
+  const j0 = Math.floor(f0 * n)
+  for (let i = 0; i < count; i++) {
+    p[i * 2] = tr[i], p[i * 2 + 1] = ti[i]
+    light[i] = (i / (count - 1)) * Math.min(jump[from[(j0 + i) % n]], jump[from[(j0 + i + 1) % n]]) // a step straddles up to two of the figure's
+  }
+  // the circles: from the centre, out along the arm to the tip, then once round the circle back to the tip
+  let x = re[0], y = im[0], r = 0
+  const fh = head - Math.floor(head)
+  ring[0] = x, ring[1] = y
+  for (const k of order) {
+    const a = 2 * Math.PI * freq(k) * fh, ax = re[k] * Math.cos(a) - im[k] * Math.sin(a), ay = re[k] * Math.sin(a) + im[k] * Math.cos(a)
+    const rad = Math.hypot(ax, ay), a0 = Math.atan2(ay, ax)
+    ringLight[r] = bright // the arm
+    ring[++r * 2] = x + ax, ring[r * 2 + 1] = y + ay
+    const seg = Math.min(EPI_SEG, Math.ceil(rad * 400)) // small circles need fewer segments; under ~1 pixel, none
+    for (let j = 1; j <= seg; j++) {
+      ringLight[r] = bright * 0.45 // the circle, dimmer
+      const b = a0 + (2 * Math.PI * j) / seg
+      ring[++r * 2] = x + Math.cos(b) * rad, ring[r * 2 + 1] = y + Math.sin(b) * rad
+    }
+    x += ax, y += ay
+  }
+  return [count, bright > 0 ? r + 1 : 0]
 }

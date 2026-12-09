@@ -56,13 +56,17 @@ npm run selftest   # builds, creates every node type, renders, checks the editor
       - [Lightning](#lightning)
       - [Laser room](#laser-room)
       - [Ferrofluid](#ferrofluid)
+      - [Phyllotaxis](#phyllotaxis)
       - [Spectrogram](#spectrogram)
       - [Custom shader](#custom-shader)
+      - [ISF shader](#isf-shader)
+      - [Code rain](#code-rain)
     - [3D](#3d)
       - [3D Object](#3d-object)
       - [Particles](#particles)
       - [Plexus](#plexus)
       - [Wireframe](#wireframe)
+      - [Synthwave](#synthwave)
       - [Rutt-Etra](#rutt-etra)
     - [effects](#effects)
       - [Effect controls in detail](#effect-controls-in-detail)
@@ -88,6 +92,7 @@ npm run selftest   # builds, creates every node type, renders, checks the editor
 - **New scene** (a blank canvas) and **Open…**.
 - **Recent:** your last 5 scenes. One that's been moved or deleted is removed from the list, with a note.
 - **Examples:** ready-made scenes to learn from or start with:
+  - **Main stage**: a whole show in one scene. Four looks (a Menger-sponge dive, a neon Truchet tunnel, a Contours mandala, ferrofluid in a laser room) change on an 8-bar plan painted on a Sequencer, with burn transitions, lightning on every snare and a zoom punch on every kick. Repaint the Sequencer to change the order. Only the look on screen (and, during a transition, the one it's leaving) is rendered, so it runs at a steady 60 fps at 1080p and has headroom at 4K on an Apple Silicon Mac;
   - **Kick pulse**, **Neon oscilloscope**, **3D spectrum ring**, **Feedback tunnel**;
   - **Beat-switched looks** (BPM clock, Trigger, Switcher, snare Strobe);
   - **Particle bursts**, **Retro TV text**.
@@ -131,6 +136,7 @@ A banner at the top says what releasing will do while you drag. Hovering a wire 
 | sky blue, solid, round dot | a **signal**: a value that moves (level, bass, LFO, positions) | into any slider's input |
 | purple, **dashed**, **square** dot | a **trigger**: a flash on each hit (`beat`, `onset`, `hit`, `pulse`, `gate`) | into `trigger`, `next`, `sync`, `reseed`; or into a slider for a punch per hit |
 | yellow, **dotted**, **diamond** dot | the **beat count** (BPM Clock `beats`, which keeps counting up) | into `beats` inputs (LFO, Sequencer); into a slider it would pin it at the top |
+| vermillion, **dash-dot**, **triangle** dot | a **3D surface**: points on a 3D Object's shape | 3D Object `surface` → Particles `surface` |
 
 **Selecting and editing.** Click a node to select it. **Drag on empty canvas** to draw a selection box (nodes it touches are selected). Shift-click adds or removes nodes, and **⌘A** selects everything. **Delete / Backspace** removes the selection. **⌘C / ⌘X / ⌘V / ⌘D** copy, cut, paste and duplicate (values and the wires between copied nodes come along). In a text box these keys do the usual text editing instead. Right-click a node to **rename**, **collapse**, **duplicate**, **remove from group** or **delete**; double-clicking the title also renames it.
 
@@ -138,13 +144,23 @@ A banner at the top says what releasing will do while you drag. Hovering a wire 
 
 **Collapsing.** The ▾ on a node's title bar folds it to a pill. **Collapse all / Expand all** in the toolbar acts on the selection, or on every node if nothing is selected. Collapsed nodes keep running.
 
+**Bypass.** The power button on a node's title bar (or **B** for the selected nodes, or right-click ▸ **Bypass**) switches it off without unwiring it. A bypassed node stops running: its first picture input goes straight out of its first picture output, so an effect drops out of the chain and the picture carries on. Anything else it gives is nothing, as if unwired: a bypassed source gives black, and the sliders its numbers fed go back to where they're set. It's drawn faded with a dashed border and its name struck through. Press the button again (or **B**) to turn it back on; bypass saves with the scene and undoes like any edit. Nodes with no outputs (Output, recorders) don't have it.
+
 **Groups.** Select some nodes and press **Group** to put them in a frame. You can drag nodes in or out of a group, drag the frame's edges to resize it, and double-click its title to rename it. **Ungroup** dissolves the selected group and keeps its nodes. Right-click a group for *Ungroup* or *Delete group and its nodes*.
+
+**Prefabs.** A few nodes you reuse, saved to a file of their own and inserted into any scene.
+- **Save:** select the nodes (or click a group) and press **Save prefab…** in the toolbar. It asks for a name and saves to *Documents/PatchFlow/Prefabs*, with their settings and the wires between them; wires to nodes you didn't select are left out.
+- **Insert:** right-click empty canvas: the menu lists your prefabs under **prefabs** (type to search them along with the nodes). It lands where you clicked, as a group named after the prefab, selected so you can drag it into place, and the scene you have stays. One ⌘Z takes it out again. Dropping any `.patchflow` file onto the canvas inserts it the same way (to *open* a scene instead, use **Open…** or drop it on the Dock icon).
+- **Show prefabs folder…** at the end of the list opens the folder in Finder, to rename, delete or share prefabs. A prefab is an ordinary scene file: open it to change it, then save it again with **Save prefab…**.
+- **Built in: Speaker.** Three drivers stacked like a speaker cabinet: a woofer, a mid and a tweeter, each a grey rim, a dark cone and a glowing dust cap that punch outwards with their band. Wire your Audio In's `bass`, `mid` and `high` into the Maps titled *Woofer: wire bass in*, *Mid: wire mid in* and *Tweeter: wire high in*, and *Speaker out* into your Output (or a Blend). Each Map's **gain** sets how hard its driver punches; each *place and punch* Transform's **x / y** moves it.
 
 **Layout and view.** **Arrange** lays everything out left to right by signal flow (using ELK), keeping groups together and reducing crossings; ⌘Z puts it back. **Fit** (or **F**) zooms to show everything. Pan with **two-finger scroll** (or the mouse wheel), **Space-drag** or **middle-drag**. Zoom with **pinch**, **⌘-scroll**, or **− / 100% / +**. The minimap (bottom left) can be dragged and scrolled.
 
 **Live values everywhere.** Number outputs show their current value with a small meter. A slider moved by a wire shows `slider → live` text and a yellow marker at the value actually used. A red dot on a node's title means it has a problem: a file it can't play, a camera that won't open or shader code that won't compile. The node usually says which in a label.
 
 **Preview.** The preview shows the selected node's image, or the Output's when the selection has no image (Audio In's `spectrum` is sound data, not a picture). **Preview** in the toolbar, **P**, or the **×** hides it, and a hidden preview isn't rendered at all. Transparent parts show black; the **bg** button in the preview's corner switches them to white or a checkerboard, so you can see what's actually see-through. It's remembered for each node and saved with the scene, and only changes the preview, never the output. The Output's preview uses its own real background instead.
+
+**Only what's seen is rendered.** Each frame, the nodes that lead to an Output or to the preview run, and pictures nobody is looking at (a Switcher's hidden decks, a generator wired to nothing) are skipped. Audio, MIDI, clocks, signals and anything else that makes numbers always run, so beat detection and LFOs never stall. Selecting a node to preview it brings it, and what feeds it, back to life.
 
 ---
 
@@ -212,7 +228,7 @@ Switching mode relabels the sliders and keeps their numbers, so the colour chang
 
 | Group | Controls |
 |---|---|
-| Scene | **Home** (start panel), **Help** (this guide inside the app: ? or F1; contents links jump, Find… searches it, Esc closes), **New** (blank canvas), **Open…**, **Save** (⌘S), **Save As…** (⇧⌘S), **Bundle…** (the scene and its media in one folder / .zip, see *Scene bundles*) |
+| Scene | **Home** (start panel), **Help** (this guide inside the app: ? or F1; contents links jump, Find… searches it, Esc closes), **New** (blank canvas), **Open…**, **Save** (⌘S), **Save As…** (⇧⌘S), **Bundle…** (the scene and its media in one folder / .zip, see *Scene bundles*), **Save prefab…** (the selected nodes as a prefab, see *Prefabs*) |
 | History | **↶ / ↷** undo / redo (⌘Z / ⇧⌘Z) |
 | Layout | **Arrange**, **Collapse all**, **Group**, **Ungroup** |
 | View | **Fit** (F), **Preview** (P), **− / 100% / +** |
@@ -409,7 +425,8 @@ Draws the audio.
 
 #### Text
 - **text:** type `\n` for a new line. **font:** sans-serif, serif, monospace, Impact, Helvetica Neue, Georgia, Courier New.
-- **load text file:** puts the lines of a `.txt` (or `.md`, `.lrc`) file into the text box, joined with `\n` and with blank lines dropped, and switches **show** to one line at a time. The text is saved inside the scene, so the file isn't needed afterwards, and you can edit the lines in the box. The button shows the file and how many lines it had.
+- **load text file:** puts the lines of a `.txt` (or `.md`) file into the text box, joined with `\n` and with blank lines dropped, and switches **show** to one line at a time. The text is saved inside the scene, so the file isn't needed afterwards, and you can edit the lines in the box. The button shows the file and how many lines it had.
+- **Timed lyrics and subtitles:** load a `.lrc` (synced lyrics), `.srt` or `.vtt` (subtitles) file and each line shows at its own time in the song instead. They follow the playhead of the Audio In playing a file (the last one, if there are several), so seeking, pausing and looping on its transport stay in sync, and the screen clears in the gaps (an empty LRC line, or the end of a subtitle). With no Audio In playing a file they follow the clock from when the app started. They go into the text box as LRC lines (`[01:02.50]the words`), so you can fix a timing or a word there; **show**, **next** and **order** do nothing while the text is timed. LRC's `[offset:…]` is applied; enhanced LRC's word timings are read as whole lines. Get `.lrc` files for released songs from lrclib.net, or make `.srt` ones from the audio with Whisper (speech-to-text).
 - **show:** `all lines` (stacked, centred), or `one line at a time`, which shows a single line and moves on each time **next** fires. Blank lines are skipped.
 - **next** `0 [0–1]`: wire a trigger in: BPM Clock `beat` (a new line every beat), a Trigger `out` or `pulse` (every 4th beat…), Audio In `onset`, or a MIDI pad. Each rise through 0.5 shows the next line, and after the last it starts again. Dragging the slider past halfway steps it by hand.
 - **order:** `in order`, or `random` (a different line each time, never the same one twice in a row).
@@ -493,9 +510,14 @@ Line figures drawn as an oscilloscope beam: mathematical curves, or the paths of
   - `harmonograph`: two slightly detuned pendulums per axis at frequencies **a** and **b**, dying away at rate **c**: the classic swirling pen-on-paper machine.
   - `superformula`: **a** = symmetry (number of points), **b** = pinch (low = spiky), **c** = roundness.
   - `spiral`: **a** turns, with a wobble of frequency **b** and amount **c**.
-  - `lorenz`, `aizawa`, `thomas`, `halvorsen`: **strange attractors**, the endless never-repeating path of a chaotic system, drawn in 3D and seen slightly from above. **a / b / c** at their defaults (3 / 2 / 0.5) give each one's classic shape; moving them changes its constants (the node shows which), and too far can collapse it to a loop or a point. **phase** and **drift** turn it round in 3D. Lorenz is the butterfly; Aizawa a cored sphere; Thomas a tangle of loops; Halvorsen a three-bladed propeller.
+  - `lorenz`, `aizawa`, `thomas`, `halvorsen`, `rössler`, `chen`, `dadras`, `sprott`: **strange attractors**, the endless never-repeating path of a chaotic system, drawn in 3D and seen slightly from above. **a / b / c** at their defaults (3 / 2 / 0.5) give each one's classic shape; moving them changes its constants (the node shows which), and too far can collapse it to a loop or a point. **phase** and **drift** turn it round in 3D. Lorenz is the butterfly; Aizawa a cored sphere; Thomas a tangle of loops; Halvorsen a three-bladed propeller; Rössler a flat spiral that flicks up into a fin; Chen a denser, twisted butterfly; Dadras a pair of interlocked wings; Sprott a coil threaded through looping ribbons.
   - `text`: the outlines of the words in the **text** box, in the **font** chosen, traced left to right (type `\n` for a new line). Any font installed on the Mac works: Impact, Helvetica Neue, Georgia… (thick, bold fonts trace best).
   - `svg`: the outlines of an SVG file, traced in the order they're drawn in the file.
+- **mode:** `line` (the figure as above) or `epicycles`: the figure redrawn by a chain of turning circles, each one riding on the rim of the one before, biggest first. It's the figure's Fourier series: every closed line is a sum of circles turning at whole-number speeds. The tip of the last arm draws the line, so a few circles give a soft blob of the shape and more sharpen it. Works with every shape, best with `text` and `svg`.
+  - **circles** `60 [1–2048]`: how many circles. Wire an LFO in to watch the figure come into focus and melt away. Detailed SVGs and text want a few hundred or more; around 1000 is close to the original. The jumps between separate parts are drawn as travel lines, dimmed by **beam** like line mode's jumps.
+  - **rings** `0.4 [0–1]`: brightness of the circles and arms (0 = only the drawn line).
+  - **trace** sets how many times a second the tip goes round (0 = a slow 0.1), and **tail** how much of its trail stays lit, fading behind it (1 = the whole figure). **draw** and **beam** aren't used.
+  - Separate shapes (letters, the parts of an SVG) are joined into one line, so the tip sweeps across between them.
 - **text**, **font**: the words and font for the `text` shape.
 - **load svg:** picks an SVG (or drop an `.svg` onto the node). Paths, lines, polylines, polygons, rectangles, circles and ellipses are traced; text, fills and images are ignored, so convert text to outlines first (*Object to Path* in Inkscape, *Create Outlines* in Illustrator). The drawing is centred and scaled to fit, keeping its proportions.
 - **a / b / c** `3 / 2 [0–16]`, `0.5 [0–1]`: the shape's numbers (the node shows what they mean for the current shape). In-between values morph smoothly: wire an LFO into **b** to watch a figure unfold.
@@ -621,6 +643,17 @@ A glossy black liquid-metal blob that grows spikes with the music, like magnetic
 - **hue / sat / bright / alpha**, **colour** hsb/rgb: the colour of the light it reflects; the body stays black. Transparent round it.
 - Ray-marched in small careful steps (tall spikes need them): one of the heavier sources.
 
+#### Phyllotaxis
+Dots packed the way a sunflower packs its seeds: each one a fixed angle round from the last and a little further out. At the golden angle (137.508°) they fill the disc evenly in interlocking spirals; nudge the angle and they break into spokes, arms and spirals within spirals.
+- **count** `800 [10–4000]`: how many dots. The disc stays the same size, so more dots pack tighter (lower **dots** to match).
+- **angle** `137.508 [120–160]` (degrees): the turn between one dot and the next. Wire a slow LFO in (a degree or two either side) for the classic morphing patterns.
+- **sweep** `0 [−1–1]` (degrees per second): drifts the angle on its own; the drift adds up, so leave it low.
+- **size** `0.9 [0.1–2]`: radius of the disc. **dots** `12 [1–60]`: dot size (px at 1080p). Wire `level` into **dots** to make it pulse.
+- **ripple** `0 [0–1]`: a ring of swollen dots rolling outwards. Wire `beat` in for a ring on every kick.
+- **spin** `0.05 [−1–1]` (turns per second).
+- **spread** `0.4 [0–1]`: how far the hue moves from the centre to the edge (hsb only; in rgb mode every dot is the one colour).
+- **hue / sat / bright / alpha**, **colour** hsb/rgb: see *Colour* above.
+
 #### Spectrogram
 Frequency over time (low frequencies on the left, newest at the top or front).
 - **mode:** `2d waterfall` or `3d terrain`.
@@ -640,6 +673,23 @@ Write your own GLSL.
 - The code applies when you click away, or with ⌘/Ctrl+Enter.
 - **status** shows `✓ compiled` or the compiler's error; a red dot means it isn't drawing until fixed.
 
+#### ISF shader
+Runs **ISF** files (`.fs`, the Interactive Shader Format of isf.video), the shader format VDMX, Resolume, MadMapper and many others share, so the hundreds of free ISF effects, generators and transitions online work here. Vidvox's own collection (github.com/Vidvox/ISF-Files) is a good start: 307 of its 327 files run.
+- **load ISF file** (or drop a `.fs` file on the canvas, or onto this node to swap it): the node takes the file's name, and its **inputs become controls**: a number becomes a slider (wireable, like every slider), a list a dropdown, an on/off a 0–1 switch, a colour four sliders (`r g b a`), a point two (`x y`), an *event* a 0–1 slider that fires on each rise (wire a beat in), and an **image** a picture input of the same name (effects call theirs `inputImage`; the 68 transitions in Vidvox's set take `startImage`, `endImage` and a `progress` slider: wire an LFO or a Trigger into progress). Audio inputs follow the last Audio In (spectrum or waveform).
+- A file's **multiple passes** and **persistent buffers** (feedback, trails, simulations) work, as do the images it brings along (they must sit next to the `.fs` file) and a vertex shader of the same name (`.vs`).
+- The code is saved in the scene, so the file isn't needed afterwards. **status** shows the file's description and credit, or the compiler's error (red dot: not drawing).
+- **What doesn't run:** files written for desktop OpenGL that mix whole numbers and decimals (`if (x > 0)` with x a decimal), which WebGL refuses; about 3% of Vidvox's set.
+
+#### Code rain
+Columns of glyphs falling down the screen, each with a bright, near-white head and a trail that fades behind it, the glyphs flickering as they change.
+- **glyphs:** `katakana` (mirrored half-width kana, digits and symbols: the classic look), `letters`, `digits`, `binary`, `hex`. **font**: as Text.
+- **size** `0.04 [0.01–0.2]`: glyph height as a part of the frame height (0.04 = 25 rows).
+- **speed** `1 [0–4]`: how fast they fall (each column at its own pace around that). Wire bass or a Map'd level in to rush it on loud parts.
+- **trail** `0.4 [0.05–1]`: trail length as a part of the frame height (each column varies).
+- **density** `0.7 [0–1]`: how many columns are falling (each has up to two drops).
+- **flicker** `2 [0–20]`: how often the glyphs change.
+- **hue / sat / bright / alpha**, **colour** hsb/rgb: see *Colour* above (green by default).
+
 ### 3D
 
 Both 3D nodes have the camera controls **distance**, **stereo** and **eyeSep** (see *3D camera* above) and the colour sliders (see *Colour*). They render on a transparent background (see Output **bg**).
@@ -656,7 +706,7 @@ Both 3D nodes have the camera controls **distance**, **stereo** and **eyeSep** (
   - **displace** moves vertices, so it needs a detailed (high-polygon) model; a low-poly model's faces split apart.
   - A `.gltf` with separate `.bin` or texture files finds them in the same folder. Draco- or meshopt-compressed glTF files aren't supported: re-export without compression, or use GLB.
   - Very detailed models (millions of triangles) times many copies can slow things down; keep copies low for big models.
-- **material:** `shaded`, `normals` (rainbow by surface direction), `wireframe`.
+- **material:** `shaded`, `normals` (rainbow by surface direction), `wireframe`, `depth` (grey by distance: white nearest, black furthest; colour and lighting ignored). Use `depth` to feed a Stereogram, Displace or anything else that reads brightness as depth: shading would read as bumps.
 - **size** `1 [0.1–3]`: scale of the object (of each copy, when repeated). Wire bass in to make it pump.
 - **spinX / spinY / spinZ** `0.1 / 0.2 / 0 [−2–2]`: turns per second around each axis (X tumbles forwards, Y turns like a turntable, Z rolls like a wheel facing you). Negative spins the other way; set all to 0 to stop it.
 - **displace** `0.2 [0–2]`: how far a noise pattern pushes the surface in and out. **detail** `2 [0.5–8]`: how fine that pattern is (low = big lumps, high = small bumps).
@@ -664,7 +714,9 @@ Both 3D nodes have the camera controls **distance**, **stereo** and **eyeSep** (
   - **points** `12 [2–64]`: number of spikes (supershape: symmetry).
   - **sharpness** `0.6`: fat lobes at 0 → needles at 1.
   - **length** `0.8 [0–2]`: spike length (supershape: bulge).
-  - Wire audio in to morph them live.
+  - **points2** `0 [0–32]` (supershape): the symmetry from top to bottom, separate from **points** round the middle (0 = the same). 7 / 3, 5 / 2, 8 / 4 give stars, flowers and crystals.
+  - **skew** `0 [−1–1]` (supershape): makes each lobe lopsided, one side fuller than the other.
+  - Sharpness near 1 with length above 1 gives thin fins and crystals; near 0, soft pebbles. Wire audio in to morph them live.
 - **Repeat:**
   - **copies** `1 [1–400]`: how many of the object to draw (cheap: they're drawn in one go).
   - **layout:** `grid` (a flat square-ish grid), `ring` (a circle), `line`, `cube` (a 3D block), `sphere` (spread over a ball), `random` (scattered in a cloud).
@@ -673,6 +725,7 @@ Both 3D nodes have the camera controls **distance**, **stereo** and **eyeSep** (
 - **bands** `0 [0–3]`: each copy grows with its own frequency band, bass → treble across the copies (the first copy follows the bass). A copy's size is multiplied by 1 + bands × its band's loudness, so at 1 a loud band doubles its copy, at 3 it grows ×4. Wire Audio In `spectrum` into the `spectrum` input; unwired, nothing moves. It's meant for many copies: a single copy follows one band around 5 kHz, so for one object wire Audio In `bass` (through a Map) into size instead.
 - **Input `map`:** an image wrapped around the object, over its colour. Transparent parts of a PNG or SVG show the colour.
 - **hue / sat / bright / alpha**, **colour** hsb/rgb: the object's colour (see *Colour* above). The `normals` material ignores it.
+- **Output `surface`:** the object's shape as points, for Particles (wire it into Particles' `surface` and pick its `3D Object` shape). It follows everything that reshapes the object: shape, model, points, sharpness, length, points2, skew, displace, size and spin. Copies, layout and bands aren't included: it's the one object. The work is only done while it's wired.
 - **distance**, **stereo**, **eyeSep**: see *3D camera* above.
 
 #### Particles
@@ -687,19 +740,37 @@ Thousands of glowing points.
   - `fireworks`: six shells, each bursting at a random spot and drooping, on a steady timer set by **speed**, or one per pulse with **trigger** wired. Random colours in hsb mode, with **hue** shifting the whole set; in rgb mode they're all one colour; with a map wired they take its colours;
   - `swarm`: a churning cloud, each particle looping its own path;
   - `bubbles`: rising from below with a wobble, each its own size, drawn as a thin rim with a highlight; they fade in at the bottom and pop near the top. They're bigger than other particles, so a few hundred to a couple of thousand is plenty;
+  - `confetti`: paper rectangles in random colours (hsb) that sway, spin and flip edge-on as they fall. They're drawn over each other like paper, not added like light. With **trigger** wired, each pulse shoots a cloud of them out of the centre to flutter down;
+  - `sparks`: hot sparks thrown up out of a spot below the middle, falling and bouncing off a floor at the bottom of the frame, white-hot when new and cooling to the colour, each with a short trail. With **trigger** wired, each pulse throws a burst from a random spot. A few thousand is plenty (each spark is six particles: itself and its trail);
+  - `spectrum`: a ring of emitters, bass at the bottom and treble at the top (mirrored left and right), each spraying out by its own band's level. Each particle keeps the level of the moment it left, so a kick rolls out as a ring and quiet bands send nothing. Wire Audio In `spectrum` into the `spectrum` input (unwired, it follows the last Audio In). Best in `2d` with 20,000+ particles at size 3–5;
+  - `flow`: particles carried by a slowly churning 3D current (curl noise), so they stream in swirls and sheets without bunching up. This one is simulated: each particle remembers where it is and moves on from there every frame, living a few seconds before being reborn somewhere in the cloud. **speed** is how fast the current flows; pair with **trails**;
+  - `boids`: a flock. Each particle steers by the others within reach: keeping a little apart, turning to match their heading and drifting towards their middle, so they gather into murmurations that sweep, fold and split, with a slow wandering lead so the flock never settles. They turn back when they stray too far out. **flock** sets how tightly they school, **predator** sends a hunter through them or pulls them to a spot, and each **trigger** pulse bursts every bunch apart before they gather again (see below). Simulated on the graphics card; it starts afresh each time you pick it. **speed** is how fast they fly, **spread** scales the flock, **burst** blows it outwards (wire Audio In `beat`). In `2d` they flock flat. Up to about 2,000 each one sees the whole flock every frame; above that each sees a different random part of it each frame, so very large flocks are looser. 1,000–5,000 at size 4–8 with some **trails** read best;
+  - `model`: a 3D model (glTF / GLB / OBJ / STL, chosen with **load model** or dropped on the node) as a cloud of dust covering its surface. On each **trigger** pulse it blows apart, out along its surfaces with a little scatter, then pulls back together over **reform** seconds. **burst** pushes it apart live as well (wire a Map'd `level` for a breathing model). Nothing shows until a model is loaded. 20,000–50,000 particles at size 3–5 read best;
+  - `3D Object`: like `model`, but the dust covers whatever 3D Object is wired into the `surface` input, live: its spikes, supershape, displacement and spin all show, so wire audio into the 3D Object and the cloud morphs with it. **trigger**, **reform** and **burst** blow it apart as for `model`. Nothing shows until a 3D Object is wired, and it only runs the 3D Object while this shape is picked;
   - `map (alpha)`: spawn on the solid parts of the wired image, e.g. a transparent SVG stencil;
   - `map (bright)`: spawn on its bright parts, taking their colours.
-Each particle is born at the centre (or on the map), travels out over its life while shrinking and fading, then is reborn. Nothing is simulated, so 50,000 particles are as smooth as 500.
+Each particle is born at the centre (or on the map), travels out over its life while shrinking and fading, then is reborn. Nothing is simulated (except `flow` and `boids`, on the graphics card), so 50,000 particles are as smooth as 500.
 - **count** `5000 [100–50000]`: how many particles.
 - **speed** `0.3 [0–3]`: how fast particles live and die (higher = shorter lives, faster flow).
 - **spread** `1 [0–4]`: how far they travel before they fade (the size of the cloud).
 - **burst** `0 [0–3]`: multiplies the distance travelled by 1 + burst. Wire Audio In `beat` in and the whole cloud jumps outwards on every hit, then falls back as the beat fades.
 - **size** `10 [0.5–40]`: point size (bigger up close in 3d mode).
-- **spin** `0.1 [−2–2]`: turns per second around the vertical axis (warp: around the tunnel; not used by the map shapes).
+- **spin** `0.1 [−2–2]`: turns per second around the vertical axis (warp, and `boids` in 2d: around the middle of the picture; not used by the map shapes).
+- **trails** `0 [0–0.98]`: leaves a fading trail behind every particle (0 = none). How much of the last frame stays each frame: 0.8 is a short smear, 0.95 long streaks. Works with every shape; `flow` and `sparks` look best. The Trails effect after the node does the same with more control.
+- **reform** `1.5 [0.1–6]` (seconds): `model` only: how long the model takes to blow apart and pull back together after a trigger. It's out in the first fifth of that time and eases back over the rest.
+- **flock** `0.5 [0–1]`: `boids` only: 0 is a loose drifting crowd that barely follows one another, 1 is close-packed schools that turn as one.
+- **predator** `0 [−1–1]`: `boids` only. Above 0, a hunter they flee: the flock tears open around it and closes behind. Below 0, a lure that pulls them in to swarm round it. 0 is off. It's invisible; you see it by the hole or the swarm.
+- **pred x**, **pred y** `0 [−1–1]`: where the predator is. Left at 0 (and unwired), it wanders through the flock on its own; move or wire either and it stays where they put it (−1–1 is the flock's reach; in 2d, x 1 is right, y 1 is up). To sweep it side to side, set **pred x** to −1 and wire an LFO in.
 - **hue / sat / bright / alpha**, **colour** hsb/rgb: see *Colour* above. The hue shifts a little as each particle ages.
 - **distance**, **stereo**, **eyeSep**: see *3D camera* above (3d mode).
 - **Input `map`:** colours particles from an image, or provides the spawn stencil for the map shapes.
-- **Input `trigger`:** `fireworks` only. Wire a beat, a Band `hit`, a BPM Clock `beat` or a MIDI gate and each pulse (each rise through 0.5) launches the next shell, up to six in the air, instead of the steady timer. Nothing shows until the first pulse. A shell lasts about 1.7 s at speed 0.3; raise **speed** for shorter ones. The other shapes ignore it.
+- **Input `spectrum`:** Audio In's `spectrum`, for the `spectrum` shape.
+- **Input `surface`:** a 3D Object's `surface`, for the `3D Object` shape.
+- **Input `trigger`:** `fireworks`, `confetti`, `sparks`, `model` and `3D Object`. Wire a beat, a Band `hit`, a BPM Clock `beat` or a MIDI gate and each pulse (each rise through 0.5) fires once.
+  - `fireworks`: launches the next shell, up to six in the air, instead of the steady timer. Nothing shows until the first pulse. A shell lasts about 1.7 s at speed 0.3; raise **speed** for shorter ones.
+  - `confetti` and `sparks`: each pulse fires a burst (up to six at once), instead of the steady stream. Nothing shows until the first pulse.
+  - `model` and `3D Object`: blows it apart (see **reform**). A pulse while it's still reforming starts a fresh blast.
+  - The other shapes ignore it.
 
 #### Plexus
 Dots drifting and bouncing around, with a line between any two that come close: the "constellation" or network look. The web keeps re-forming as they move.
@@ -715,11 +786,29 @@ Dots drifting and bouncing around, with a line between any two that come close: 
 - At most 20,000 lines are drawn; with 500 dots and a long link the web is capped there.
 
 #### Wireframe
-The outline of a spinning solid, in thick glowing lines.
-- **shape:** `cube`, `octahedron`, `icosahedron`, `dodecahedron`, or `tesseract` (a 4D cube: it also turns through the 4th dimension, so its inner cube swells outwards and swaps places with the outer one).
+A spinning wireframe in thick glowing lines: a solid, a mathematical surface, or your own 3D model.
+- **shape:**
+  - solids: `cube`, `octahedron`, `icosahedron`, `dodecahedron`, or `tesseract` (a 4D cube: it also turns through the 4th dimension, so its inner cube swells outwards and swaps places with the outer one);
+  - surfaces, drawn as a mesh of lines that slowly flows along them: `möbius` (a one-sided strip), `klein bottle` (the figure-8 version: a bottle with no inside), `seashell` (a spiral shell), `torus knot` (a tube tied in a trefoil knot), `dini` (a twisted trumpet);
+  - `model`: the edges of a 3D model (glTF / GLB / OBJ / STL), chosen with **load model** or dropped on the node. Only edges where the surface bends are drawn (see **edges**), so flat faces stay clean instead of filling with triangles. The node shows how many edges it found.
 - **size** `1 [0.2–2.5]`. **spinX** `0.15 [−2–2]` / **spinY** `0.25 [−2–2]`: turns about the two axes. **spin4d** `0.3 [−2–2]` (tesseract): the turn through the 4th dimension.
+- **detail** `16 [4–48]` (surfaces): how many lines run each way across the surface.
+- **flow** `0.1 [−2–2]` (surfaces): how fast the lines slide along it.
+- **edges** `20 [1–90]` (model): how sharp a bend (in degrees) must be to draw an edge. Lower shows more of the model's mesh, higher only its outline and creases. Dense scanned models can have tens of thousands of edges: raise it if the fps drops.
 - **thickness** `3 [1–12]`: line width in px at 1080p.
 - **hue / sat / bright / alpha**, **colour** hsb/rgb: see *Colour* above. **distance**, **stereo**, **eyeSep**: see *3D camera* above.
+
+#### Synthwave
+The 80s neon grid: a wireframe landscape rolling towards you down a valley, with a striped sun setting on the horizon. Near hills hide the lines and the sun behind them, like a solid landscape, but nothing is drawn except the lines and the sun, so it layers over anything with Blend.
+- **speed** `1.5 [0–8]`: how fast you fly forwards.
+- **height** `0.5 [0–1.5]`: how tall the mountains are.
+- **lift** `0 [0–1]`: raises the mountains (never the road). Wire Audio In `beat` or a Map'd `bass` in and the valley walls jump with the kick.
+- **valley** `0.9 [0–1]`: 1 = a flat road down the middle with mountains either side; 0 = hills everywhere (the camera flies over them).
+- **density** `20 [6–32]`: grid cells per few units (higher = a finer grid; 32 costs about 4 ms of CPU a frame).
+- **thickness** `2 [1–8]`: line width in px at 1080p.
+- **sun** `0.5 [0–1]`: the sun's size (0 = no sun). It's drawn in the node's colour at the bottom shading to a warm yellow at the top, with bars across its lower half that drift down.
+- **camera** `0.35 [0.05–1.5]`: how high above the road you fly. Low is fast and dramatic; high looks down over the hills.
+- **hue / sat / bright / alpha**, **colour** hsb/rgb: see *Colour* above (default magenta; try hue 0.55 for cyan). **stereo**, **eyeSep**: see *3D camera* above (there's no **distance**: the camera always rides the road).
 
 #### Rutt-Etra
 Any picture as glowing horizontal scanlines in 3D, each line lifted towards you where the picture is bright: the 1970s Rutt/Etra video synthesiser look. Superb on a camera or a face.
@@ -755,7 +844,7 @@ Every effect takes an image in `src` and outputs the processed image. Several ca
 | **Glass** | The picture through fluted (ribbed) glass, glass bricks or frosted glass | **size**, **refraction**, **angle**, **frost**; **mode** fluted / bricks / frosted |
 | **Glitch** | Digital block and RGB tearing | **amount** (wire a beat for glitches on hits), **blocks**, **speed** |
 | **Glow** | Bloom around bright areas | **intensity**, **threshold** (only brighter parts glow), **radius** |
-| **Gradient map** | Recolour by brightness through a palette | **palette** fire / neon / ice / sunset / rainbow / A → B, **amount**, **shift**, **repeat** |
+| **Gradient map** | Recolour by brightness through a palette | **palette** fire / neon / ice / sunset / rainbow / dusk / A → B, **amount**, **shift**, **repeat** |
 | **Halftone** | Newspaper dots / lines | **size**, **angle**; **mode** dots / lines / colour dots |
 | **Kaleidoscope** | Mirrored segments | **segments**, **rotation**, **zoom**, **spin** |
 | **Key** | Makes parts transparent | **mode** luma remove dark / remove bright (**level**, **soft**), or chroma remove a colour (**hue**, **tolerance**), e.g. green screen |
@@ -796,8 +885,8 @@ Every effect takes an image in `src` and outputs the processed image. Several ca
 | **Interlace** | Alternate lines from this frame and the last, swapping every frame: old-TV combing wherever things move | **amount**, **lines** (line height in px) |
 | **Shatter** | The picture broken into glass shards that shift and turn, with transparent cracks and a glint on the broken edges. Wire `beat` into scatter for a smash on every kick | **shards** (across the height), **scatter**, **drift** (slow floating), **edge** |
 | **Compression** | Blocky codec damage: coarse detail, colour bleeding across blocks, blocks stuck on their neighbour's colour | **amount**, **block** (px), **chroma** (colour bleed), **glitch** |
-| **Signal loss** | A weak analogue signal: the picture now and then rolls (with the black sync bar), tears sideways and fills with snow | **roll** (how often), **tear**, **snow** |
-| **Stereogram** | A Magic Eye picture: the input's brightness is depth (bright = near), hidden in repeating random dots or a tiled `pattern` image. Relax your eyes as if looking through the screen (or cross them, with view cross-eyed) and the shape appears in 3D. Works best with bold, simple shapes: Text, Shape, Body Tracking's `mask` | **depth**, **strip** (repeat width, part of the frame width: about the distance between your eyes on screen), **dots** (px), **soften** (smooths depth edges), **sat** (dot colour); **view** wall-eyed / cross-eyed; input **pattern** |
+| **Signal loss** | A weak analogue signal: the picture now and then rolls (with the black sync bar), tears sideways and fills with snow | **roll** (how often, on its own timer; 0 = never), **trigger** (each pulse rolls it once, taking 0.8 s; pulses mid-roll are ignored. Wire a beat or a Trigger; set roll to 0 for rolls only on cue), **tear**, **snow** |
+| **Stereogram** | A Magic Eye picture: the input's brightness is depth (bright = near), hidden in repeating random dots or a tiled `pattern` image. Relax your eyes as if looking through the screen (or cross them, with view cross-eyed) and the shape appears in 3D. Works best with bold, simple shapes: Text, Shape, Body Tracking's `mask`, or a 3D Object with material `depth`. View it full size (an Output window): the small preview shrinks the dots to mush. The dots along a near shape's edges are random on purpose: only one eye can see there | **depth**, **strip** (repeat width, part of the frame width: about the distance between your eyes on screen), **dots** (px), **soften** (smooths depth edges), **sat** (dot colour); **view** wall-eyed / cross-eyed; **motion** still dots / new dots every frame (for moving shapes: still dots slide where the shape changes, showing its outline repeated across the picture; new dots shimmer evenly, so only the 3D shape stands out); input **pattern** |
 | **Goo** | Any shape turns to liquid: drips hang from its undersides, stretch and let go, and drifting blobs fuse with it when they touch. Drips and blobs take the shape's own colour, with a wet highlight. Best on Text, logos (PNG/SVG) and Body Tracking's `mask` | **blobs**, **size** (blob size), **goo** (how far apart blobs and the shape start to melt together; drips always join with a small rounded neck), **drip** (share of the shape's width that drips), **speed**, **shine**, **level**; **from** alpha / brightness |
 | **Zoom blur** | The picture smeared towards a point: a punch-in. Wire `beat` into amount | **amount**, **x**, **y** (the centre) |
 | **Spin blur** | The picture smeared round a point | **amount**, **x**, **y** (the centre) |
@@ -983,7 +1072,7 @@ Every effect takes an image in `src` and outputs the processed image. Several ca
 - History is kept at half resolution, so older copies are slightly softer.
 
 **Gradient map**
-- **palette:** `fire` (black → red → yellow → white), `neon` (black → magenta → blue → cyan), `ice`, `sunset`, `rainbow`, or `A → B` (two colours of your own: **hueA / satA / brightA** to **hueB / satB / brightB**, hsb or rgb).
+- **palette:** `fire` (black → red → yellow → white), `neon` (black → magenta → blue → cyan), `ice`, `sunset`, `rainbow`, `dusk` (navy → lavender → cream: faded, cold early-90s video), or `A → B` (two colours of your own: **hueA / satA / brightA** to **hueB / satB / brightB**, hsb or rgb).
 - **amount** `1 [0–1]`: mix with the original. **shift** `0 [0–1]`: slides along the palette (wire an LFO to cycle colours). **repeat** `1 [1–8]`: runs through the palette this many times from dark to bright.
 
 **Pixel sort**
@@ -1096,6 +1185,15 @@ Combines two images `a` and `b`.
   - wipes: `wipe right`, `wipe up`, `wipe diagonal`, `luma wipe` (the bright parts of a go first), `iris` (a circle opening from the centre), `diamond`, `clock` (a hand sweeping clockwise from 12), `blinds` (8 slats), `blocks` (tiles flip in random order);
   - moves: `slide` (b pushes a off to the left), `push up`, `slices` (strips slide in from alternating sides, staggered), `slices vertical` (columns sliding up and down);
   - effects: `zoom` (flies into a as b settles in), `pixelate` (blocks grow, swap at the peak, shrink back), `ripple` (water rings bend both pictures), `swirl` (a whirlpool), `burn` (a burns away along a glowing ragged edge).
+  - from the **gl-transitions** library (github.com/gl-transitions/gl-transitions, MIT; page curl BSD, see `THIRD_PARTY_NOTICES.md`):
+    - dips: `dip to black`, `dip to white`, `flash`;
+    - motion: `cross zoom` (a zoom-blur punch), `whip pan`, `whip spin`, `warp wipe`, `warp speed`, `speed lines`;
+    - 3D: `cube`, `inside cube`, `book flip`, `page curl`, `doorway` (a opens like two doors onto b), `swap`, `globe`, `fold`, `paper tear`, `photo toss`;
+    - glitch and video: `glitch`, `glitch displace`, `datamosh`, `bad bytes`, `vhs tracking`, `tv roll`, `tv off`, `static`, `split flap`;
+    - liquid and light: `morph`, `ink bleed`, `water drop`, `melt`, `film burn`, `lightning`, `shatter`, `wormhole`, `black hole`, `tunnel`, `kaleidoscope`;
+    - patterns and shapes: `code rain`, `hexagons`, `led wall`, `halftone`, `heart`, `star`, `pinwheel`, `polka dots`.
+
+    These use their own built-in settings: **soft**, **count**, **angle** and **x / y** don't change them. **direction** `reverse` plays them backwards (b back to a: a page curls back down, a door closes). Each is compiled the first time it's picked (a few milliseconds).
 - **soft** `0.05 [0–0.5]`: how soft the edge of the wipes is (0 = a hard line).
 - **count** `8 [2–32]`: how many slats (blinds), strips (slices) or rows of tiles (blocks).
 - **angle** `0 [0–1]`: turns the straight wipes and the blinds, in turns: 0.25 makes `wipe right` a wipe down and the blinds vertical, 0.125 diagonal. For `clock`, where the hand starts.
@@ -1108,6 +1206,7 @@ Four decks `a b c d`.
 - **time** `0.5 [0–5 s]`: whenever select changes, it plays the transition from the old deck to the new one over this long (0 = a hard cut).
 - **style**, **soft**, **count**, **angle**, **x**, **y**, **direction**: the transition and its settings, from fades and wipes to slides, zoom, pixelate, ripple, swirl and burn: see *Crossfade* above.
 - Wire a Trigger (step mode, 4 steps) into `select` to change decks on the beat.
+- **Only the decks in play are rendered:** the one showing, plus the one it's leaving while a transition plays. Everything that feeds only the hidden decks rests, so four heavy looks cost about the same as one. A deck picks up where it left off when it comes back (a Feedback or Trails chain inside it resumes from its last picture). Crossfade does the same at fade 0 or 1, and Blend skips `b` at opacity 0.
 
 ### output
 
@@ -1150,7 +1249,7 @@ Puts an image on a screen, and also records and publishes it.
 - **Projection mapping:** Output → **edit warp**, drag the corners onto the surface, then turn edit warp off. **warp** stays on.
 - **Stream to Twitch / YouTube:** Output → **syphon** on → in OBS add *Syphon Client* "AV – Output N".
 - **Scratch a video to the beat:** Video In (an every-frame-keyframe copy, see Video In) with **playback** position. Audio In `bass` → Map (gain 0.5, release 0.4) → `position`. Every kick jumps forward, and the release drifts it back.
-- **Lyrics on the beat:** Text → **load text file** (one lyric per line). BPM Clock `beat` → Trigger (every 4) `pulse` → Text `next`: a new line every bar.
+- **Lyrics on the beat:** Text → **load text file** (one lyric per line). BPM Clock `beat` → Trigger (every 4) `pulse` → Text `next`: a new line every bar. For lyrics timed to the song itself, load a `.lrc` file instead (see Text).
 - **A melody in colour:** Audio In `pitch` → Shape `hue`. Each note gets its own colour (C red … through the rainbow).
 - **Patterned pulses:** BPM Clock `beats` → **Sequencer** `beats` (rate 2, steps 8; paint a rhythm). `out` → Map (release 0.15) → Shape `size`, or `pulse` → Strobe `trigger`.
 - **Your logo in 3D:** 3D Object → **load model** (a GLB of your logo), copies 12, layout ring, spinY 0.3, with Audio In `spectrum` → `spectrum` and bands 1.
@@ -1161,6 +1260,7 @@ Puts an image on a screen, and also records and publishes it.
 ## Files, formats and permissions
 
 - **Scenes** are `.patchflow` files (JSON; `.avscene` files from before the rename open too, same format): nodes, wires, groups, slider values, MIDI mappings, phone-remote controls, warp corners, snapshots and resolution. Media files are stored by path and devices by name, then reconnected on load. Scenes saved by the older litegraph version of the app open and convert automatically.
+- **Prefabs** are scene files too, kept in *Documents/PatchFlow/Prefabs* (see *Prefabs* under *The editor*). Dropping a `.patchflow` onto the canvas inserts it into the open scene instead of replacing it.
 - **Opening from Finder:** double-click a `.patchflow` (or `.avscene`) file, use *Open With › PatchFlow*, or drop one on PatchFlow's Dock icon. It opens in PatchFlow whether or not the app is already running, the same as **Open…**. (This works in the packaged app; macOS learns the file type once the app has been opened from /Applications.)
 - **Scene bundles** (**Bundle…** in the toolbar): copies the scene and every media file it uses into one folder, ready to move to another computer, and (ticked by default) a `.zip` of that folder next to it. The dialog lists each file first: which nodes use it, its size, the total, and any that are missing (those are left out, and their nodes report them on load as before). It saves `Name/Name.patchflow` plus `Name/assets/…`:
   - image sequences keep their folder (only the images in it are copied), a `.gltf` gets its own folder with the `.bin` and textures it points to, an `.obj` its own folder with its `.mtl` and colour texture, and two different files with the same name are renamed (`clip-2.mp4`) so nothing is overwritten;
@@ -1194,6 +1294,7 @@ Puts an image on a screen, and also records and publishes it.
 | ⌘S / ⇧⌘S / ⌘O | anywhere | save / save as / open |
 | F | editor | fit everything in view |
 | P | editor | show / hide preview |
+| B | editor | bypass the selected nodes (again: turn them back on) |
 | 1–8 / Shift+1–8 | editor | recall / store snapshot |
 | ⌘Z / ⇧⌘Z (⌘Y) | anywhere | undo / redo (in a text box: text undo) |
 | ⌘A | editor | select all nodes |

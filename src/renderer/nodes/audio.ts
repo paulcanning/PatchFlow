@@ -3,6 +3,7 @@ import { clock, globals } from '../engine/gl'
 import { devices, fileLabel, mediaUrl } from '../engine/media'
 import { AVNode, register } from '../engine/node'
 import { addTransport } from '../engine/transport'
+import { playhead } from '../engine/lyrics'
 import { AutoLevel, BeatDetector, bandPower, bands, beatThreshold, brightness, chroma, dbToPower, rms, smooth, spectralFlux } from '../engine/signal'
 
 let actx: AudioContext
@@ -118,6 +119,7 @@ class AudioIn extends AVNode {
         el.crossOrigin = 'anonymous'
         el.loop = this.w.loop.value
         el.src = mediaUrl(this.properties.path)
+        el.addEventListener('playing', () => this.el === el && this.boxcolor === '#f33' && ((this.boxcolor = null), (this.w.load.label = fileLabel('load file', this.properties.path)))) // plays after all: drop the warning
         this.setTransportFile(this.properties.path)
         this.srcNode = a.createMediaElementSource(el)
         if (play) await el.play()
@@ -134,9 +136,9 @@ class AudioIn extends AVNode {
         this.srcNode = a.createMediaStreamSource(this.stream)
       }
     } catch (e) {
-      console.error('Audio In:', e)
-      this.boxcolor = '#f33' // red dot on the node: source failed
-      if (src === 'file') this.w.load.label = `⚠ can't play ${fileLabel('', this.properties.path)}`
+      const abort = (e as Error)?.name === 'AbortError' // interrupted by a newer load or a pause: not a failure
+      if (!abort) console.error('Audio In:', e), (this.boxcolor = '#f33') // red dot on the node: source failed
+      if (src === 'file' && !abort) this.w.load.label = `⚠ can't play ${fileLabel('', this.properties.path)}`
     }
     this.srcNode?.connect(this.analyser)
     this.srcNode?.connect(this.beatAnalyser)
@@ -155,6 +157,7 @@ class AudioIn extends AVNode {
   }
 
   teardown() {
+    if (playhead.el === this.el) playhead.el = null
     this.setTransportFile('')
     this.el?.pause()
     this.el?.removeAttribute('src')
@@ -169,6 +172,7 @@ class AudioIn extends AVNode {
   }
 
   onExecute() {
+    if (this.el) playhead.el = this.el // timed lyrics (Text) follow the song
     if (!this.analyser) return this.setOutputData(this.outputs.findIndex((o) => o.name === 'spectrum'), this.spec) // silent until a source is chosen
     this.analyser.getByteFrequencyData(this.freq)
     this.analyser.getByteTimeDomainData(this.wave)

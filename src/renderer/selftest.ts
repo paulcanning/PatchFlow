@@ -1,11 +1,12 @@
 import { editorApi } from './editor/Editor'
-import { blit, clock, globals, renderer } from './engine/gl'
+import { blit, clock, globals, renderer, res } from './engine/gl'
 import { createNode, registry, type Graph } from './engine/graph'
 import { handleMidi, midi } from './engine/midi'
 import { load, serialize } from './scenes'
 import { recallSnapshot, storeSnapshot } from './snapshots'
 import { createHistory } from './history'
 import { EXAMPLES, buildExample } from './examples'
+import { BUILT_IN, insertPrefab } from './prefabs'
 
 const frame = () => new Promise((r) => setTimeout(r, 50))
 
@@ -25,11 +26,13 @@ export async function selftest(graph: Graph, step: () => void) {
       n.inputs.forEach((inp, i) => inp.type === 'texture' && source.connect(0, n, i))
       return n
     })
-    const run = (frames: number) => {
+    // lazy: the app's own stepping, where only what reaches an Output (or the preview) runs
+    const lazy = () => graph.step((n, e) => console.error(`${n.title}:`, e), [null])
+    const run = (frames: number, s = step) => {
       for (let i = 0; i < frames; i++) {
         clock.t += 1 / 60
         globals.uTime.value = clock.t
-        step()
+        s()
       }
     }
     run(30)
@@ -40,6 +43,27 @@ export async function selftest(graph: Graph, step: () => void) {
     for (const layout of obj.def.combos.layout) (obj.w.layout.value = layout), run(1)
     const parts = nodes.find((n) => n.type === '3d/Particles')
     for (const shape of parts.def.combos.shape) (parts.w.shape.value = shape), run(1)
+    const xf = nodes.find((n) => n.type === 'mix/Crossfade')
+    xf.w.fade.value = 0.5
+    for (const style of xf.def.combos.style) for (const dir of xf.def.combos.direction) (xf.w.style.value = style), (xf.w.direction.value = dir), run(1) // every transition compiles
+    // ISF: a two-pass file (a persistent buffer that fills up over frames, then shown tinted by a colour input)
+    const isf: any = nodes.find((n) => n.type === 'sources/ISF shader')
+    isf.properties.code = `/*{ "INPUTS": [ { "NAME": "tint", "TYPE": "color", "DEFAULT": [1, 0.5, 0.25, 1] }, { "NAME": "gain", "TYPE": "float", "DEFAULT": 0.5 } ],
+      "PASSES": [ { "TARGET": "acc", "PERSISTENT": true, "WIDTH": "$WIDTH / 4", "HEIGHT": "$HEIGHT / 4" }, {} ] }*/
+    void main() {
+      if (PASSINDEX == 0) gl_FragColor = IMG_NORM_PIXEL(acc, isf_FragNormCoord) + vec4(gain * 0.1);
+      else gl_FragColor = IMG_THIS_NORM_PIXEL(acc) * tint;
+    }`
+    isf.build()
+    run(25) // +0.05 a frame: full after 20
+    {
+      const p = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+      p.canvas.width = 8
+      p.canvas.height = 8
+      blit(isf.getOutputData(0), p)
+      const [r, g, b] = p.getImageData(4, 4, 1, 1).data
+      if (isf.boxcolor || !(r > 200 && g > 100 && g < 160 && b > 50 && b < 90)) errors.push(`ISF shader: expected the buffer to fill to ~(255, 128, 64), got (${r}, ${g}, ${b}) ${isf.status.label}`)
+    }
     const curve = nodes.find((n) => n.type === 'sources/Curve')
     curve.w.trace.value = 2
     for (const shape of curve.def.combos.shape) (curve.w.shape.value = shape), run(1) // svg with no file: draws nothing, no error
@@ -178,13 +202,72 @@ export async function selftest(graph: Graph, step: () => void) {
     for (const ex of EXAMPLES) {
       try {
         buildExample(graph, ex)
-        run(5)
+        run(5, lazy)
         if (graph.nodes.some((n) => n.boxcolor)) errors.push(`example "${ex.title}": a node is in error`)
         if (!graph.nodes.some((n) => n.type === 'output/Output' && n.getInputData(0))) errors.push(`example "${ex.title}": nothing reaches the Output`)
       } catch (e) {
         errors.push(String(e?.message ?? e))
       }
     }
+
+    // every built-in prefab inserts into a scene (keeping what's there) and draws something
+    for (const p of BUILT_IN) {
+      try {
+        graph.clear()
+        const kept = graph.add(createNode('sources/Gradient'))
+        const { nodes } = insertPrefab(graph, p.json, p.name, [0, 0])
+        if (!graph.nodes.includes(kept) || nodes.length !== JSON.parse(p.json).graph.nodes.length) errors.push(`prefab "${p.name}": nodes lost`)
+        const o: any = graph.add(createNode('output/Output')), last = nodes.find((n) => n.outputs[0]?.type === 'texture' && ![...graph.links.values()].some((l) => l.from === n.id))
+        last?.connect(0, o, 0)
+        run(5, lazy)
+        if (graph.nodes.some((n) => n.boxcolor)) errors.push(`prefab "${p.name}": a node is in error`)
+        if (!o.getInputData(0)) errors.push(`prefab "${p.name}": nothing reaches the Output`)
+      } catch (e) {
+        errors.push(`prefab "${p.name}": ${e?.message ?? e}`)
+      }
+    }
+
+    // Stereogram: decoding it (for each pixel, the shift back that matches it best) gives the shape and no echoes of it
+    {
+      graph.clear()
+      const disc: any = graph.add(createNode('sources/Shape')), st: any = graph.add(createNode('effects/Stereogram'))
+      disc.w.size.value = 0.4, disc.w.soft.value = 0
+      disc.connect(0, st, 0)
+      run(2)
+      const W = res.w, rows = 8, y0 = (res.h >> 1) - rows / 2, px = new Uint8Array(W * rows * 4)
+      renderer.readRenderTargetPixels(st.out[0], 0, y0, W, rows, px)
+      const s0 = Math.round(st.w.strip.value * W), smin = Math.round(s0 * (1 - st.w.depth.value)) - 1, r = disc.w.size.value * res.h / 2
+      const v = (x: number, y: number) => px[(y * W + x) * 4] + 2 * px[(y * W + x) * 4 + 1] + px[(y * W + x) * 4 + 2]
+      let echoes = 0, far = 0, hits = 0, inside = 0
+      for (let x = s0 + 4; x < W - 4; x++) {
+        let best = Infinity, bs = s0
+        for (let sh = smin; sh <= s0; sh++) {
+          let e = 0
+          for (let y = 0; y < rows; y++) for (let k = -3; k <= 3; k++) e += Math.abs(v(x + k, y) - v(x + k - sh, y))
+          if (e < best) (best = e), (bs = sh)
+        }
+        const d = Math.abs(x - bs / 2 - W / 2), near = bs < (s0 + smin) / 2 // the pair's centre, from the middle
+        if (d > r + 40) (far++, near && echoes++)
+        if (d < r - 40) (inside++, near && hits++)
+      }
+      if (echoes > far * 0.03 || hits < inside * 0.9) errors.push(`stereogram decodes wrong: ${echoes} of ${far} far columns read near, ${hits} of ${inside} near ones do`)
+    }
+
+    // only what's seen runs: a Switcher's hidden deck rests, and cutting to it runs it that same frame
+    graph.clear()
+    const sw: any = graph.add(createNode('mix/Switcher')), out: any = graph.add(createNode('output/Output')), ran = [0, 0]
+    ;[0, 1].forEach((i) => {
+      const d: any = graph.add(createNode('sources/Shape')), f = d.onExecute.bind(d)
+      d.onExecute = () => (ran[i]++, f())
+      d.connect(0, sw, i)
+    })
+    sw.connect(0, out, 0)
+    sw.w.time.value = 0
+    run(2, lazy)
+    if (ran.join() !== '2,0') errors.push(`visible-only: decks ran ${ran} times, want 2,0`)
+    sw.w.select.value = 1
+    run(1, lazy)
+    if (ran.join() !== '2,1') errors.push(`visible-only: after the cut decks ran ${ran} times, want 2,1`)
 
     const glErr = renderer.getContext().getError()
     if (glErr) errors.push(`gl error ${glErr}`)

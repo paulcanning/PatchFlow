@@ -627,7 +627,7 @@ defineShaderNode({
   type: 'effects/Gradient map',
   textures: S,
   params: { amount: [1, 0, 1], shift: [0, 0, 1], repeat: [1, 1, 8], hueA: [0.6, 0, 1], satA: [0.9, 0, 1], brightA: [0.1, 0, 2], hueB: [0.1, 0, 1], satB: [0.8, 0, 1], brightB: [1, 0, 2] },
-  combos: { palette: ['fire', 'neon', 'ice', 'sunset', 'rainbow', 'A → B'], colour: ['hsb', 'rgb'] },
+  combos: { palette: ['fire', 'neon', 'ice', 'sunset', 'rainbow', 'dusk', 'A → B'], colour: ['hsb', 'rgb'] },
   frag: /* glsl */ `
 vec3 ramp(vec3 a, vec3 b, vec3 c, float t) { return t < 0.5 ? mix(a, b, t * 2.0) : mix(b, c, t * 2.0 - 1.0); }
 vec3 pal(float t) {
@@ -636,6 +636,7 @@ vec3 pal(float t) {
   if (palette < 2.5) return ramp(vec3(0.0, 0.02, 0.1), vec3(0.15, 0.5, 1.0), vec3(0.9, 1.0, 1.0), t);
   if (palette < 3.5) return ramp(vec3(0.12, 0.02, 0.25), vec3(1.0, 0.35, 0.15), vec3(1.0, 0.95, 0.6), t);
   if (palette < 4.5) return hsv(t * 0.85, 0.9, smoothstep(0.0, 0.15, t));
+  if (palette < 5.5) return ramp(vec3(0.03, 0.04, 0.16), vec3(0.55, 0.5, 0.82), vec3(1.0, 0.96, 0.86), t); // navy, lavender, cream: faded dusk video
   return mix(colour < 0.5 ? hsv(hueA, satA, brightA) : vec3(hueA, satA, brightA), colour < 0.5 ? hsv(hueB, satB, brightB) : vec3(hueB, satB, brightB), t);
 }
 void main() {
@@ -1473,17 +1474,20 @@ void main() {
 })
 
 // ---- Signal loss: a weak analogue signal. Now and then the picture rolls (with the black sync bar), lines tear
-// sideways and snow bursts through.
-defineShaderNode({
+// sideways and snow bursts through. A trigger pulse rolls it on cue as well.
+const ROLL_TIME = 0.8 // seconds a triggered roll takes
+class SignalLoss extends shaderNode({
   type: 'effects/Signal loss',
   textures: S,
-  params: { roll: [0.3, 0, 1], tear: [0.3, 0, 1], snow: [0.3, 0, 1] },
+  params: { roll: [0.3, 0, 1], trigger: [0, 0, 1], tear: [0.3, 0, 1], snow: [0.3, 0, 1] },
+  uniforms: 'uniform float rollAt;',
   frag: /* glsl */ `
 void main() {
   vec2 uv = vUv;
   float ev = floor(uTime * 0.6), local = fract(uTime * 0.6);
-  // a roll: some 1.7 s windows the picture slides down a full frame
-  float yoff = hash(vec2(ev, 1.3)) < roll ? smoothstep(0.1, 0.9, local) : 0.0;
+  // a roll: some 1.7 s windows the picture slides down a full frame (roll = how many), or one on each trigger
+  float yoff = hash(vec2(ev, 1.3)) < roll ? smoothstep(0.1, 0.9, local) : 0.0, k = (uTime - rollAt) / ${ROLL_TIME};
+  if (k >= 0.0 && k < 1.0) yoff = smoothstep(0.0, 1.0, k);
   uv.y = fract(uv.y + yoff);
   float bar = yoff > 0.0 ? smoothstep(0.0, 0.01, abs(uv.y - 0.03) - 0.03) : 1.0; // the sync bar between frames
   float burst = smoothstep(1.0 - tear, 1.05 - tear, noise(vec2(uTime * 3.0, 5.0)));
@@ -1493,37 +1497,85 @@ void main() {
   c = mix(c, vec4(vec3(hash(floor(vUv * uRes * 0.5) + fract(uTime) * 91.0)), 1.0), s * 0.8);
   gl_FragColor = c;
 }`
-})
+}) {
+  edge = new Edge()
+  update(u) {
+    const now = globals.uTime.value, at = (u.rollAt ??= { value: -1e4 })
+    // one roll at a time: pulses during a roll (a fast beat) don't restart it
+    if (this.edge.update(this.param('trigger')) && now - at.value >= ROLL_TIME) at.value = now
+    if (now < at.value) at.value = -1e4 // clock reset
+  }
+}
+register(SignalLoss)
 
 // ---- Stereogram: a Magic Eye picture. The input's brightness is depth (bright = near). A pattern repeats across
 // the frame; where the picture is near, the repeat is shorter, and relaxed (or crossed) eyes see the shape in 3D.
-// Each pixel walks left along its own repeats until it reaches the first strip, and takes the pattern there.
+// Thimbleby, Inglis & Witten's SIRDS (1994): each point of the surface ties two pixels together, one for each eye,
+// spaced by its depth and centred on it; a point one eye can't see (hidden behind something nearer) ties nothing.
+// Copying from one side only (the simple way) leaves echoes of the shape that the eyes also fuse: it looks blurred.
+// GPU form: pass 1 finds, for each pixel, the point whose right-eye pixel it is (its left partner); pass 2 follows
+// those links leftwards to the first pixel with none, and takes that one's dot, so every tied pair matches.
+const SIRDS = /* glsl */ `
+float Z(float c) { // depth at column c on this row: 0 far … 1 near
+  float z = textureLod(uPass0, vec2((c + 0.5) / uRes.x, vUv.y), soften * 4.0).r;
+  return view < 0.5 ? z : 1.0 - z; // crossing the eyes swaps near and far
+}
+float strip0() { return floor(strip * uRes.x + 0.5); } // the repeat (px) far away
+// eye distance E = 2 × the far repeat; mu set so the near repeat is (1 − depth) × the far one, as the slider says
+float mu() { return 2.0 * depth / (1.0 + depth); }
+float sep(float z) { float m = mu(), e = 2.0 * strip0(); return floor((1.0 - m * z) * e / (2.0 - m * z) + 0.5); }
+`
 class Stereogram extends shaderNode({
   type: 'effects/Stereogram',
   textures: ['src', 'pattern'],
   params: { depth: [0.3, 0, 0.5], strip: [0.1, 0.05, 0.2], dots: [2, 1, 8, 1], soften: [0.3, 0, 1], sat: [0.6, 0, 1] },
-  combos: { view: ['wall-eyed (relax)', 'cross-eyed'] },
-  uniforms: 'uniform float patternOn;',
+  // moving shapes: still dots slide where the shape changes, which shows its outline repeated across the picture;
+  // new dots every frame shimmer evenly all over, so only the 3D shape stands out
+  combos: { view: ['wall-eyed (relax)', 'cross-eyed'], motion: ['still dots', 'new dots every frame'] },
+  uniforms: 'uniform float patternOn, seed;',
   frag: [
     { mips: true, frag: 'void main() { vec4 c = texture2D(src, vUv); gl_FragColor = vec4(vec3(luma(c.rgb)), 1.0); }' },
     {
-      frag: /* glsl */ `
-float near(float x) { // 0 far … 1 near, at x px on this row
-  float z = textureLod(uPass0, vec2(x / uRes.x, vUv.y), soften * 4.0).r;
-  return view < 0.5 ? z : 1.0 - z; // crossing the eyes swaps near and far
-}
-void main() {
-  float s0 = strip * uRes.x, x = gl_FragCoord.x;
-  // follow the repeats to the left: each is s0 shortened by how near the picture is there
-  for (int i = 0; i < 64; i++) {
-    if (x < s0) break;
-    x -= floor(s0 * (1.0 - depth * near(x)) + 0.5); // whole pixels: every step lands on a pixel centre, so repeats match exactly
+      frag:
+        SIRDS +
+        /* glsl */ `
+void main() { // r = how far left this pixel's partner is (px), 0 = none
+  float i = floor(gl_FragCoord.x), m = mu(), e = 2.0 * strip0();
+  // the point c whose pair ends here: its left pixel is c − floor(s/2), its right one s further on
+  float c = i - ceil(strip0() / 2.0), s;
+  for (int k = 0; k < 6; k++) (s = sep(Z(c)), c = i - (s - floor(s / 2.0)));
+  float zc = Z(c);
+  s = sep(zc);
+  float found = c + s - floor(s / 2.0) == i && c - floor(s / 2.0) >= 0.0 ? s : 0.0;
+  // hidden surfaces: the lines of sight from c to the two eyes rise as they go out; anything nearer above them blocks
+  if (found > 0.0 && m > 0.001) {
+    float far = (1.0 - zc) * m * e / (2.0 * (2.0 - m * zc)), step = max(1.0, ceil(far / 32.0));
+    for (int k = 1; k <= 32; k++) {
+      float t = float(k) * step, zt = zc + 2.0 * (2.0 - m * zc) * t / (m * e);
+      if (zt >= 1.0) break;
+      if (Z(c - t) >= zt || Z(c + t) >= zt) { found = 0.0; break; }
+    }
   }
-  vec2 cell = vec2(x, gl_FragCoord.y);
+  gl_FragColor = vec4(found, 0.0, 0.0, 1.0);
+}`
+    },
+    {
+      frag:
+        SIRDS +
+        /* glsl */ `
+void main() {
+  // follow the links left to the first pixel of the chain: every pixel on it shows that one's dot
+  float x = floor(gl_FragCoord.x);
+  for (int i = 0; i < 160; i++) {
+    float s = texelFetch(uPass1, ivec2(int(x), int(gl_FragCoord.y)), 0).r;
+    if (s < 0.5) break;
+    x -= s;
+  }
+  vec2 cell = vec2(x + 0.5, gl_FragCoord.y);
   vec4 c;
-  if (patternOn > 0.5) c = texture2D(pattern, fract(cell / s0)); // the pattern image, tiled square
+  if (patternOn > 0.5) c = texture2D(pattern, fract(cell / strip0() + seed * vec2(1.0, 0.618))); // the pattern image, tiled square
   else { // random coloured dots
-    vec2 d = floor(cell / dots);
+    vec2 d = floor(cell / dots) + floor(seed * 997.0);
     c = vec4(hsv(hash(d), sat, 0.35 + 0.65 * hash(d + 7.7)), 1.0);
   }
   gl_FragColor = c;
@@ -1533,6 +1585,7 @@ void main() {
 }) {
   update(u) {
     ;(u.patternOn ??= { value: 0 }).value = this.input('pattern') ? 1 : 0
+    ;(u.seed ??= { value: 0 }).value = this.combo('motion') ? Math.random() : 0
   }
 }
 register(Stereogram)

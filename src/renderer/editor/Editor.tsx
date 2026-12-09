@@ -1,4 +1,6 @@
 import { MODEL_EXTENSIONS } from '../engine/model'
+import { res } from '../engine/gl'
+import { BUILT_IN, insertPrefab, prefabFile } from '../prefabs'
 import {
   MiniMap,
   NodeResizer,
@@ -24,8 +26,8 @@ import { NodeView } from './NodeView'
 import { Wire } from './Wire'
 import { KIND_COLOUR, KIND_DASH, slotKind } from './kinds'
 
-const EXT = { audio: ['mp3', 'wav', 'ogg', 'flac', 'm4a', 'aac', 'aif', 'aiff'], video: ['mp4', 'webm', 'mov', 'm4v', 'mkv'], image: ['png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'bmp', 'svg'], model: MODEL_EXTENSIONS }
-const NODE_FOR = { audio: 'audio/Audio In', video: 'sources/Video In', image: 'sources/Image', model: '3d/3D Object' }
+const EXT = { audio: ['mp3', 'wav', 'ogg', 'flac', 'm4a', 'aac', 'aif', 'aiff'], video: ['mp4', 'webm', 'mov', 'm4v', 'mkv'], image: ['png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'bmp', 'svg'], model: MODEL_EXTENSIONS, isf: ['fs', 'isf'] }
+const NODE_FOR = { audio: 'audio/Audio In', video: 'sources/Video In', image: 'sources/Image', model: '3d/3D Object', isf: 'sources/ISF shader' }
 const mediaKind = (path: string) => {
   const ext = path.split('.').pop()?.toLowerCase()
   return (Object.keys(EXT) as (keyof typeof EXT)[]).find((k) => EXT[k].includes(ext))
@@ -42,10 +44,16 @@ export const editorApi = {
   zoom100: () => {},
   arrange: async () => {},
   toggleCollapse: () => {},
+  /** B: bypass the selected nodes, or turn them back on if they all are. */
+  toggleBypass: () => {},
   collapseLabel: () => 'Collapse all',
   group: () => {},
   ungroup: () => {},
   selectedNodes: (): GraphNode[] => [],
+  /** The nodes as a prefab file (see prefabs.ts), laid out as they are on screen. */
+  prefabJson: (_nodes: GraphNode[], _name: string) => '',
+  /** Save the selected nodes, or the selected group's, as a prefab (asks where, in the Prefabs folder). */
+  savePrefab: async () => {},
   dropFile: (_path: string, _x: number, _y: number) => {},
   // Edit menu (⌘C / ⌘V / ⌘X / ⌘D / ⌘A) when no text box has focus
   copy: () => false as boolean,
@@ -118,7 +126,7 @@ function toFlowEdges(graph: Graph, prev: Map<string, Edge>): Edge[] {
   })
 }
 
-type Menu = { x: number; y: number; accepts?: (t: string) => boolean; items?: MenuItem[]; onPick?: (t: string) => void }
+type Menu = { x: number; y: number; accepts?: (t: string) => boolean; items?: MenuItem[]; prefabs?: MenuItem[]; onPick?: (t: string) => void }
 
 function Flow({ graph }: { graph: Graph }) {
   const rf = useReactFlow()
@@ -207,6 +215,26 @@ function Flow({ graph }: { graph: Graph }) {
     requestAnimationFrame(() => setNodes((nds) => nds.map((n) => ({ ...n, selected: fresh.has(n.id) }))))
   }
 
+  /** A prefab (or any scene file) added at a screen point as a group, selected; one undo step. */
+  const insert = (json: string, name: string, x: number, y: number) => {
+    try {
+      const p = rf.screenToFlowPosition({ x, y })
+      const { group } = insertPrefab(graph, json, name, [p.x, p.y])
+      requestAnimationFrame(() => setNodes((nds) => nds.map((n) => ({ ...n, selected: n.id === `g${group.id}` }))))
+    } catch (e) {
+      alert(`Couldn't insert "${name}": ${e?.message ?? e}`)
+    }
+  }
+  const prefabMenu = async (x: number, y: number) => {
+    const mine = await window.av.prefabList().catch(() => [])
+    const items: MenuItem[] = [
+      ...BUILT_IN.map((b) => ({ label: b.name, run: () => insert(b.json, b.name, x, y) })),
+      ...mine.map((m) => ({ label: m.name, run: () => void window.av.readScene(m.path).then((r) => (r ? insert(r.json, m.name, x, y) : alert(`Couldn't read "${m.name}"`))) })),
+      { label: 'Show prefabs folder…', run: () => window.av.prefabReveal() }
+    ]
+    setMenu((m) => (m && m.x === x && m.y === y && !m.accepts ? { ...m, prefabs: items } : m))
+  }
+
   // ---- toolbar API
   const sizeOf = (id: string) => {
     const n = rf.getNode(id)
@@ -230,6 +258,13 @@ function Flow({ graph }: { graph: Graph }) {
       for (const n of t) n.flags.collapsed = collapse
       graph.changed()
     },
+    toggleBypass: () => {
+      const t = selectedAV().filter((n) => n.outputs.length)
+      if (!t.length) return
+      const off = !t.every((n) => n.flags.bypass)
+      for (const n of t) n.flags.bypass = off
+      graph.changed()
+    },
     collapseLabel: () => {
       const sel = selectedAV(), t = sel.length ? sel : graph.nodes
       return `${t.length && t.every((n) => n.flags.collapsed) ? 'Expand' : 'Collapse'} ${sel.length ? 'selected' : 'all'}`
@@ -251,6 +286,15 @@ function Flow({ graph }: { graph: Graph }) {
       }
     },
     selectedNodes: selectedAV,
+    prefabJson: (ns: GraphNode[], name: string) =>
+      prefabFile(ns.map((n) => ({ info: n.serialize(), x: graph.absPos(n)[0], y: graph.absPos(n)[1], w: sizeOf(String(n.id)).width, h: sizeOf(String(n.id)).height })), graph.links.values(), name, { ...res }),
+    savePrefab: async () => {
+      const groups = selected().map((n) => groupOf(n.id)).filter(Boolean)
+      const ns = [...new Set([...selectedAV(), ...graph.nodes.filter((n) => groups.some((g) => g.id === n.group))])]
+      if (!ns.length) return alert('Select the nodes (or the group) to save as a prefab first.')
+      const name = groups.length === 1 ? groups[0].title : 'Prefab'
+      await window.av.prefabSave(editorApi.prefabJson(ns, name), name)
+    },
     copy,
     paste,
     cut: () => copy() && selectedAV().forEach((n) => graph.remove(n)),
@@ -269,6 +313,9 @@ function Flow({ graph }: { graph: Graph }) {
         graph.add(n)
         n.loadFile(path)
       }
+      // a scene or prefab file: its nodes join this scene, as a group (opening a scene is File ▸ Open)
+      if (/\.(patchflow|avscene)$/i.test(path))
+        return void window.av.readScene(path).then((r) => (r ? insert(r.json, path.split(/[\\/]/).pop().replace(/\.\w+$/, ''), x, y) : alert(`Couldn't read ${path}`)))
       const kind = mediaKind(path)
       if (kind) return load(kind)
       // no extension we know: a folder of images is an image sequence
@@ -313,13 +360,14 @@ function Flow({ graph }: { graph: Graph }) {
           const { clientX: x, clientY: y } = 'changedTouches' in e ? e.changedTouches[0] : e
           setMenu({ x, y, accepts: (t) => fits(t, slotType, fromOutput), onPick: (t) => addAt(t, x, y, { node: s.fromNode.id, handle: s.fromHandle.id, fromOutput, slotType }) })
         }}
-        onPaneContextMenu={(e) => (e.preventDefault(), setMenu({ x: e.clientX, y: e.clientY, onPick: (t) => addAt(t, e.clientX, e.clientY) }))}
+        onPaneContextMenu={(e) => (e.preventDefault(), setMenu({ x: e.clientX, y: e.clientY, onPick: (t) => addAt(t, e.clientX, e.clientY) }), void prefabMenu(e.clientX, e.clientY))}
         onNodeContextMenu={(e, n) => {
           e.preventDefault()
           const node = nodeOf(n.id), g = groupOf(n.id)
           const items: MenuItem[] = node
             ? [
                 { label: node.flags.collapsed ? 'Expand' : 'Collapse', run: () => ((node.flags.collapsed = !node.flags.collapsed), graph.changed()) },
+                ...(node.outputs.length ? [{ label: node.flags.bypass ? 'Turn back on  B' : 'Bypass  B', run: () => ((node.flags.bypass = !node.flags.bypass), graph.changed()) }] : []),
                 { label: 'Duplicate  ⌘D', run: () => (setNodes((nds) => nds.map((x) => ({ ...x, selected: x.id === n.id }))), requestAnimationFrame(() => copy() && paste())) },
                 ...(node.group != null ? [{ label: 'Remove from group', run: () => ((node.pos = graph.absPos(node)), (node.group = null), graph.changed()) }] : []),
                 { label: 'Delete', run: () => graph.remove(node) }

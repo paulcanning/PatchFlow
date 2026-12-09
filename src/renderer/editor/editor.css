@@ -10,6 +10,12 @@
 .av-node .title { flex: 1; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .av-node .fold { width: 20px; height: 20px; padding: 0; border: 0; border-radius: 4px; background: none; color: #aaa; cursor: pointer; }
 .av-node .fold:hover { background: #3c3c3c; color: #fff; }
+/* bypass: the power button on the title bar; a bypassed node is faded with its name struck through (not colour alone) */
+.av-node .power { display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 4px; background: none; color: #aaa; cursor: pointer; }
+.av-node .power:hover { background: #3c3c3c; color: #fff; }
+.av-node.bypassed { opacity: 0.5; border-style: dashed; }
+.av-node.bypassed .title { text-decoration: line-through; }
+.av-node.bypassed .power { color: #fff; background: #555; }
 .av-node .dot { width: 8px; height: 8px; border-radius: 50%; background: #555; }
 .av-node .dot.err { background: #f33; box-shadow: 0 0 6px #f33; }
 .av-node.collapsed .head .react-flow__handle { top: 50%; }
@@ -21,12 +27,13 @@
 .av-node .meter { position: absolute; right: 12px; bottom: 1px; height: 2px; background: #6cf; }
 .react-flow__handle { width: 10px; height: 10px; border: 2px solid #262626; }
 /* connection kinds: the wires' colours (editor/kinds.ts), plus a shape each so they read without colour:
-   picture / signal round, sound a hollow ring, trigger a square, beat count a diamond */
+   picture / signal round, sound a hollow ring, trigger a square, beat count a diamond, surface a triangle */
 .react-flow__handle.h-picture { background: #E69F00; }
 .react-flow__handle.h-sound { background: #151515; border: 3px solid #009E73; }
 .react-flow__handle.h-signal { background: #56B4E9; }
 .react-flow__handle.h-trigger { background: #CC79A7; border-radius: 1px; }
-.react-flow__handle.h-count { background: #F0E442; border-radius: 1px; rotate: 45deg; }
+.react-flow__handle.h-count { background: #F0E442; border: none; border-radius: 0; width: 15px; height: 15px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); } /* cut, not rotated: `rotate` would also turn React Flow's centring shift and knock it off the line */
+.react-flow__handle.h-surface { background: #D55E00; border: none; border-radius: 0; width: 12px; height: 12px; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 
 .av-node .widgets { display: flex; flex-direction: column; gap: 4px; padding: 4px 8px 8px; }
 .w-slider { position: relative; height: 22px; background: #1c1c1c; border: 1px solid #3a3a3a; border-radius: 4px; overflow: hidden; }
@@ -47,7 +54,7 @@
 .w-button { height: 24px; background: #333; color: #ddd; border: 1px solid #444; border-radius: 4px; font: inherit; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .w-button:hover { background: #3d3d3d; }
 .w-custom { display: block; width: 100%; cursor: pointer; }
-.w-combo select:focus-visible, .w-toggle input:focus-visible, .w-text input:focus-visible, .w-button:focus-visible, .av-node .fold:focus-visible { outline: 2px solid #6af; outline-offset: 1px; }
+.w-combo select:focus-visible, .w-toggle input:focus-visible, .w-text input:focus-visible, .w-button:focus-visible, .av-node .fold:focus-visible, .av-node .power:focus-visible { outline: 2px solid #6af; outline-offset: 1px; }
 .inline-edit { position: absolute; inset: 0; z-index: 2; width: 100%; box-sizing: border-box; background: #111; color: #fff; border: 1px solid #6af; border-radius: 4px; font: inherit; padding: 0 6px; }
 .av-node .head .inline-edit { position: static; flex: 1; height: 20px; }
 

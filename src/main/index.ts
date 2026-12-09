@@ -1,6 +1,6 @@
 import { app, BrowserWindow, desktopCapturer, dialog, ipcMain, Menu, net, powerSaveBlocker, protocol, screen, session, shell, systemPreferences } from 'electron'
 import { createWriteStream, mkdirSync, type WriteStream } from 'node:fs'
-import { readdir, readFile, stat, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises'
 import { extname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { relativeAssets, resolveAssets, scanAssets, SEQ_EXT, writeBundle } from './bundle'
@@ -42,9 +42,10 @@ const MEDIA_FILTERS = {
   audio: [{ name: 'Audio', extensions: ['mp3', 'wav', 'ogg', 'flac', 'm4a', 'aac', 'mp4', 'mov', 'webm'] }],
   video: [{ name: 'Video', extensions: ['mp4', 'webm', 'mov', 'm4v', 'mkv'] }],
   image: [{ name: 'Image', extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'bmp', 'svg'] }],
-  text: [{ name: 'Text', extensions: ['txt', 'md', 'lrc'] }],
+  text: [{ name: 'Text', extensions: ['txt', 'md', 'lrc', 'srt', 'vtt'] }],
   model: [{ name: '3D model', extensions: ['glb', 'gltf', 'obj', 'stl'] }],
-  svg: [{ name: 'SVG', extensions: ['svg'] }]
+  svg: [{ name: 'SVG', extensions: ['svg'] }],
+  isf: [{ name: 'ISF shader', extensions: ['fs', 'isf', 'frag'] }]
 }
 // scenes are .patchflow; .avscene (the earlier name, same format) still opens
 const SAVE_FILTERS = [{ name: 'PatchFlow scene', extensions: ['patchflow'] }]
@@ -279,6 +280,22 @@ app.whenReady().then(async () => {
     await writeFile(path, relativeAssets(json, path), 'utf8')
     return path
   })
+  // prefabs: scene files in Documents/PatchFlow/Prefabs, listed in the editor's right-click menu
+  const prefabDir = join(app.getPath('documents'), 'PatchFlow', 'Prefabs')
+  ipcMain.handle('prefab:list', async () =>
+    (await readdir(prefabDir).catch(() => [] as string[]))
+      .filter((n) => /\.patchflow$/i.test(n) && !n.startsWith('.'))
+      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+      .map((n) => ({ name: n.replace(/\.patchflow$/i, ''), path: join(prefabDir, n) }))
+  )
+  ipcMain.handle('prefab:save', async (_e, json: string, name: string) => {
+    await mkdir(prefabDir, { recursive: true })
+    const r = await dialog.showSaveDialog({ title: 'Save prefab', buttonLabel: 'Save Prefab', defaultPath: join(prefabDir, `${name.replace(/[\\/:*?"<>|]/g, '-')}.patchflow`), filters: SAVE_FILTERS })
+    if (r.canceled || !r.filePath) return null
+    await writeFile(r.filePath, relativeAssets(json, r.filePath), 'utf8')
+    return r.filePath
+  })
+  ipcMain.on('prefab:reveal', () => void mkdir(prefabDir, { recursive: true }).then(() => shell.openPath(prefabDir)))
   // scene bundle: the scene + its media in one folder (and a .zip), see bundle.ts
   ipcMain.handle('bundle:scan', (_e, json: string) => scanAssets(json))
   ipcMain.handle('bundle:save', async (_e, json: string, name: string, zip: boolean) => {

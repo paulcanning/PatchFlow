@@ -10,6 +10,7 @@ import './nodes/sources'
 import './nodes/three'
 import './nodes/tracking'
 import './nodes/generators'
+import './nodes/isf'
 import './nodes/control'
 import { initMidi } from './engine/midi'
 import { createHistory } from './history'
@@ -49,7 +50,8 @@ function previewTexture() {
 }
 
 // ---- frame loop: one broken node is marked red and skipped, never blanks the show
-const step = () => graph.step((n, e) => console.error(`${n.title}:`, e))
+// only what's on screen runs: the outputs (and anything that makes numbers) plus the node in the preview
+const step = () => graph.step((n, e) => console.error(`${n.title}:`, e), [previewOn ? previewNode : null])
 
 // what shows through a node's transparent parts in the preview: chosen per node, saved with the scene (in flags, so
 // undo doesn't reload the node). The Output previews over its own real background instead.
@@ -287,6 +289,7 @@ $('saveAs').onclick = () => save(true)
 initBundle()
 initHelp()
 $('helpBtn').onclick = showHelp
+$('prefab').onclick = () => editorApi.savePrefab()
 $('bundle').onclick = () => showBundle(serialize(graph), (scenePath?.split(/[\\/]/).pop() ?? sceneName ?? 'Scene').replace(/\.(patchflow|avscene)$/i, ''))
 $<HTMLSelectElement>('res').onchange = (e) => {
   const [w, h] = (e.target as HTMLSelectElement).value.split('x').map(Number)
@@ -356,6 +359,7 @@ addEventListener('keydown', (e) => {
   const plain = !e.metaKey && !e.ctrlKey && !e.altKey && !typing
   if (plain && e.key.toLowerCase() === 'f') return editorApi.fit()
   if (plain && e.key.toLowerCase() === 'p') return setPreview(!previewOn)
+  if (plain && e.key.toLowerCase() === 'b') return editorApi.toggleBypass()
   if (plain && (e.key === '?' || e.key === 'F1')) return e.preventDefault(), showHelp()
   const digit = /^Digit([1-8])$/.exec(e.code)
   if (digit && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) return snap(Number(digit[1]) - 1, e.shiftKey)
@@ -367,7 +371,7 @@ addEventListener('keydown', (e) => {
 // ---- boot
 await Promise.all([loadDisplays(), refreshDevices().catch((e) => console.warn('devices:', e)), initMidi(graph)])
 if (new URLSearchParams(location.search).has('selftest')) {
-  selftest(graph, step)
+  selftest(graph, () => graph.step((n, e) => console.error(`${n.title}:`, e))) // every node, wired or not
 } else {
   // last session is kept so a crash or accidental quit never loses the patch
   const saved = localStorage.getItem(AUTOSAVE)

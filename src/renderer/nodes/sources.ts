@@ -6,6 +6,7 @@ const SCREEN_ASK = 'screen / window…'
 import { COLOUR_MODE, Range, defineShaderNode, register, shaderNode } from '../engine/node'
 import { Edge } from '../engine/signal'
 import { addTransport } from '../engine/transport'
+import { type Cue, cueAt, parseTimed, playhead, toLrc } from '../engine/lyrics'
 
 const COLOR: Record<string, Range> = { hue: [0.55, 0, 1], sat: [0.7, 0, 1], bright: [1, 0, 2], alpha: [1, 0, 1] }
 // colour from the hue/sat/bright sliders, or straight red/green/blue in rgb mode
@@ -95,6 +96,8 @@ void main() {
   }
   key = ''
   line = 0 // which line 'one line at a time' shows
+  timed: Cue[] | null = null // the text box's lines, if they're timed (LRC)
+  timedFrom = ''
   edge = new Edge()
   // saves from before values were stored by name had the (since removed) react widgets before 'text'
   static legacyOrder = ['size', 'x', 'y', 'rotation', 'hue', 'sat', 'bright', 'font', 'react', 'react to', 'text']
@@ -102,7 +105,8 @@ void main() {
     super()
     noMips(this.texture)
     this.w.text = this.addWidget('text', 'text', 'AV', () => {})
-    // a text file's lines go into the text box (saved with the scene, editable), shown one at a time
+    // a text file's lines go into the text box (saved with the scene, editable), shown one at a time; a timed one (lyrics:
+    // .lrc, or subtitles: .srt / .vtt) goes in as LRC lines, each shown at its time in the song
     this.w.load = this.addWidget('button', 'load text file', null, () => void (async () => {
       const p = await window.av.pickFile('text')
       if (p) this.loadFile(p)
@@ -115,12 +119,13 @@ void main() {
     try {
       const res = await fetch(mediaUrl(path))
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      const lines = (await res.text()).split(/\r?\n/).map((l) => l.trim().replaceAll('\\n', ' ')).filter(Boolean)
+      const body = await res.text(), cues = parseTimed(body)
+      const lines = cues ? toLrc(cues) : body.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)
       if (!lines.length) throw new Error('the file is empty')
-      this.w.text.value = lines.join('\\n')
-      if (lines.length > 1) this.w.show.value = 'one line at a time'
+      this.w.text.value = lines.map((l) => l.replaceAll('\\n', ' ')).join('\\n')
+      if (lines.length > 1 && !cues) this.w.show.value = 'one line at a time'
       this.line = 0
-      this.w.load.label = fileLabel('', path, `(${lines.length} lines)`)
+      this.w.load.label = fileLabel('', path, cues ? `(${cues.filter((c) => c.text).length} timed lines)` : `(${lines.length} lines)`)
       this.boxcolor = null
     } catch (e) {
       console.error('Text:', path, e)
@@ -131,7 +136,9 @@ void main() {
   update(u) {
     const all = String(this.w.text.value).split('\\n') // type \n for a new line
     let lines = all
-    if (this.w.show.value !== 'all lines') {
+    if (this.w.text.value !== this.timedFrom) (this.timedFrom = this.w.text.value), (this.timed = parseTimed(all.join('\n')))
+    if (this.timed) lines = [cueAt(this.timed, playhead.el ? playhead.el.currentTime : clock.t)] // lyrics: the line at this point in the song
+    else if (this.w.show.value !== 'all lines') {
       const list = all.filter((l) => l.trim())
       if (this.edge.update(this.param('next')))
         this.line = this.w.order.value === 'random' && list.length > 1 ? (this.line + 1 + Math.floor(Math.random() * (list.length - 1))) % list.length : this.line + 1
@@ -160,6 +167,79 @@ void main() {
   }
 }
 register(Text)
+
+// ---- Code rain: columns of glyphs falling, each with a bright head and a fading trail, glyphs flickering as they
+// change. The glyphs are drawn once into a 16 × 16 atlas; the GPU places, times and colours them
+const RAIN_GLYPHS: Record<string, string> = {
+  katakana: [...Array(56)].map((_, i) => String.fromCharCode(0xff66 + i)).join('') + '0123456789:.=*+-<>¦|',
+  letters: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',
+  digits: '0123456789',
+  binary: '01',
+  hex: '0123456789ABCDEF'
+}
+class CodeRain extends shaderNode({
+  type: 'sources/Code rain',
+  params: { size: [0.04, 0.01, 0.2], speed: [1, 0, 4], trail: [0.4, 0.05, 1], density: [0.7, 0, 1], flicker: [2, 0, 20], ...COLOR, hue: [0.33, 0, 1] },
+  combos: { glyphs: Object.keys(RAIN_GLYPHS), font: FONTS, ...COLOUR_MODE },
+  uniforms: 'uniform sampler2D atlas; uniform float phase, glyphCount, mirror;',
+  frag: TINT + /* glsl */ `
+void main() {
+  float rows = 1.0 / size;
+  vec2 p = vec2(vUv.x * aspect(), 1.0 - vUv.y) * rows; // in glyph cells, y down
+  vec2 cell = floor(p), f = fract(p);
+  float col = cell.x, v = 0.0, head = 0.0;
+  for (int k = 0; k < 2; k++) { // two drops a column, each its own speed, length and start
+    float K = float(k) * 7.1;
+    if (hash(vec2(col, K)) > density) continue;
+    float len = max(1.0, trail * rows * (0.5 + hash(vec2(col, K + 9.0)))), span = rows + len;
+    float y = fract(phase * (0.6 + 0.8 * hash(vec2(col, K + 3.3))) * 6.0 / span + hash(vec2(col, K + 5.0))) * span; // the head's row
+    float d = y - cell.y; // how far behind the head
+    if (d >= 0.0 && d < len) { v = max(v, pow(1.0 - d / len, 1.5)); if (d < 1.0) head = 1.0; }
+  }
+  if (v <= 0.0) { gl_FragColor = vec4(0); return; }
+  // each cell shows a glyph that changes now and then (at its own rate)
+  float g = floor(hash(cell + floor(uTime * flicker * (0.3 + hash(cell + 0.5))) * 0.137) * glyphCount);
+  if (mirror > 0.5) f.x = 1.0 - f.x;
+  vec2 a = (vec2(mod(g, 16.0), floor(g / 16.0)) + vec2(f.x, f.y) * 0.9 + 0.05) / 16.0;
+  float m = texture2D(atlas, vec2(a.x, 1.0 - a.y)).a * v * alpha;
+  gl_FragColor = vec4(mix(TINT(0.0), vec3(1.0), head * 0.8) * m, m); // the head is near white
+}`
+}) {
+  canvas = document.createElement('canvas')
+  texture = new THREE.CanvasTexture(this.canvas)
+  key = ''
+  phase = 0 // advances by speed × time, so a moving speed (wired) speeds the rain up without making it jump
+  constructor() {
+    super()
+    this.w.sat.value = 0.8
+    this.w.font.value = 'monospace'
+  }
+  update(u) {
+    const chars = [...RAIN_GLYPHS[this.w.glyphs.value]], key = this.w.glyphs.value + this.w.font.value
+    if (key !== this.key) {
+      this.key = key
+      const c = this.canvas, ctx = c.getContext('2d')
+      c.width = c.height = 1024
+      ctx.clearRect(0, 0, 1024, 1024)
+      ctx.font = `bold 52px ${this.w.font.value}`
+      ctx.fillStyle = '#fff'
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      chars.forEach((ch, i) => ctx.fillText(ch, (i % 16) * 64 + 32, Math.floor(i / 16) * 64 + 34))
+      this.texture.needsUpdate = true
+    }
+    this.phase += this.param('speed') * clock.dt
+    ;(u.atlas ??= { value: null }).value = this.texture
+    ;(u.phase ??= { value: 0 }).value = this.phase
+    ;(u.glyphCount ??= { value: 0 }).value = chars.length
+    ;(u.mirror ??= { value: 0 }).value = this.w.glyphs.value === 'katakana' ? 1 : 0 // the classic look: kana mirrored
+  }
+  onRemoved() {
+    super.onRemoved()
+    this.texture.dispose()
+  }
+}
+register(CodeRain)
 
 // ---- Image: static or animated (GIF / WebP / APNG) via WebCodecs ImageDecoder, no library
 const MIME = { gif: 'image/gif', png: 'image/png', apng: 'image/apng', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', avif: 'image/avif', bmp: 'image/bmp' }
@@ -366,6 +446,8 @@ class VideoIn extends shaderNode({
     super()
     this.properties.path = ''
     Object.assign(this.video, { muted: true, loop: true, playsInline: true, crossOrigin: 'anonymous' })
+    // it plays after all (a play() that lost a race, then started on a later call): drop the warning
+    this.video.addEventListener('playing', () => this.boxcolor === '#f33' && this.connected === 'file' && ((this.boxcolor = null), (this.w.load.label = fileLabel('load file', this.properties.path))))
     this.probe.canvas.width = 32
     this.probe.canvas.height = 18
     // screens / windows are listed only after 'screen / window…' is chosen (that's when macOS asks for Screen Recording);
@@ -443,6 +525,7 @@ class VideoIn extends shaderNode({
       } else return
       await this.video.play()
     } catch (e) {
+      if ((e as Error)?.name === 'AbortError') return // interrupted by a newer load or a pause: not a failure
       console.error('Video In:', e)
       this.boxcolor = '#f33' // red dot: file / camera failed
       if (src === 'file') this.w.load.label = `⚠ can't play ${fileLabel('', this.properties.path)}`

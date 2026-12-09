@@ -42,7 +42,7 @@ export class GraphNode {
   title = ''
   pos: [number, number] = [0, 0] // relative to its group when grouped
   group: number | null = null
-  flags: { collapsed?: boolean } = {}
+  flags: { collapsed?: boolean; bypass?: boolean } = {}
   properties: Record<string, any> = {}
   inputs: Slot[] = []
   outputs: Slot[] = []
@@ -99,6 +99,8 @@ export class GraphNode {
   onConfigure?(info: any): void
   onRemoved?(): void
   onSerialize?(o: any): void
+  /** Picture inputs this node ignores this frame (a Switcher's decks not in play), so what feeds only them can rest. */
+  idleInputs?(): string[]
   /** Undo / redo: set saved widget values on this live node (only ones that differ; `skip` = leave alone). */
   restoreValues?(info: any, skip: Set<string>): void
 
@@ -119,6 +121,10 @@ export class GraphNode {
 
 // litegraph saved positions as Float32Array → {"0": x, "1": y}
 const toPos = (p: any): [number, number] => (p ? [Number(p[0] ?? 0), Number(p[1] ?? 0)] : [0, 0])
+
+const isPicture = (s: Slot) => s.type === 'texture'
+/** Bypass switches a node off without unwiring it; only nodes with outputs (an Output or recorder would just freeze). */
+export const bypassed = (n: GraphNode | null) => !!n?.flags.bypass && n.outputs.length > 0
 
 export const registry = new Map<string, typeof GraphNode>()
 export function createNode(type: string): GraphNode | null {
@@ -243,10 +249,37 @@ export class Graph {
     return this.order
   }
 
-  /** Run every node once, upstream first. A node that throws is marked and skipped; the rest of the show goes on. */
-  step(onError?: (n: GraphNode, e: unknown) => void) {
-    for (const n of this.runOrder()) {
-      if (!n.onExecute) continue
+  /**
+   * Run every node once, upstream first. A node that throws is marked and skipped; the rest of the show goes on.
+   * With `shown` (the nodes on screen besides the outputs), only what's seen runs: nodes that make numbers or have no
+   * outputs (outputs, audio, MIDI, clocks…) always run, and pull in what they read; a picture nobody is looking at
+   * (a hidden Switcher deck, an unwired generator) is skipped until it's needed again.
+   */
+  step(onError?: (n: GraphNode, e: unknown) => void, shown?: (GraphNode | null)[]) {
+    if (!shown) return this.runOrder().forEach((n) => this.exec(n, onError))
+    const done = new Set<GraphNode>(), into = new Map<number, Link[]>(), byId = new Map(this.nodes.map((n) => [n.id, n]))
+    for (const l of this.links.values()) into.set(l.to, [...(into.get(l.to) ?? []), l])
+    const isNumber = (n: GraphNode, l: Link) => n.inputs.find((i) => i.name === l.in)?.type === 'number'
+    const pull = (n: GraphNode | undefined) => {
+      if (!n || done.has(n)) return
+      done.add(n)
+      const links = into.get(n.id) ?? []
+      for (const l of links) if (isNumber(n, l)) pull(byId.get(l.from)) // first: a Switcher's select decides which decks it needs
+      const idle = bypassed(n) ? n.inputs.filter((i) => i !== n.inputs.find(isPicture)).map((i) => i.name) : (n.idleInputs?.() ?? [])
+      for (const l of links) if (!isNumber(n, l) && !idle.includes(l.in)) pull(byId.get(l.from))
+      this.exec(n, onError)
+    }
+    for (const n of this.runOrder()) if (!n.outputs.length || n.outputs.some((o) => o.type !== 'texture') || shown.includes(n)) pull(n)
+  }
+  private exec(n: GraphNode | null, onError?: (n: GraphNode, e: unknown) => void) {
+    if (bypassed(n)) {
+      // bypassed: it doesn't run; its first picture input goes straight out of its first picture output, the rest give nothing
+      const into = n.inputs.find(isPicture), out = n.outputs.find(isPicture)
+      for (const o of n.outputs) o.data = undefined
+      if (into && out) out.data = this.inputData(n, into.name)
+      return
+    }
+    if (n?.onExecute) {
       try {
         n.onExecute()
         if (n.boxcolor === '#f33' && (n as any)._failed) (n.boxcolor = null), ((n as any)._failed = false)

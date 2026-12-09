@@ -7,6 +7,8 @@ describe('connection kinds', () => {
     expect(slotKind({ name: 'spectrum', type: 'texture' }, 'in')).toBe('sound')
     expect(slotKind({ name: 'out', type: 'texture' }, 'out')).toBe('picture')
     expect(slotKind({ name: 'mask', type: 'texture' }, 'out')).toBe('picture')
+    expect(slotKind({ name: 'surface', type: 'texture' }, 'out')).toBe('surface')
+    expect(slotKind({ name: 'surface', type: 'texture' }, 'in')).toBe('surface')
   })
   it('tells triggers and beat counts from plain signals', () => {
     for (const o of ['beat', 'onset', 'hit', 'pulse', 'gate']) expect(slotKind({ name: o, type: 'number' }, 'out')).toBe('trigger')

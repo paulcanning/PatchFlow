@@ -146,3 +146,119 @@ describe('applyState (undo / redo)', () => {
     expect(xx.getOutputData(0)).toBe(0.5)
   })
 })
+
+describe('step with what is shown: only what is seen runs', () => {
+  const runs: string[] = []
+  class Pic extends GraphNode {
+    static type = 'test/Pic'
+    constructor() {
+      super()
+      this.addOutput('img', 'texture')
+    }
+    onExecute() {
+      runs.push(this.title)
+      this.setOutputData(0, this.title)
+    }
+  }
+  class Deck extends GraphNode {
+    static type = 'test/Deck'
+    constructor() {
+      super()
+      this.addInput('select', 'number')
+      this.addInput('a', 'texture')
+      this.addInput('b', 'texture')
+      this.addOutput('img', 'texture')
+    }
+    idleInputs() {
+      return [(this.getInputDataByName('select') ?? 0) > 0.5 ? 'a' : 'b']
+    }
+    onExecute() {
+      this.setOutputData(0, this.getInputDataByName((this.getInputDataByName('select') ?? 0) > 0.5 ? 'b' : 'a'))
+    }
+  }
+  class Out extends GraphNode {
+    static type = 'test/Out'
+    seen: any
+    constructor() {
+      super()
+      this.addInput('in', 'texture')
+    }
+    onExecute() {
+      this.seen = this.getInputDataByName('in')
+    }
+  }
+  it('runs the deck in play and not the hidden one, follows select the same frame, and runs a previewed loose node', () => {
+    const g = new Graph()
+    const sel = g.add(new Src()) as Src, deck = g.add(new Deck()), out = g.add(new Out()) as Out
+    const [a, b, loose] = ['A', 'B', 'loose'].map((t) => Object.assign(g.add(new Pic()), { title: t }))
+    g.connect(sel, 'out', deck, 'select')
+    g.connect(a, 'img', deck, 'a')
+    g.connect(b, 'img', deck, 'b')
+    g.connect(deck, 'img', out, 'in')
+    sel.widgets[0].value = 0
+    runs.length = 0
+    g.step(undefined, [null])
+    expect(runs).toEqual(['A'])
+    expect(out.seen).toBe('A')
+    sel.widgets[0].value = 1 // a cut: B runs this very frame, A rests
+    runs.length = 0
+    g.step(undefined, [null])
+    expect(runs).toEqual(['B'])
+    expect(out.seen).toBe('B')
+    runs.length = 0
+    g.step(undefined, [loose])
+    expect(runs.sort()).toEqual(['B', 'loose'])
+    runs.length = 0
+    g.step() // no list: everything, as before
+    expect(runs.sort()).toEqual(['A', 'B', 'loose'])
+  })
+})
+
+describe('bypass', () => {
+  class Fx extends GraphNode {
+    static type = 'test/Fx'
+    runs = 0
+    constructor() {
+      super()
+      this.addInput('amount', 'number')
+      this.addInput('src', 'texture')
+      this.addOutput('level', 'number')
+      this.addOutput('out', 'texture')
+    }
+    onExecute() {
+      this.runs++
+      this.setOutputData(0, 1)
+      this.setOutputData(1, 'fx')
+    }
+  }
+  class Sink extends GraphNode {
+    static type = 'test/Sink'
+    runs = 0
+    constructor() {
+      super()
+      this.addInput('src', 'texture')
+    }
+    onExecute() {
+      this.runs++
+    }
+  }
+  it('passes the first picture input straight through, without running the node, and saves with the scene', () => {
+    const g = new Graph(), s = g.add(new Src()), fx = g.add(new Fx()) as Fx, sink = g.add(new Sink()) as Sink
+    s.setOutputData(1, 'pic')
+    g.connect(s, 'img', fx, 'src')
+    g.connect(fx, 'out', sink, 'src')
+    fx.flags.bypass = true
+    sink.flags.bypass = true // nothing to pass on: a node without outputs ignores it
+    for (const shown of [undefined, [fx]]) {
+      g.step(undefined, shown)
+      expect(fx.runs).toBe(0)
+      expect(fx.getOutputData(1)).toBe('pic')
+      expect(fx.getOutputData(0)).toBeUndefined()
+    }
+    expect(sink.runs).toBe(2)
+    expect(g.serialize().nodes.find((n: any) => n.id === fx.id).flags.bypass).toBe(true)
+    fx.flags.bypass = false
+    g.step()
+    expect(fx.getOutputData(1)).toBe('fx')
+  })
+})

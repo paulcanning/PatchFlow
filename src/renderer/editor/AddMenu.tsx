@@ -7,11 +7,12 @@ export interface MenuItem {
 }
 
 /** Right-click / dropped-wire menu: searchable node list (optionally only types that fit `accepts`), or plain items. */
-export function AddMenu({ x, y, accepts, items, onPick, onClose }: {
+export function AddMenu({ x, y, accepts, items, prefabs, onPick, onClose }: {
   x: number
   y: number
   accepts?: (type: string) => boolean
   items?: MenuItem[]
+  prefabs?: MenuItem[] // listed under the nodes, searched with them
   onPick?: (type: string) => void
   onClose: () => void
 }) {
@@ -65,7 +66,19 @@ export function AddMenu({ x, y, accepts, items, onPick, onClose }: {
                 ))}
               </div>
             ))}
-            {!shown.length && <div className="empty">nothing matches</div>}
+            {prefabs && (
+              <div>
+                <div className="cat">prefabs</div>
+                {prefabs
+                  .filter((p) => p.label.toLowerCase().includes(q.toLowerCase()))
+                  .map((p, i) => (
+                    <button key={i} role="menuitem" onClick={() => (p.run(), onClose())}>
+                      {p.label}
+                    </button>
+                  ))}
+              </div>
+            )}
+            {!shown.length && !prefabs?.some((p) => p.label.toLowerCase().includes(q.toLowerCase())) && <div className="empty">nothing matches</div>}
           </div>
         </>
       )}

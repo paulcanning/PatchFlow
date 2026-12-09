@@ -620,23 +620,23 @@
         <div class="grid">
           <div class="card"><div class="icon" aria-hidden="true">🎛</div>
             <h3>Node editor</h3>
-            <p>Drag wires between nodes to build a patch. Wires show what they carry, by colour and by pattern (colour-blind safe): pictures, signals, triggers, sound data and the beat count. It has auto-arrange, groups, copy and paste, undo for everything, and the full guide built in.</p>
+            <p>Drag wires between nodes to build a patch. Wires show what they carry, by colour and by pattern (colour-blind safe): pictures, signals, triggers, sound data and the beat count. It has auto-arrange, groups, copy and paste, one-key bypass to switch any node off without unwiring it, undo for everything, and the full guide built in. Save any group of nodes as a prefab and drop it into other scenes.</p>
           </div>
           <div class="card"><div class="icon" aria-hidden="true">🔊</div>
             <h3>Hears everything</h3>
             <p>Mic, line-in or audio files with a waveform scrubber. Get level, bass, mid and high, kicks, onsets, brightness, the note being played, any frequency band, plus a BPM clock that locks to the beat.</p>
           </div>
           <div class="card"><div class="icon" aria-hidden="true">✨</div>
-            <h3>64 shader effects</h3>
-            <p>Glow, feedback tunnels, echo, datamosh, pixel sort, infinite Droste zoom, hex kaleidoscope, psychedelic contours, gooey melting text, Magic Eye stereograms, Unknown Pleasures ridgelines, shatter, zoom and spin blur, CRT, VHS, halftone, ASCII, slit-scan and more. Chain as many as you like.</p>
+            <h3>64 effects, plus ISF</h3>
+            <p>Glow, feedback tunnels, echo, datamosh, pixel sort, infinite Droste zoom, hex kaleidoscope, psychedelic contours, gooey melting text, Magic Eye stereograms, Unknown Pleasures ridgelines, shatter, zoom and spin blur, CRT, VHS, signal loss, halftone, ASCII, slit-scan and more. Chain as many as you like. It also runs ISF shaders, the format VDMX and Resolume use, so hundreds of free effects and generators load straight in.</p>
           </div>
           <div class="card"><div class="icon" aria-hidden="true">🧊</div>
             <h3>2D and 3D</h3>
-            <p>Shapes, waves, text, noise fields, oscilloscopes, curves, strange attractors, fractals, tunnels, flights through 3D fractals, metaballs and lava-lamp blobs, a spiking ferrofluid, lightning, laser rooms, aurora, caustics, Chladni figures, a spinning 4D tesseract, plexus networks, Rutt-Etra scanlines, 3D objects, your own glTF, OBJ and STL models, 50,000-particle systems with fireworks and bubbles, and red/cyan anaglyph for 3D glasses.</p>
+            <p>Shapes, waves, text, noise fields, oscilloscopes, curves, strange attractors, fractals, tunnels, flights through 3D fractals, metaballs and lava-lamp blobs, a spiking ferrofluid, lightning, laser rooms, aurora, caustics, Chladni figures, a spinning 4D tesseract, plexus networks, Rutt-Etra scanlines, 3D objects, your own glTF, OBJ and STL models, 50,000-particle systems with fireworks, bubbles and flocking boids chased by a predator, falling code rain, and red/cyan anaglyph for 3D glasses.</p>
           </div>
           <div class="card"><div class="icon" aria-hidden="true">🎞</div>
             <h3>Your media</h3>
-            <p>Video files, cameras, screen and window capture, images, animated GIFs, SVG stencils and image sequences, all scrubbable by the music. Body tracking turns a dancer's hands and head into signals and their outline into a mask. Step through lyrics line by line, or paste in a Shadertoy shader.</p>
+            <p>Video files, cameras, screen and window capture, images, animated GIFs, SVG stencils and image sequences, all scrubbable by the music. Body tracking turns a dancer's hands and head into signals and their outline into a mask. Show lyrics and subtitles in time with the song from .lrc, .srt or .vtt files, or paste in a Shadertoy shader.</p>
           </div>
           <div class="card"><div class="icon" aria-hidden="true">🖥</div>
             <h3>Any screen</h3>
@@ -644,7 +644,7 @@
           </div>
           <div class="card"><div class="icon" aria-hidden="true">🎹</div>
             <h3>Play it live</h3>
-            <p>MIDI-learn any slider, and paint patterns into a step sequencer that locks to the beat. Switch between looks with 20 transitions: wipes, iris, clock, blinds, slices, zoom, ripple, swirl, burn. Eight snapshots per scene store whole looks and morph between them, recalled with a key, even from a fullscreen output.</p>
+            <p>MIDI-learn any slider, and paint patterns into a step sequencer that locks to the beat. Switch between looks with 68 transitions: wipes, iris, clock, slices, ripple and burn, dips to black and white, cube, page curl, doorway, whip pan, glitch, datamosh, VHS tracking, ink bleed, wormhole and more. Eight snapshots per scene store whole looks and morph between them, recalled with a key, even from a fullscreen output.</p>
           </div>
           <div class="card"><div class="icon" aria-hidden="true">💾</div>
             <h3>Scenes and examples</h3>
@@ -752,6 +752,7 @@
               <tr><td><kbd>⌘S</kbd> <kbd>⇧⌘S</kbd> <kbd>⌘O</kbd></td><td>Save, save as, open</td></tr>
               <tr><td><kbd>⌘Z</kbd> <kbd>⇧⌘Z</kbd></td><td>Undo, redo: nodes, wires, moves and slider values</td></tr>
               <tr><td><kbd>F</kbd> / <kbd>P</kbd></td><td>Fit everything in view / show or hide the preview</td></tr>
+              <tr><td><kbd>B</kbd></td><td>Bypass the selected nodes (again to turn them back on)</td></tr>
               <tr><td>Drag on empty canvas</td><td>Box-select; then <kbd>⌘C</kbd> <kbd>⌘V</kbd> <kbd>⌘D</kbd> to copy, paste, duplicate</td></tr>
               <tr><td>Two-finger scroll · pinch</td><td>Pan · zoom</td></tr>
               <tr><td><kbd>1</kbd>–<kbd>8</kbd> / <kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>8</kbd></td><td>Recall / store a snapshot (editor or output window)</td></tr>
