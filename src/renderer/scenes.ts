@@ -3,7 +3,8 @@ import type { Graph } from './engine/graph'
 import { loadSnapshots, snapshots } from './snapshots'
 
 // version 2: this app's graph format. Version 1 files hold a litegraph graph; Graph.configure converts those.
-export const serialize = (graph: Graph) => JSON.stringify({ version: 2, res: { ...res }, graph: graph.serialize(), snapshots })
+/** extra: fields to add or override, e.g. a thumbnail, or the graph without a cued set list scene */
+export const serialize = (graph: Graph, extra: Record<string, any> = {}) => JSON.stringify({ version: 2, res: { ...res }, graph: graph.serialize(), snapshots, ...extra })
 
 export function load(graph: Graph, json: string) {
   const d = JSON.parse(json)

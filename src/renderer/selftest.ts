@@ -115,6 +115,8 @@ export async function selftest(graph: Graph, step: () => void) {
     if (!k1.startsWith('a') || !txt.key.startsWith('b')) errors.push('Text: one line at a time did not step')
     const auIn: any = nodes.find((n) => n.type === 'audio/Audio In')
     if (!['brightness', 'onset', 'pitch', 'spectrum'].every((o) => auIn.outputs.some((x) => x.name === o))) errors.push('Audio In: missing outputs')
+    const auSrc: string[] = auIn.w.source.options.values()
+    if (!auSrc.includes('system audio') || !auSrc.some((v) => /^video: .* #\d+$/.test(v))) errors.push(`Audio In: system audio / Video In sound missing from source: ${auSrc}`)
 
     // undo / redo: a value change and a deleted node come back, and the surviving node is the same live object
     const hist = createHistory(graph, () => {})
@@ -199,6 +201,43 @@ export async function selftest(graph: Graph, step: () => void) {
     if (graph.links.size !== 1 || !glow?.getInputDataByName('src')) errors.push('litegraph scene: wire lost')
     if ((graph.getNodeById(1) as any)?.w.size.value !== 0.7) errors.push('litegraph scene: values lost')
     if (graph.groups.length !== 1 || glow?.group !== graph.groups[0]?.id) errors.push('litegraph scene: group lost')
+
+    // Set list: cue a saved scene, Go: it fades in through a Crossfade, then only the live rig and the new look remain.
+    // The Audio In and Output are the same objects throughout (nothing reloaded: the music and the screens carry on).
+    try {
+      graph.clear()
+      const bAudio: any = graph.add(createNode('audio/Audio In')), bNoise: any = graph.add(createNode('sources/Noise field')), bOut: any = graph.add(createNode('output/Output'))
+      bAudio.connect(0, bNoise, bNoise.inputs.findIndex((i) => i.type === 'number'))
+      bNoise.connect(0, bOut, 0)
+      const file = `${new URLSearchParams(location.search).get('tmp')}/patchflow-selftest-setlist.patchflow`
+      await window.av.saveScene(serialize(graph), file)
+      graph.clear()
+      const audio: any = graph.add(createNode('audio/Audio In')), shape: any = graph.add(createNode('sources/Shape')), out: any = graph.add(createNode('output/Output'))
+      audio.connect(1, shape, 0)
+      shape.connect(0, out, 0)
+      run(3, lazy)
+      const sl = await import('./setlist')
+      await sl.cue(file)
+      const noise = graph.nodes.find((n) => n.type === 'sources/Noise field')
+      if (graph.nodes.length !== 4 || !noise) errors.push(`set list: cue should add just the Noise, got ${graph.nodes.map((n) => n.type)}`)
+      if (out.getInputData(0) !== shape.getOutputData(0) && (run(1, lazy), out.getInputData(0) !== shape.getOutputData(0))) errors.push('set list: cueing changed what the Output shows')
+      if (![...graph.links.values()].some((l) => l.from === audio.id && l.to === noise?.id)) errors.push('set list: the cued look does not hear the live Audio In')
+      sl.go()
+      const fade: any = graph.nodes.find((n) => n.type === 'mix/Crossfade')
+      if (!fade) errors.push('set list: no fade')
+      let mid = false
+      for (const t0 = performance.now(); performance.now() - t0 < 4000 && graph.nodes.includes(fade); ) {
+        sl.tickSetlist(), run(1, lazy)
+        mid ||= fade.w.fade.value > 0.1 && fade.w.fade.value < 0.9
+        await new Promise((r) => setTimeout(r, 30))
+      }
+      if (!mid) errors.push('set list: never saw the fade half way')
+      if (graph.nodes.length !== 3 || !graph.nodes.includes(audio) || !graph.nodes.includes(out) || !graph.nodes.includes(noise)) errors.push(`set list: after Go expected Audio In, Output, Noise (same nodes), got ${graph.nodes.map((n) => n.type)}`)
+      run(1, lazy)
+      if (out.getInputData(0) !== noise?.getOutputData(0)) errors.push('set list: the Output does not show the new look')
+    } catch (e) {
+      errors.push(`set list: ${(e as Error)?.stack ?? e}`)
+    }
 
     // every built-in example builds (names, settings, wires all valid) and runs cleanly
     for (const ex of EXAMPLES) {

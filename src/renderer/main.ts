@@ -16,7 +16,8 @@ import { initMidi } from './engine/midi'
 import { createHistory } from './history'
 import { EXAMPLES, buildExample } from './examples'
 import { load, serialize } from './scenes'
-import { recallSnapshot, snapshots, storeSnapshot, tickSnapshots } from './snapshots'
+import { loadSnapshots, recallSnapshot, snapshots, storeSnapshot, tickSnapshots } from './snapshots'
+import { drawSetlist, dropCue, initSetlist, outputThumb, setlistShown, tickSetlist, withoutCue } from './setlist'
 import { selftest } from './selftest'
 import { initRemote, onPhones, showRemoteQR } from './lan'
 import { initBundle, showBundle } from './bundle'
@@ -51,7 +52,7 @@ function previewTexture() {
 
 // ---- frame loop: one broken node is marked red and skipped, never blanks the show
 // only what's on screen runs: the outputs (and anything that makes numbers) plus the node in the preview
-const step = () => graph.step((n, e) => console.error(`${n.title}:`, e), [previewOn ? previewNode : null])
+const step = () => graph.step((n, e) => console.error(`${n.title}:`, e), [previewOn ? previewNode : null, ...setlistShown()])
 
 // what shows through a node's transparent parts in the preview: chosen per node, saved with the scene (in flags, so
 // undo doesn't reload the node). The Output previews over its own real background instead.
@@ -96,7 +97,9 @@ function frame(now: number) {
   globals.uTime.value = clock.t % SHADER_CLOCK_WRAP
   last = now
   tickSnapshots()
+  tickSetlist()
   step()
+  drawSetlist()
   runLive() // meters, slider markers, labels, scrubber
   if (previewOn) {
     // hidden preview isn't rendered at all
@@ -148,11 +151,12 @@ window.av.onMenu((cmd) => {
 const fitSoon = () => settled(() => editorApi.fit()) // after the editor has drawn and measured the new nodes
 
 async function save(as = false) {
-  const p = await window.av.saveScene(serialize(graph), as ? undefined : scenePath ?? undefined)
+  const p = await window.av.saveScene(serialize(graph, { graph: withoutCue(graph), thumb: outputThumb(graph) }), as ? undefined : scenePath ?? undefined)
   if (p) setScene(p)
 }
 function openScene(r: { path: string; json: string }) {
   try {
+    dropCue()
     load(graph, r.json)
     syncSnaps()
     history.reset()
@@ -225,6 +229,7 @@ EXAMPLES.forEach((ex) => {
   $('w-examples').append(li)
 })
 async function openExample(ex: (typeof EXAMPLES)[number]) {
+  dropCue()
   buildExample(graph, ex)
   snapshots.fill(null)
   syncSnaps()
@@ -251,6 +256,7 @@ startup.onchange = () => {
 
 /** A fresh scene: blank (New), or with the starter patch (first launch, so a new install shows something working). */
 function newScene(withStarter = false) {
+  dropCue()
   graph.clear()
   if (withStarter) starterPatch()
   snapshots.fill(null)
@@ -290,7 +296,7 @@ initBundle()
 initHelp()
 $('helpBtn').onclick = showHelp
 $('prefab').onclick = () => editorApi.savePrefab()
-$('bundle').onclick = () => showBundle(serialize(graph), (scenePath?.split(/[\\/]/).pop() ?? sceneName ?? 'Scene').replace(/\.(patchflow|avscene)$/i, ''))
+$('bundle').onclick = () => showBundle(serialize(graph, { graph: withoutCue(graph) }), (scenePath?.split(/[\\/]/).pop() ?? sceneName ?? 'Scene').replace(/\.(patchflow|avscene)$/i, ''))
 $<HTMLSelectElement>('res').onchange = (e) => {
   const [w, h] = (e.target as HTMLSelectElement).value.split('x').map(Number)
   setResolution(w, h)
@@ -339,6 +345,22 @@ snapButtons.forEach((b, i) => (b.onclick = (e) => (e.altKey ? ((snapshots[i] = n
 // phone remote: its snapshot pads recall like the toolbar (never store: an empty pad does nothing)
 initRemote(graph, (i) => snap(i, false))
 $('remote').onclick = showRemoteQR
+// set list: whole scenes switched live, faded in on the outputs (see setlist.ts)
+initSetlist(graph, {
+  scenePath: () => scenePath,
+  onLive: (path, snaps) => {
+    loadSnapshots(snaps)
+    syncSnaps()
+    history.reset()
+    setScene(path)
+  },
+  reset: () => {
+    const clean = history.stateId() === savedId // a cue isn't an unsaved change
+    history.reset()
+    if (clean) savedId = history.stateId()
+    syncTitle()
+  }
+})
 onPhones((n) => ($('remote').textContent = n ? `Phone remote (${n})` : 'Phone remote'))
 const lanDialog = $<HTMLDialogElement>('lan')
 lanDialog.querySelector<HTMLButtonElement>('.w-x')!.onclick = () => lanDialog.close()
@@ -395,7 +417,7 @@ if (new URLSearchParams(location.search).has('selftest')) {
   setScene(doc.path ?? null)
   if (doc.edited) (savedId = -1), syncTitle()
   const autosave = () => {
-    localStorage.setItem(AUTOSAVE, serialize(graph))
+    localStorage.setItem(AUTOSAVE, serialize(graph, { graph: withoutCue(graph) }))
     localStorage.setItem(AUTOSAVE + ':doc', JSON.stringify({ path: scenePath, edited: history.stateId() !== savedId }))
   }
   setInterval(autosave, 5000)

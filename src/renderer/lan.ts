@@ -4,6 +4,7 @@ import QRCode from 'qrcode'
 import type { Graph } from './engine/graph'
 import { applyRemote, remoteControls } from './engine/remote'
 import { snapshots } from './snapshots'
+import { setlistRemote, setlistState } from './setlist'
 
 type Info = { base: string; key: string; offline: boolean }
 let info: Promise<Info | { error: string }> | null = null
@@ -75,10 +76,10 @@ export function initRemote(graph: Graph, recall: (i: number) => void) {
   window.av.onLanSet((id, value) => {
     const snap = /^snap:([0-7])$/.exec(id)
     if (snap) snapshots[Number(snap[1])] && recall(Number(snap[1]))
-    else applyRemote(graph, id, value)
+    else if (!setlistRemote(id)) applyRemote(graph, id, value)
   })
   // a few times a second: cheap, and the main process only forwards it to phones when something changed
-  setInterval(() => phones && window.av.lanState(JSON.stringify({ controls: remoteControls(graph), snaps: snapshots.map((s) => !!s) })), 100)
+  setInterval(() => phones && window.av.lanState(JSON.stringify({ controls: remoteControls(graph), snaps: snapshots.map((s) => !!s), setlist: setlistState() })), 100)
 }
 
 // ---- pairing: the QR dialog

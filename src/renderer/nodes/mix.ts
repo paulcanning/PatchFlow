@@ -3,6 +3,7 @@ import { blit, clock, renderOutput, renderer } from '../engine/gl'
 import { shaderNode } from '../engine/node'
 import { DEFAULT_CORNERS, convex, warpMatrix } from '../engine/warp'
 import { recordingAudio } from './audio'
+import { startPlayers } from '../engine/transport'
 import { shareStream, showQR, viewers } from '../lan'
 import { AVNode, register, type ShaderNode } from '../engine/node'
 import { adaptTransition } from '../engine/glt'
@@ -49,7 +50,7 @@ const LIBRARY: [string, string, Record<string, any>?][] = [
   ['PowerKaleido', 'kaleidoscope'], ['CodeRain', 'code rain'], ['Hexagonalize', 'hexagons'], ['LedWall', 'led wall'], ['Halftone', 'halftone'],
   ['HeartWipe', 'heart'], ['StarWipe', 'star'], ['Pinwheel', 'pinwheel'], ['PolkaDotsCurtain', 'polka dots']
 ]
-const TRANSITIONS = [...BUILT_IN_STYLES, ...LIBRARY.map((l) => l[1])]
+export const TRANSITIONS = [...BUILT_IN_STYLES, ...LIBRARY.map((l) => l[1])]
 // each library style is compiled only when picked: its code sits behind #if GLT == n, and GLT is set on the material
 const LIBRARY_GLSL = LIBRARY.map(([name, , over], i) => {
   const t = GL_TRANSITIONS.find((x) => x.name === name)
@@ -282,11 +283,13 @@ class Output extends AVNode {
 
   rec: { recorder: MediaRecorder; path: Promise<string>; start: number } | null = null
   startRecording() {
+    if (!this.isOpen) this.toggle() // it records what the output window shows
     if (!this.isOpen) {
       this.w.record.value = false
-      this.w.recInfo.label = '⚠ open the output first: it records what the output shows'
+      this.w.recInfo.label = "⚠ couldn't open the output window"
       return
     }
+    startPlayers(this.graph?.nodes ?? []) // nothing playing: the music starts from the top with the recording
     const mime = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find((m) => MediaRecorder.isTypeSupported(m))
     const stream = this.ctx.canvas.captureStream(60)
     recordingAudio().stream.getAudioTracks().forEach((t) => stream.addTrack(t))

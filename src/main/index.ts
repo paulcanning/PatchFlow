@@ -182,7 +182,7 @@ function createWindow() {
     ])
   )
 
-  const query = selftest ? '?selftest=1' : ''
+  const query = selftest ? `?selftest=1&tmp=${encodeURIComponent(app.getPath('temp'))}` : '' // tmp: where the selftest may write files
   if (process.env.ELECTRON_RENDERER_URL) win.loadURL(process.env.ELECTRON_RENDERER_URL + query)
   else win.loadFile(join(__dirname, '../renderer/index.html'), { search: query })
 }
@@ -210,7 +210,7 @@ app.whenReady().then(async () => {
     return new Response(res.body, { status: 206, headers })
   })
 
-  const allowed = new Set(['media', 'fullscreen', 'window-management', 'midi', 'midiSysex'])
+  const allowed = new Set(['media', 'display-capture', 'fullscreen', 'window-management', 'midi', 'midiSysex'])
   session.defaultSession.setPermissionRequestHandler((_wc, perm, cb) => cb(allowed.has(perm)))
   session.defaultSession.setPermissionCheckHandler((_wc, perm) => allowed.has(perm))
   // macOS asks for microphone / camera only when a node is about to use one (never at launch)
@@ -239,7 +239,7 @@ app.whenReady().then(async () => {
     }
   })
   ipcMain.on('syphon:frame', (_e, name: string, data: ArrayBuffer, w: number, h: number) =>
-    syphons.get(name)?.publishImageData(new Uint8ClampedArray(data), { x: 0, y: 0, width: w, height: h }, { width: w, height: h }, true, 'GL_TEXTURE_2D')
+    syphons.get(name)?.publishImageData(new Uint8ClampedArray(data), { x: 0, y: 0, width: w, height: h }, { width: w, height: h }, false, 'GL_TEXTURE_2D') // not flipped: WebGL reads rows bottom-up, as GL textures are stored
   )
   ipcMain.handle('syphon:stop', (_e, name: string) => (syphons.get(name)?.dispose(), syphons.delete(name)))
   // recordings: streamed to disk a second at a time (a long set never sits in memory)
@@ -255,6 +255,11 @@ app.whenReady().then(async () => {
   ipcMain.on('rec:chunk', (_e, path: string, data: ArrayBuffer) => recs.get(path)?.write(Buffer.from(data)))
   ipcMain.handle('rec:stop', (_e, path: string) => new Promise((done) => (recs.get(path) ? recs.get(path).end(done) : done(null), recs.delete(path))))
   // screens and app windows Video In can capture (macOS asks for Screen Recording permission on first use)
+  // getDisplayMedia (Audio In's 'system audio'): the main screen plus the computer's sound. Only the sound is kept.
+  session.defaultSession.setDisplayMediaRequestHandler(async (_req, cb) => {
+    const [screen] = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 0, height: 0 } })
+    cb(screen ? { video: screen, audio: 'loopback' } : {})
+  })
   ipcMain.handle('capture:permission', () => (isMac ? systemPreferences.getMediaAccessStatus('screen') : 'granted'))
   ipcMain.handle('capture:sources', async () =>
     (await desktopCapturer.getSources({ types: ['screen', 'window'], thumbnailSize: { width: 0, height: 0 } })).map((s) => ({ id: s.id, name: s.name }))

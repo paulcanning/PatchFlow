@@ -1,13 +1,13 @@
 # PatchFlow
 
-Node-based, audio-reactive visuals for live shows, streams and installations. Wire audio, video, images and generators through shader effects into output windows, a projector, a recording or another app via Syphon.
+Node-based, audio-reactive visuals for live shows, streams and installations. Wire audio, video, images and generators through shader effects into output windows, a projector, a recording or another app via Syphon, and play a show as a set list of scenes that fade into each other, by hand, from your phone or on a timer.
 
 Electron + three.js, with the node editor on React Flow (`@xyflow/react`).
 
 ```
 npm install
 npm run dev        # run the app (restarts itself when main-process code changes; the editor updates live)
-npm test           # unit tests (signal and timbre maths, patch model, WAV reader, warp maths, 3D model merging)
+npm test           # unit tests (signal and timbre maths, patch model, WAV reader, warp maths, 3D model merging, set list, ISF, lyrics)
 npm run selftest   # builds, creates every node type, renders, checks the editor and scene loading; exits 1 on any error
 ```
 
@@ -18,6 +18,7 @@ npm run selftest   # builds, creates every node type, renders, checks the editor
   - [The editor](#the-editor)
   - [How signals drive sliders](#how-signals-drive-sliders)
   - [Toolbar](#toolbar)
+  - [Set list](#set-list)
   - [Phone remote and streaming to other devices](#phone-remote-and-streaming-to-other-devices)
   - [Node reference](#node-reference)
     - [audio](#audio)
@@ -237,7 +238,7 @@ Switching mode relabels the sliders and keeps their numbers, so the colour chang
 | History | **↶ / ↷** undo / redo (⌘Z / ⇧⌘Z) |
 | Layout | **Arrange**, **Collapse all**, **Group**, **Ungroup** |
 | View | **Fit** (F), **Preview** (P), **− / 100% / +** |
-| Phone remote | shows the QR code for the phone remote (below); shows **(N)** while N phones are connected |
+| Phone remote | shows the QR code for the phone remote (below); shows **(N)** while N phones are connected. **Set list** opens the set list (below) |
 | Snapshots | **1–8** and **morph** (below) |
 | Project | **Resolution** (the size every image is rendered at; outputs scale to their window), fps |
 
@@ -250,6 +251,22 @@ The scene's name is in the **window's title bar** ("scene.patchflow — PatchFlo
 - **morph:** how long a recall takes. *cut* is instant; 0.5–4 s glides sliders from the current look to the stored one (dropdowns and switches change at the start).
 - **Left alone:** sources (audio and video inputs, files), output windows, recording and Syphon, so recalling a look never cuts your input or a screen.
 - Snapshots are saved with the scene.
+
+---
+
+## Set list
+
+Whole scenes for a show, switched live with a fade. Snapshots change the settings of one scene; the set list changes the scene itself, without stopping the music or blacking the screens. **Set list** in the toolbar opens it (bottom left).
+
+- **Add scenes:** **+ Add scene…** picks a saved scene; **+ This scene** adds the one that's open (save it first). They're numbered in order; **×** removes one. The set list is remembered between sessions.
+- **Cue:** click a scene. It loads *beside* the live one (its nodes appear to the right of yours in the editor) and starts running, so its shaders are ready before it's needed, and its thumbnail turns into a small live preview (updated about 10 times a second, a small cost). Nothing on screen changes yet. The cued scene is marked **◆ CUED** with a dashed outline; the live one **● LIVE** with a solid outline. ↑ / ↓ cue the previous / next scene.
+- **Go** (or click the cued scene again, or **Enter**): the cued scene fades in on every Output over **fade** (cut, 0.5–8 s) using **style** (any of the 68 Switcher / Crossfade transitions, or **random**: a different one each change, never the same twice running; the Go button shows which while it fades). Then the old scene's nodes are removed and the new one is laid out as it was saved.
+- **What stays (the rig):** the live **Audio In** and **Output** nodes are never reloaded. The new scene's own Audio In and Output are replaced by them (the first of each by the first live one, and so on), wired the way the scene wired its own. So the music keeps playing, the beat and lyrics carry on, output windows, warp, recording and Syphon stay as they are, and the scenes don't need matching settings: the live Audio In's source, gain and beat sensitivity apply to every scene. A scene with fewer Outputs than you have open shows its picture on all of them. Anything else a scene has (Video In, its own extra Audio In, MIDI…) comes with it.
+- **Snapshots** come with the new scene. Its resolution doesn't: the live one stays.
+- **Thumbnails:** a scene saved from this version keeps a small picture of its Output; older scenes get one the first time they're cued.
+- **Auto:** tick **auto** and pick **every** (15 s to 30 min) to play the scenes in order on their own: each plays for that long, then the next fades in, back to the first after the last. **next in m:ss** counts down once a scene from the set list is live: until then (auto just switched on with some other scene open) it reads **waiting: Go a scene to start**, and the first Go starts the clock. The next scene is cued about 5 s early (at most half way, for short times) so it's warm when its turn comes. Cue a scene by hand and that one goes next instead; Go by hand and the timer restarts for the new scene. A scene file that can't be read is skipped. Auto is off each time PatchFlow starts, so a show never begins by itself.
+- **From the phone remote:** the set list shows at the top of the remote, so you can cue and Go from the floor (see *Phone remote*).
+- **Unsaved changes** to the live scene are dropped when another goes live (no question asked mid-show). Saving while a scene is cued saves only the live scene.
 
 ---
 
@@ -267,6 +284,7 @@ The first time, macOS may ask whether PatchFlow may **accept incoming network co
   - **Sliders** are big bars. Drag sideways anywhere on one; it moves relative to where your finger lands, so touching it never makes the value jump.
   - **Switches** light up when on; **buttons** (tap tempo, load, reset…) press once per tap; **dropdowns** use the phone's own picker.
   - **Snapshots 1–8** recall the snapshots stored in the toolbar, with the toolbar's morph time. Empty slots are greyed out; the remote can't store or clear snapshots.
+  - **Set list** (at the top, when it has scenes): tap a scene to cue it, then **Go** (or tap it again) to fade it in, with the set list's fade and style. **Auto** turns auto mode on and off and shows the countdown. The live scene is marked **● LIVE** (solid outline), the cued one **◆ CUED** (dashed). Adding or removing scenes is done in PatchFlow.
 - It's two-way: moving a control in the editor, by MIDI or by a snapshot updates the phone within about 0.1 s. While your finger is on a phone control, the phone's value wins.
 - Several phones can connect at once. The toolbar button shows how many are connected. The dot at the top of the remote is green while connected; if PatchFlow quits or the Wi-Fi drops, it turns red and reconnects on its own.
 - Only the controls you put on the remote can be changed from the network, and only to values they accept.
@@ -283,7 +301,11 @@ Controls are listed as `name default [min–max]`. Each slider also has an input
 
 #### Audio In
 Microphone, line-in or an audio file, turned into control signals.
-- **source:** `none`, `file`, or any audio input device (mic, line-in, BlackHole, …). **load file** opens a picker, or drop a file on the node. Video files work too (their soundtrack). The button shows the loaded file, or why it can't play.
+- **source:**
+  - `none`, or `file`: **load file** opens a picker, or drop a file on the node. Video files work too (their soundtrack). The button shows the loaded file, or why it can't play.
+  - `system audio`: whatever the computer is playing (Spotify, a browser, DJ software, Ableton…), with no loopback driver to set up. On macOS it needs Screen Recording permission (the system asks the first time; the menu-bar capture icon shows while it's on), and macOS 13 or later. **monitor** stays off for it: playing the computer's sound back out would feed back.
+  - `video: <file> #<n>`: the sound of a Video In in the patch (n is that node's number), so a music video drives the visuals and timed lyrics follow it. Its sound comes out through this node: **monitor** (on when you pick it) is how you hear it.
+  - any audio input device (mic, line-in, BlackHole, …).
 - **File transport:** a file you load or drop starts playing at once; one in a scene you open (or an example) waits, paused at the start, until you press ▶. A waveform **scrubber** (click or drag to seek; WAVs of any length get a waveform), **⏮ ⏪ ▶/❚❚ ⏹ ⏩** (start, −10 s, play/pause, stop, +10 s), **loop**.
 - **monitor:** play it through your speakers. It switches on when you load a file.
 - **auto** (on): stretches each signal to its recent loudness range, so outputs swing the full 0–1 at any volume. Each signal remembers its recent quietest and loudest values (they jump to a new extreme at once, then drift back over about 3 s) and is rescaled so quiet = 0 and loud = 1. A steady, unchanging sound (or silence) therefore reads 0, not "full". Turn it off for raw levels, where quiet music gives small numbers.
@@ -1220,7 +1242,7 @@ Four decks `a b c d`.
 Puts an image on a screen, and also records and publishes it.
 - **Display:** **mode** `window` / `fullscreen`, **display** (which monitor), then **open / close**. In the output window, **Esc** closes it and **F** toggles **show fps**. Add more Output nodes for more screens.
 - **Background:** **bg colour** (hsb / rgb) and **bg hue / bg sat / bg bright**, shown wherever the image is transparent. Wireable, e.g. bass → bg bright.
-- **record:** saves what the output window shows, with the Audio In sound, to **Movies › AV Recordings** as WebM (VP9 + Opus). The output window must be open. **recording** shows time and file name.
+- **record:** saves what the output window shows, with the Audio In sound, to **Movies › AV Recordings** as WebM (VP9 + Opus; YouTube takes it as it is). It opens the output window if it's closed. If nothing is playing, every Audio In and Video In file goes back to the start and plays, so a track (and its timed lyrics) is recorded from the top: open the scene, press record, turn record off at the end. If something is already playing (recording mid-set), nothing is restarted. **recording** shows time and file name. It records in real time at the window's size, so a patch that drops frames on screen drops them in the file.
 - **warp:** corner-pin for projectors.
   - Turn on **edit warp** and drag the four corners in the output window to fit a wall, screen or object. Any four-sided shape works, however extreme; a corner stops where dragging it further would fold the shape or cross its edges (that can't be projected).
   - **warp** keeps it applied; **reset warp** restores the full frame.
@@ -1286,7 +1308,7 @@ Puts an image on a screen, and also records and publishes it.
 - **macOS permissions** are asked for only when something needs them, never at launch:
   - **Microphone:** when you pick a mic or line-in as an Audio In source (audio files need nothing).
   - **Camera:** when you pick a camera as a Video In source.
-  - **Screen Recording:** when you choose `screen / window…` on Video In. Without it macOS sends black frames; allow it in System Settings › Privacy & Security.
+  - **Screen Recording:** when you choose `screen / window…` on Video In, or `system audio` on Audio In. Without it macOS sends black frames; allow it in System Settings › Privacy & Security.
   - Each new build of the app is ad-hoc signed, so macOS treats it as a new app and asks once more after you install an update.
   - **MIDI**: works without asking.
   - **Incoming network connections:** when you first use the phone remote or **stream** (macOS firewall, if it's on).
@@ -1315,6 +1337,8 @@ Puts an image on a screen, and also records and publishes it.
 | Esc | output window | close it (leaving fullscreen properly) |
 | F | output window | toggle fps readout |
 | 1–8 / Shift+1–8 | output window | recall / store snapshot (so you can switch looks with a fullscreen output focused) |
+| Enter | set list open | go: fade the cued scene in |
+| ↑ / ↓ | set list open | cue the previous / next scene |
 
 ---
 
@@ -1411,7 +1435,8 @@ PatchFlow is built to run unattended for hours or days:
 - **Frame history is half resolution** (32 frames; Slit-scan, Echo, RGB delay, Motion), to save memory.
 - **Fluid** swirls the previous frame with noise rather than simulating real fluid.
 - **Compressed audio files over 300 MB** get a plain progress bar instead of a waveform (WAVs of any size are fine).
-- **Screen capture needs macOS Screen Recording permission.**
+- **Screen capture and system audio need macOS Screen Recording permission** (system audio also needs macOS 13 or later).
+- **Set list:** while a scene is cued it runs beside the live one (about 10 preview frames a second, plus anything it computes), so a very heavy scene can cost some fps until it goes live. Its videos start playing when it's cued.
 - **MIDI has only been tested with simulated messages here.**
 - **3D models** keep their shape and one colour texture: other materials and textures, animation and skinning are dropped, and compressed (Draco / meshopt) glTF isn't decoded.
 - **Scrubbing video** (Video In position mode) is only as smooth as the file's keyframes allow: files with keyframes seconds apart update a few times a second. An every-frame-keyframe copy (`ffmpeg … -g 1`, see Video In) or an image sequence scrubs smoothly.

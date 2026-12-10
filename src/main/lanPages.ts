@@ -70,7 +70,7 @@ let idle = 0
 addEventListener('mousemove', () => { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add('idle'), 2000) })
 </script></body></html>`
 
-/** The phone remote: the controls marked "Show on phone remote" in PatchFlow, plus the 8 snapshot pads. URL: /remote?k=<key> */
+/** The phone remote: the controls marked "Show on phone remote" in PatchFlow, the 8 snapshot pads and the set list. URL: /remote?k=<key> */
 export const REMOTE_PAGE = `${HEAD}<title>PatchFlow remote</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -93,8 +93,17 @@ export const REMOTE_PAGE = `${HEAD}<title>PatchFlow remote</title>
   select { width: 100%; min-height: 48px; font: inherit; color: #eee; background: #2a2a2a; border: 1px solid #3a3a3a; border-radius: 10px; padding: 0 10px; margin-bottom: 8px; }
   label.combo { display: block; color: #aaa; font-size: 13px; margin-bottom: 4px; }
   #empty { color: #888; line-height: 1.6; }
+  #scenes { display: grid; gap: 8px; }
+  #scenes button { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 0 14px; text-align: left; border-width: 2px; }
+  #scenes button.live { border-color: #E69F00; }
+  #scenes button.cued { border-style: dashed; border-color: #56B4E9; }
+  #scenes small { font-size: 12px; font-weight: 700; letter-spacing: .04em; white-space: nowrap; }
+  #go { width: 100%; margin-top: 8px; font-weight: 700; background: #56B4E9; color: #111; border-color: #56B4E9; }
+  #go:disabled { background: #2a2a2a; color: #eee; border-color: #3a3a3a; }
+  #auto { width: 100%; margin-top: 8px; }
 </style></head><body>
 <header><div id="dot"></div>PatchFlow remote <span id="status">connecting…</span></header>
+<div id="setlist" hidden><h2>Set list</h2><div id="scenes"></div><button id="go" disabled>Go</button><button id="auto">Auto</button></div>
 <h2>Snapshots</h2><div class="pads" id="pads"></div>
 <div id="controls"></div>
 <script>
@@ -131,7 +140,29 @@ function slider(c) {
   show(c.value)
   return { node: box, update: (x) => { c.value = x.value; show(x.value) } }
 }
+// set list: tap a scene to cue it, tap it again (or Go) to fade it in
+function renderSetlist(s) {
+  $('setlist').hidden = !s || !s.items.length
+  if (!s) return
+  const list = $('scenes'); list.textContent = ''
+  s.items.forEach((name, i) => {
+    const state = i === s.cued ? (s.fading ? '▶ FADING IN' : '◆ CUED') : i === s.live ? '● LIVE' : ''
+    const b = el('button', i === s.cued ? 'cued' : i === s.live ? 'live' : '')
+    b.append(el('span', '', (i + 1) + '. ' + name), el('small', '', state))
+    b.onclick = () => send('setlist:cue:' + i, 1)
+    list.append(b)
+  })
+  const go = $('go')
+  go.disabled = s.cued < 0 || s.fading
+  go.textContent = s.fading ? 'Fading…' : s.cued >= 0 ? 'Go: ' + s.items[s.cued] : 'Go (cue a scene first)'
+  go.onclick = () => send('setlist:go', 1)
+  const a = $('auto')
+  a.classList.toggle('on', s.auto)
+  a.textContent = s.auto ? 'Auto: on' + (s.left ? ' · ' + (s.left.startsWith('waiting') ? s.left : 'next in ' + s.left) : '') : 'Auto: off (tap to play the list in order)'
+  a.onclick = () => send('setlist:auto', 1)
+}
 function render(state) {
+  renderSetlist(state.setlist)
   const pads = $('pads')
   if (pads.children.length !== 8) for (let i = 0; i < 8; i++) { const b = el('button', '', String(i + 1)); b.onclick = () => send('snap:' + i, 1); pads.append(b) }
   state.snaps.forEach((has, i) => (pads.children[i].disabled = !has))

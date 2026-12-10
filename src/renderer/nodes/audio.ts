@@ -25,6 +25,13 @@ export function recordingAudio() {
   return recDest
 }
 
+const SYSTEM = 'system audio' // everything the computer plays (Spotify, a browser, DJ software...), no loopback driver needed
+// a media element can be wired into Web Audio only once, ever: keep its source node for the next Audio In that wants it
+const elementSources = new WeakMap<HTMLMediaElement, MediaElementAudioSourceNode>()
+/** The Video In nodes an Audio In can listen to, as `video: <file> #<node id>`. */
+const videoNodes = (graph: any) => (graph?.nodes ?? []).filter((n: any) => n.constructor.type === 'sources/Video In')
+const videoLabel = (n: any) => `video: ${fileLabel('', n.properties.path).replace(/…? \(none\)$/, 'Video In')} #${n.id}`
+
 class AudioIn extends AVNode {
   static def = { type: 'audio/Audio In', raw: true, params: { gain: [1, 0, 4] as const, 'beat sens': [0.5, 0, 1] as const, smooth: [0.05, 0, 1] as const } } as any
   analyser: AnalyserNode
@@ -44,6 +51,7 @@ class AudioIn extends AVNode {
   pitch = 0
   srcNode: AudioNode | null = null
   el: HTMLAudioElement | null = null
+  vid: HTMLVideoElement | null = null // a Video In's video, when that's the source
   stream: MediaStream | null = null
   freq = new Uint8Array(512)
   wave = new Uint8Array(1024)
@@ -56,9 +64,9 @@ class AudioIn extends AVNode {
     this.properties.path = ''
     this.spec.magFilter = this.spec.minFilter = THREE.LinearFilter
     ;(this.spec.image.data as Uint8Array).fill(128, 512) // silent waveforms sit mid-screen
-    const values = () => ['none', 'file', ...devices.audio.map((d) => d.label)]
+    const values = () => ['none', 'file', SYSTEM, ...videoNodes(this.graph).map(videoLabel), ...devices.audio.map((d) => d.label)]
     this.w.source = this.addWidget('combo', 'source', 'none', (v: string) => {
-      this.w.monitor.value = v === 'file'
+      this.w.monitor.value = v === 'file' || v.startsWith('video: ') // hear files and videos; not inputs (feedback)
       this.connectSource()
     }, { values })
     this.w.load = this.addWidget('button', 'load file', null, () => void (async () => {
@@ -123,6 +131,21 @@ class AudioIn extends AVNode {
         this.setTransportFile(this.properties.path)
         this.srcNode = a.createMediaElementSource(el)
         if (play) await el.play()
+      } else if (src === SYSTEM) {
+        // the main process answers with the screen plus loopback audio; only the audio is kept
+        this.stream = await navigator.mediaDevices.getDisplayMedia({ audio: true, video: true })
+        this.stream.getVideoTracks().forEach((t) => (t.stop(), this.stream!.removeTrack(t)))
+        if (!this.stream.getAudioTracks().length || (await window.av.capturePermission()) !== 'granted') {
+          this.w.load.label = '⚠ allow Screen Recording (it covers system audio): System Settings › Privacy & Security'
+          throw new Error('no system audio')
+        }
+        this.srcNode = a.createMediaStreamSource(this.stream)
+      } else if (src.startsWith('video: ')) {
+        const node = videoNodes(this.graph).find((n: any) => n.id === Number(/#(\d+)$/.exec(src)?.[1]))
+        if (!node) throw new Error(`Video In not found: ${src}`)
+        const vid: HTMLVideoElement = (this.vid = node.video)
+        vid.muted = false // its sound now goes through here (monitor decides if you hear it), not straight out
+        this.srcNode = elementSources.get(vid) ?? elementSources.set(vid, a.createMediaElementSource(vid)).get(vid)!
       } else if (src !== 'none' && src !== 'file') {
         const dev = devices.audio.find((d) => d.label === src)
         if (!dev) throw new Error(`device not found: ${src}`)
@@ -153,17 +176,17 @@ class AudioIn extends AVNode {
     try {
       this.srcNode.disconnect(audioCtx().destination)
     } catch {}
-    if (this.w.monitor.value) this.srcNode.connect(audioCtx().destination)
+    if (this.w.monitor.value && this.w.source.value !== SYSTEM) this.srcNode.connect(audioCtx().destination) // system audio back out of the speakers would feed back
   }
 
   teardown() {
-    if (playhead.el === this.el) playhead.el = null
+    if (playhead.el && playhead.el === (this.el ?? this.vid)) playhead.el = null
     this.setTransportFile('')
     this.el?.pause()
     this.el?.removeAttribute('src')
     this.stream?.getTracks().forEach((t) => t.stop())
     this.srcNode?.disconnect()
-    this.el = this.stream = this.srcNode = null
+    this.el = this.vid = this.stream = this.srcNode = null
   }
 
   onRemoved() {
@@ -172,7 +195,7 @@ class AudioIn extends AVNode {
   }
 
   onExecute() {
-    if (this.el) playhead.el = this.el // timed lyrics (Text) follow the song
+    if (this.el ?? this.vid) playhead.el = this.el ?? this.vid // timed lyrics (Text) follow the song
     if (!this.analyser) return this.setOutputData(this.outputs.findIndex((o) => o.name === 'spectrum'), this.spec) // silent until a source is chosen
     this.analyser.getByteFrequencyData(this.freq)
     this.analyser.getByteTimeDomainData(this.wave)

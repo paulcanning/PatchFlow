@@ -362,7 +362,7 @@ export class Graph {
   }
 }
 
-const isLitegraph = (d: any) => Array.isArray(d?.links) && d.links.some((l: any) => Array.isArray(l) || 'origin_id' in (l ?? {}))
+export const isLitegraph = (d: any) => Array.isArray(d?.links) && d.links.some((l: any) => Array.isArray(l) || 'origin_id' in (l ?? {}))
 
 /**
  * litegraph scenes: links are [id, fromNode, fromSlot, toNode, toSlot, type] by slot INDEX. The output is looked up by

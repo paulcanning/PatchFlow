@@ -48,7 +48,19 @@ function icon(ctx: CanvasRenderingContext2D, kind: string, cx: number, cy: numbe
   else if (kind === 'fwd') tri(cx - 4, 1), tri(cx + 3, 1)
 }
 
+/**
+ * Start the music for a recording: if nothing is playing, every Audio In / Video In file goes back to the start and plays.
+ * If something already is (recording mid-set), nothing is touched. Returns whether it started anything.
+ */
+export function startPlayers(nodes: any[]) {
+  const els = nodes.map((n) => n.transportMedia?.()).filter((el): el is HTMLMediaElement => !!el?.src)
+  if (!els.length || els.some((el) => !el.paused)) return false
+  for (const el of els) (el.currentTime = 0), el.play().catch(() => {})
+  return true
+}
+
 export function addTransport(node: any, media: () => HTMLMediaElement | null) {
+  node.transportMedia = media // for startPlayers()
   let peaks: Float32Array | null = null
   let loading = ''
 
