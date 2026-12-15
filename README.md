@@ -131,6 +131,8 @@ npm run selftest   # builds, creates every node type, renders, checks the editor
   - [Keyboard shortcuts](#keyboard-shortcuts)
   - [Long shows and recovery](#long-shows-and-recovery)
   - [Known limits](#known-limits)
+  - [Thanks](#thanks)
+  - [Licence](#licence)
 
 ---
 
@@ -1468,6 +1470,10 @@ PatchFlow is built to run unattended for hours or days:
 - **Body Tracking** follows one person's wrists and nose only: no fingers, face expressions or multiple people. It needs the person reasonably visible; dark rooms and very small figures lose them.
 - **Audio In `pitch`** follows the loudest note, which suits melodies and sparse music better than dense mixes. It isn't chord or key detection.
 
+## Thanks
+
+- **[Lite5h4dow](https://github.com/Lite5h4dow)**: reading the tempo written inside audio files (Audio In's `bpm` output and the BPM Clock locking to the song), new in 1.2.0.
+
 ## Licence
 
-Copyright © 2026 Paul Canning. **All rights reserved.** PatchFlow is proprietary: the code is published for viewing only, and it may not be used, copied, modified or redistributed without written permission. See [`LICENSE`](LICENSE). Third-party components keep their own licences: see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+Copyright © 2026 Paul Canning. **All rights reserved.** PatchFlow is proprietary: it may not be copied, modified, reverse-engineered or redistributed without written permission. See [`LICENSE`](LICENSE). Third-party components keep their own licences: see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
