@@ -28,12 +28,16 @@ Node-based, audio-reactive visuals for live shows, streams and installations. Wi
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/img/ring.jpg" alt="3D spectrum ring" /><br /><sub><b>3D spectrum ring</b> · 32 boxes, bass to treble</sub></td>
-    <td width="50%"><img src="docs/img/scope.jpg" alt="Neon oscilloscope" /><br /><sub><b>Neon oscilloscope</b> · stereo as a trace</sub></td>
+    <td width="50%"><img src="docs/img/stage-dive.jpg" alt="Main stage: fractal dive" /><br /><sub><b>Main stage</b> · a fractal dive</sub></td>
+    <td width="50%"><img src="docs/img/stage-tunnel.jpg" alt="Main stage: neon tunnel" /><br /><sub><b>Main stage</b> · a neon tunnel, lightning on every snare</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/img/stage-mandala.jpg" alt="Main stage: mandala" /><br /><sub><b>Main stage</b> · a flowing mandala</sub></td>
+    <td><img src="docs/img/stage-ferro.jpg" alt="Main stage: ferrofluid" /><br /><sub><b>Main stage</b> · ferrofluid in a laser room</sub></td>
   </tr>
   <tr>
     <td><img src="docs/img/particles.jpg" alt="Particle bursts" /><br /><sub><b>Particle bursts</b> · explodes on every kick</sub></td>
-    <td><img src="docs/img/plasma.jpg" alt="Beat-switched looks" /><br /><sub><b>Beat-switched looks</b> · a new deck every bar</sub></td>
+    <td><img src="docs/img/retro-text.jpg" alt="Retro TV text" /><br /><sub><b>Retro TV text</b> · your words on a VHS-era screen</sub></td>
   </tr>
 </table>
 <!-- /web -->
