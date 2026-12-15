@@ -1,0 +1,610 @@
+<!doctype html>
+<!--
+  PatchFlow website, style option: "Retro CRT / VJ hardware". Same content and scripts as ../index.html.
+  Images are at ../img/ (move to img/ if this replaces index.html).
+-->
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PatchFlow</title>
+  <meta name="description" content="PatchFlow: audio-reactive visuals, patched together. A free node-based VJ app for macOS and Windows: wire audio, video and generators through shader effects onto any screen." />
+  <meta property="og:title" content="PatchFlow" />
+  <meta property="og:description" content="Audio-reactive visuals, patched together. Free for macOS and Windows." />
+  <meta property="og:image" content="../img/editor.jpg" />
+  <link rel="icon" type="image/png" href="../img/favicon.png" />
+  <link rel="apple-touch-icon" href="../img/icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&family=VT323&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0906;
+      --panel: #14110b;
+      --panel2: #1b170f;
+      --bezel: #2a2418;
+      --line: #4a3d22;
+      --amber: #ffb000;
+      --amber-hi: #ffd27a;
+      --text: #f2d9a6;
+      --dim: #c4a874;
+      --sky: #56b4e9;
+      --glow: 0 0 6px rgba(255, 176, 0, 0.55);
+      --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+      --display: "VT323", "IBM Plex Mono", ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.65 var(--mono);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* the glass: scanlines + vignette over everything, never catching clicks */
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+    }
+    body::before {
+      background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0) 0 2px, rgba(0, 0, 0, 0.16) 2px 3px);
+      animation: roll 9s linear infinite;
+    }
+    body::after {
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.55) 100%);
+    }
+    @keyframes roll { to { background-position: 0 -300px; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      body::before { animation: none; }
+      .cursor { animation: none !important; }
+    }
+
+    a { color: var(--amber-hi); text-underline-offset: 3px; }
+    a:hover { color: #fff3d6; }
+    a:focus-visible,
+    button:focus-visible {
+      outline: 2px dashed var(--sky);
+      outline-offset: 3px;
+    }
+
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    @media (max-width: 600px) { .wrap { padding: 0 16px; } }
+
+    /* ---- nav: a rack strip */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(#211c12, #15110b);
+      border-bottom: 2px solid var(--line);
+      box-shadow: 0 2px 0 #000;
+    }
+    nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; gap: 12px; }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--amber);
+      text-decoration: none;
+      font: 28px/1 var(--display);
+      letter-spacing: 1px;
+      text-shadow: var(--glow);
+    }
+    .logo img { border-radius: 6px; }
+    nav ul { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
+    nav li a {
+      display: block;
+      padding: 6px 10px;
+      color: var(--text);
+      text-decoration: none;
+      text-transform: uppercase;
+      font-size: 12px;
+      letter-spacing: 1.5px;
+      border: 1px solid transparent;
+    }
+    nav li a:hover { border-color: var(--line); color: var(--amber); }
+    @media (max-width: 640px) { nav .opt { display: none; } }
+
+    /* ---- panels: terminal windows with a title bar */
+    .panel {
+      background: var(--panel);
+      border: 2px solid var(--line);
+      border-radius: 6px;
+      box-shadow: inset 0 0 0 1px #000, 0 6px 0 #000;
+      overflow: hidden;
+    }
+    .bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 12px;
+      background: var(--bezel);
+      border-bottom: 2px solid var(--line);
+      font-size: 12px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+    .bar::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: var(--glow);
+      flex: none;
+    }
+    .bar .id { margin-left: auto; color: var(--dim); }
+    .body { padding: 18px 20px; }
+
+    /* ---- hero */
+    .hero { position: relative; padding: 56px 0 40px; overflow: hidden; }
+    #scope { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.55; }
+    .hero .wrap { position: relative; }
+    .prompt { color: var(--dim); font-size: 13px; margin: 0 0 6px; }
+    h1 {
+      margin: 0;
+      font: clamp(64px, 12vw, 132px)/0.9 var(--display);
+      color: var(--amber);
+      text-shadow: 0 0 10px rgba(255, 176, 0, 0.6), 0 0 32px rgba(255, 176, 0, 0.25);
+      letter-spacing: 2px;
+    }
+    .cursor {
+      display: inline-block;
+      width: 0.5em;
+      height: 0.8em;
+      margin-left: 6px;
+      background: var(--amber);
+      box-shadow: var(--glow);
+      vertical-align: -0.05em;
+      animation: blink 1.05s steps(1) infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+    .tagline { max-width: 640px; font-size: 18px; margin: 18px 0 26px; color: var(--text); }
+
+    /* hardware keys */
+    .cta { display: flex; flex-wrap: wrap; gap: 14px; }
+    .btn {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 12px 18px 11px;
+      min-width: 200px;
+      background: linear-gradient(#2b2519, #1d1910);
+      border: 2px solid #574a2c;
+      border-radius: 5px;
+      box-shadow: 0 5px 0 #000, inset 0 1px 0 rgba(255, 220, 150, 0.15);
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-size: 13px;
+      transition: transform 0.06s, box-shadow 0.06s;
+    }
+    .btn small { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--dim); font-size: 12px; }
+    .btn:hover { border-color: var(--amber); color: var(--amber-hi); }
+    .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #000; }
+    .btn.primary { background: linear-gradient(#ffbf33, #e69a00); color: #1a1206; border-color: #ffd27a; }
+    .btn.primary small { color: #3a2a08; }
+    .btn.primary:hover { color: #000; }
+    .btn.primary::before { content: "▶ "; }
+    @media (max-width: 600px) { .btn { min-width: 0; width: 100%; } }
+    .fine { color: var(--dim); font-size: 13px; margin: 18px 0 0; }
+
+    .shot { margin-top: 36px; }
+    .shot img { display: block; width: 100%; height: auto; filter: saturate(0.9) contrast(1.05); }
+
+    /* ---- sections */
+    section { padding: 64px 0; border-top: 1px dashed var(--line); }
+    h2 {
+      font: 44px/1 var(--display);
+      color: var(--amber);
+      text-shadow: var(--glow);
+      margin: 0 0 10px;
+      font-weight: 400;
+    }
+    h2::before { content: "> "; color: var(--dim); text-shadow: none; }
+    .lead { max-width: 720px; color: var(--text); margin: 0 0 30px; }
+    h3 { margin: 0 0 8px; font-size: 15px; color: var(--amber-hi); text-transform: uppercase; letter-spacing: 1px; }
+    p { margin: 0; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
+    @media (max-width: 400px) { .grid { grid-template-columns: 1fr; } }
+    .grid .body p { color: var(--text); font-size: 14px; }
+
+    .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    @media (max-width: 700px) { .gallery { grid-template-columns: 1fr; } }
+    figure { margin: 0; }
+    figure img { display: block; width: 100%; height: auto; }
+    figcaption { padding: 10px 14px; font-size: 13px; color: var(--dim); border-top: 2px solid var(--line); }
+    figcaption b { color: var(--amber-hi); }
+
+    /* quick start */
+    .qs-head { font: 30px/1 var(--display); color: var(--amber); margin: 40px 0 14px; text-transform: none; letter-spacing: 1px; font-weight: 400; }
+    .qs-head:first-of-type { margin-top: 0; }
+    .steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+    .steps > li { counter-increment: s; position: relative; padding: 12px 16px 12px 60px; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; }
+    .steps > li::before {
+      content: counter(s, decimal-leading-zero);
+      position: absolute;
+      left: 14px;
+      top: 9px;
+      font: 26px/1 var(--display);
+      color: var(--amber);
+      text-shadow: var(--glow);
+    }
+    .steps p { margin-top: 6px; color: var(--dim); }
+    .steps ul { margin: 6px 0 0; padding-left: 20px; }
+    .ui { color: var(--amber-hi); font-weight: 600; }
+    kbd {
+      display: inline-block;
+      padding: 0 6px;
+      border: 1px solid #574a2c;
+      border-bottom-width: 3px;
+      border-radius: 3px;
+      background: var(--panel2);
+      font: 12px/1.6 var(--mono);
+      color: var(--text);
+    }
+    .patch { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 4px; }
+    .patch span { padding: 3px 9px; border: 1px solid var(--amber); color: var(--amber); font-size: 13px; border-radius: 3px; }
+    .patch i { color: var(--dim); font-style: normal; }
+
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 800px) { .two { grid-template-columns: 1fr; } }
+    .two p + p { margin-top: 10px; }
+
+    /* wire legend: colour AND line style, so it reads without colour */
+    .legend { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 6px; }
+    .wire { display: inline-block; width: 44px; height: 0; border-top: 3px solid currentColor; vertical-align: middle; margin-right: 10px; }
+    .wire.dash { border-top-style: dashed; }
+    .wire.dot { border-top-style: dotted; border-top-width: 4px; }
+    .wire.ring { position: relative; }
+    .wire.ring::after { content: ""; position: absolute; right: -4px; top: -6.5px; width: 7px; height: 7px; border: 2px solid currentColor; border-radius: 50%; background: var(--panel); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 9px 14px; border-bottom: 1px dashed var(--line); vertical-align: top; }
+    th { color: var(--dim); font-weight: 400; text-transform: uppercase; letter-spacing: 1.5px; font-size: 12px; }
+    td:first-child { white-space: nowrap; }
+    @media (max-width: 600px) { td:first-child { white-space: normal; } }
+
+    /* download */
+    .dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    @media (max-width: 860px) { .dl { grid-template-columns: 1fr; } }
+    .dl .links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .dl .btn { min-width: 0; flex: 1; }
+    .badge { display: none; margin-left: 8px; padding: 1px 7px; font-size: 11px; color: #1a1206; background: var(--amber); border-radius: 2px; }
+    .dl .rec { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber), 0 6px 0 #000; }
+    .dl .rec .badge { display: inline-block; }
+    .dl .rec .bar::after { content: "◆ match"; color: var(--amber); }
+    .note { margin-top: 22px; padding: 12px 16px; border-left: 4px double var(--amber); background: var(--panel); color: var(--text); font-size: 14px; }
+
+    footer { padding: 34px 0 48px; border-top: 2px solid var(--line); font-size: 13px; color: var(--dim); }
+    footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+    footer span { color: var(--amber); font: 22px/1 var(--display); }
+    footer a { color: var(--dim); }
+  </style>
+</head>
+
+<body>
+  <nav aria-label="Main">
+    <div class="wrap">
+      <a class="logo" href="#top" aria-label="PatchFlow home"><img src="../img/icon.png" width="30" height="30" alt="" />PATCHFLOW</a>
+      <ul>
+        <li class="opt"><a href="#features">Features</a></li>
+        <li><a href="#quick-start">Quick start</a></li>
+        <li><a href="#download">Download</a></li>
+        <li class="opt"><a href="https://github.com/paulcanning/PatchFlow">GitHub</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main id="top">
+    <header class="hero">
+      <canvas id="scope" aria-hidden="true"></canvas>
+      <div class="wrap">
+        <p class="prompt" aria-hidden="true">CH-1 · AUDIO IN · SIGNAL OK</p>
+        <h1>PatchFlow<span class="cursor" aria-hidden="true"></span></h1>
+        <p class="tagline">Audio-reactive visuals, patched together. Wire sound, video and generators through shader effects and onto any screen, live.</p>
+        <div class="cta">
+          <a class="btn primary" data-arch="arm64" href="https://github.com/paulcanning/PatchFlow/releases/latest" data-asset="mac-arm64.dmg">Download for Mac<small>Apple Silicon · M1 and later</small></a>
+          <a class="btn" data-arch="x64" href="https://github.com/paulcanning/PatchFlow/releases/latest" data-asset="mac-x64.dmg">Download for Intel Mac<small>x86-64</small></a>
+          <a class="btn" data-arch="win" href="https://github.com/paulcanning/PatchFlow/releases/latest" data-asset="win-x64.exe">Download for Windows<small>Windows 10 and 11 · 64-bit</small></a>
+        </div>
+        <p class="fine">Free<span id="version"></span> · macOS 12 Monterey or later · Windows 10 or later · <a href="#quick-start">Quick start guide</a></p>
+        <div class="shot panel">
+          <div class="bar">Monitor 1 — editor<span class="id">1600×972</span></div>
+          <img src="../img/editor.jpg" width="1600" height="972" alt="The PatchFlow editor: an Audio In node's bass, scaled by a Map node, drives the zoom of a Feedback effect on a ring Shape, through Glow into an Output, with a live preview in the corner." />
+        </div>
+      </div>
+    </header>
+
+    <section id="features">
+      <div class="wrap">
+        <h2>A visual instrument for your music</h2>
+        <p class="lead">Every slider has an input. Plug the bass into a shape's size, the beat into a strobe, a MIDI fader into a crossfade, and see exactly what drives what.</p>
+        <div class="grid">
+          <div class="panel"><div class="bar">Module 01<span class="id">EDIT</span></div><div class="body">
+            <h3>Node editor</h3>
+            <p>Drag wires between nodes to build a patch. Wires show what they carry, by colour and by pattern (colour-blind safe): pictures, signals, triggers, sound data and the beat count. It has auto-arrange, groups, copy and paste, one-key bypass to switch any node off without unwiring it, undo for everything, and the full guide built in. Save any group of nodes as a prefab and drop it into other scenes.</p>
+          </div></div>
+          <div class="panel"><div class="bar">Module 02<span class="id">IN</span></div><div class="body">
+            <h3>Hears everything</h3>
+            <p>Mic, line-in or audio files with a waveform scrubber. System audio straight from Spotify, a browser or DJ software, with no loopback driver to set up, or a video's own soundtrack. Get level, bass, mid and high, kicks, onsets, brightness, the note being played, any frequency band, plus a BPM clock that locks to the beat.</p>
+          </div></div>
+          <div class="panel"><div class="bar">Module 03<span class="id">FX</span></div><div class="body">
+            <h3>65 effects, plus ISF</h3>
+            <p>Glow, feedback tunnels, echo, datamosh, pixel sort, infinite Droste zoom, hex kaleidoscope, psychedelic contours, gooey melting text, Magic Eye stereograms, Unknown Pleasures ridgelines, shatter, zoom and spin blur, CRT, VHS, signal loss, halftone, ASCII, slit-scan and more. Chain as many as you like. It also runs ISF shaders, the format VDMX and Resolume use, so hundreds of free effects and generators load straight in.</p>
+          </div></div>
+          <div class="panel"><div class="bar">Module 04<span class="id">GEN</span></div><div class="body">
+            <h3>2D and 3D</h3>
+            <p>Shapes, waves, text, noise fields, oscilloscopes, curves, strange attractors, fractals, tunnels, flights through 3D fractals, metaballs and lava-lamp blobs, a spiking ferrofluid, lightning, laser rooms, aurora, caustics, Chladni figures, a spinning 4D tesseract, plexus networks, Rutt-Etra scanlines, 3D objects, your own glTF, OBJ and STL models, 50,000-particle systems with fireworks, bubbles and flocking boids chased by a predator, and falling code rain. For depth: red/cyan anaglyph for 3D glasses, and wiggle 3D you see without any glasses.</p>
+          </div></div>
+          <div class="panel"><div class="bar">Module 05<span class="id">MEDIA</span></div><div class="body">
+            <h3>Your media</h3>
+            <p>Video files, cameras, screen and window capture, images, animated GIFs, SVG stencils and image sequences, all scrubbable by the music. Body tracking turns a dancer's hands and head into signals and their outline into a mask. Show lyrics and subtitles in time with the song from .lrc, .srt or .vtt files, or paste in a Shadertoy shader.</p>
+          </div></div>
+          <div class="panel"><div class="bar">Module 06<span class="id">OUT</span></div><div class="body">
+            <h3>Any screen</h3>
+            <p>Output to a window or fullscreen on any display, with corner-pin warp for projection mapping. Record a track to video from the top with one click, ready for YouTube, or send to OBS and Resolume over Syphon.</p>
+          </div></div>
+          <div class="panel"><div class="bar">Module 07<span class="id">LIVE</span></div><div class="body">
+            <h3>Play it live</h3>
+            <p>MIDI-learn any slider, and paint patterns into a step sequencer that locks to the beat. Switch between looks with 68 transitions: wipes, iris, clock, slices, ripple and burn, dips to black and white, cube, page curl, doorway, whip pan, glitch, datamosh, VHS tracking, ink bleed, wormhole and more. Eight snapshots per scene store whole looks and morph between them, recalled with a key, even from a fullscreen output.</p>
+          </div></div>
+          <div class="panel"><div class="bar">Module 08<span class="id">MEM</span></div><div class="body">
+            <h3>Scenes and examples</h3>
+            <p>Save scenes as .patchflow files and double-click them to open, or bundle a scene with all its media into one folder to move it to another computer. Autosave brings back your last session, and eleven built-in examples show you how things are wired.</p>
+          </div></div>
+          <div class="panel"><div class="bar">Module 09<span class="id">NET</span></div><div class="body">
+            <h3>Phone and browser</h3>
+            <p>Scan a QR code and your phone becomes a remote: big sliders, buttons and snapshot pads for the controls you choose. Stream any output at up to 1080p60 to a browser on another device on your network: a tablet, a TV, the laptop running the projector.</p>
+          </div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="gallery">
+      <div class="wrap">
+        <h2>Straight from the examples</h2>
+        <p class="lead">Each of these is a built-in example scene reacting to music, captured straight from the app.</p>
+        <div class="gallery">
+          <figure class="panel"><div class="bar">CH-1</div><img src="../img/ring.jpg" width="960" height="540" loading="lazy" alt="A ring of glowing cyan 3D boxes, each sized by its own frequency band." /><figcaption><b>3D spectrum ring</b>: 32 boxes, bass to treble</figcaption></figure>
+          <figure class="panel"><div class="bar">CH-2</div><img src="../img/scope.jpg" width="960" height="540" loading="lazy" alt="A glowing cyan oscilloscope trace of the left and right channels." /><figcaption><b>Neon oscilloscope</b>: stereo as a trace</figcaption></figure>
+          <figure class="panel"><div class="bar">CH-3</div><img src="../img/particles.jpg" width="960" height="540" loading="lazy" alt="A cloud of blue-violet particles bursting outward from a bright centre." /><figcaption><b>Particle bursts</b>: explodes on every kick</figcaption></figure>
+          <figure class="panel"><div class="bar">CH-4</div><img src="../img/plasma.jpg" width="960" height="540" loading="lazy" alt="A soft magenta and pink plasma field." /><figcaption><b>Beat-switched looks</b>: a new deck every bar</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="quick-start">
+      <div class="wrap">
+        <h2>Quick start</h2>
+        <p class="lead">From download to visuals on a second screen in about five minutes.</p>
+
+        <h3 class="qs-head">Install</h3>
+        <ol class="steps">
+          <li><b class="ui">Download the DMG</b> for your Mac (<a href="#download">which one?</a>), open it, and drag <b class="ui">PatchFlow</b> into <b class="ui">Applications</b>.</li>
+          <li><b class="ui">Open it the first time.</b>
+            <p>PatchFlow isn't signed with a paid Apple developer certificate yet, so macOS stops the first launch with a warning that it can't check the app.</p>
+            <ul>
+              <li>Click <b class="ui">Done</b> (or <b class="ui">OK</b>), then open <b class="ui">System Settings › Privacy &amp; Security</b>.</li>
+              <li>Scroll down to <i>"PatchFlow" was blocked</i> and click <b class="ui">Open Anyway</b>, then confirm.</li>
+              <li>You only do this once. After that it opens like any other app.</li>
+            </ul>
+          </li>
+          <li><b class="ui">Allow the microphone</b> when asked, so visuals can react to sound (and the camera, if you want to use one). You can change this later in Privacy &amp; Security.</li>
+        </ol>
+
+        <h3 class="qs-head">Your first patch</h3>
+        <ol class="steps">
+          <li><b class="ui">Start from the Start panel.</b> It opens at launch with <b class="ui">New scene</b>, your recent scenes and <b class="ui">Examples</b>. The first time, a ready-made patch is waiting:
+            <div class="patch" aria-label="Audio In, then Map, then Shape, then Glow, then Trails, then Output">
+              <span>Audio In</span><i>→</i><span>Map</span><i>→</i><span>Shape</span><i>→</i><span>Glow</span><i>→</i><span>Trails</span><i>→</i><span>Output</span>
+            </div>
+            <p>The bass from Audio In, scaled by Map, drives the shape's size.</p>
+          </li>
+          <li><b class="ui">Give it sound.</b> On the <b class="ui">Audio In</b> node, set <b class="ui">source</b> to your mic or line-in, or click <b class="ui">load file</b> (or drag a music file onto the node). Turn on <b class="ui">monitor</b> to hear a file.</li>
+          <li><b class="ui">Watch it react</b> in the preview at the bottom right. Click any node to preview its image instead.</li>
+          <li><b class="ui">Shape it.</b> Drag sliders to change things. Turn <b class="ui">gain</b> on the Map node up or down to set how strongly the music moves the shape. Then try more:
+            <ul>
+              <li>Right-click the canvas (or drag a wire into empty space) to add a node. Type to search.</li>
+              <li>Drag from an output dot on the right of a node to an input dot on the left of another to wire them.</li>
+              <li>Swap Shape for a <b class="ui">3D Object</b>, or add <b class="ui">Kaleidoscope</b>, <b class="ui">Feedback</b> or <b class="ui">Aberration</b> before the Output.</li>
+            </ul>
+          </li>
+          <li><b class="ui">Put it on a screen.</b> On the <b class="ui">Output</b> node, pick a <b class="ui">display</b>, set <b class="ui">mode</b> to <i>fullscreen</i> and press <b class="ui">open / close</b>. <kbd>Esc</kbd> closes it.</li>
+          <li><b class="ui">Save</b> with <kbd>⌘S</kbd>. Your last session also comes back automatically next time.</li>
+        </ol>
+
+        <h3 class="qs-head">Good to know</h3>
+        <div class="two">
+          <div class="panel"><div class="bar">Patch bay</div><div class="body">
+            <h3>Wires and sliders</h3>
+            <p>Wires show what they carry, by colour and by line, and the dots they plug into match:</p>
+            <ul class="legend">
+              <li><span class="wire" style="color:#E69F00"></span><b class="ui">orange, solid</b>: pictures</li>
+              <li><span class="wire" style="color:#56B4E9"></span><b class="ui">sky blue, solid</b>: signals (levels, LFOs, MIDI faders)</li>
+              <li><span class="wire dash" style="color:#CC79A7"></span><b class="ui">purple, dashed</b>: triggers (beats, hits)</li>
+              <li><span class="wire ring" style="color:#009E73"></span><b class="ui">green</b>, ring dot: sound data (the spectrum)</li>
+              <li><span class="wire dot" style="color:#F0E442"></span><b class="ui">yellow, dotted</b>: the beat count</li>
+            </ul>
+            <p>Wire a 0–1 signal into a slider and it sweeps the slider's range from wherever the slider sits. A yellow marker shows the live value. Put a <b class="ui">Map</b> node in between to control strength and smoothing. Right-click a slider to reset it or <b class="ui">MIDI learn</b> it.</p>
+          </div></div>
+          <div class="panel"><div class="bar">Show control</div><div class="body">
+            <h3>Playing a show</h3>
+            <p><b class="ui">Snapshots 1–8</b> in the toolbar store whole looks: <kbd>Shift</kbd>+click or <kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>8</kbd> stores, and a click or <kbd>1</kbd>–<kbd>8</kbd> recalls, gliding over the <b class="ui">morph</b> time. The keys work in a fullscreen output too.</p>
+            <p>To play from the floor, right-click any slider, switch or button and choose <b class="ui">Show on phone remote</b>, then click <b class="ui">Phone remote</b> in the toolbar and scan the code with your phone. It must be on the same Wi-Fi as the Mac, and the first time, let macOS allow incoming connections.</p>
+            <p>To change looks on the beat, use a <b class="ui">BPM Clock</b> with follow sync input, a <b class="ui">Trigger</b> and a <b class="ui">Switcher</b>. The <i>Beat-switched looks</i> example shows how.</p>
+          </div></div>
+        </div>
+
+        <h3 class="qs-head">Handy shortcuts</h3>
+        <div class="panel"><div class="bar">Keymap</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Key</th><th scope="col">Does</th></tr></thead>
+              <tbody>
+                <tr><td><kbd>⌘S</kbd> <kbd>⇧⌘S</kbd> <kbd>⌘O</kbd></td><td>Save, save as, open</td></tr>
+                <tr><td><kbd>⌘Z</kbd> <kbd>⇧⌘Z</kbd></td><td>Undo, redo: nodes, wires, moves and slider values</td></tr>
+                <tr><td><kbd>F</kbd> / <kbd>P</kbd></td><td>Fit everything in view / show or hide the preview</td></tr>
+                <tr><td><kbd>B</kbd></td><td>Bypass the selected nodes (again to turn them back on)</td></tr>
+                <tr><td>Drag on empty canvas</td><td>Box-select; then <kbd>⌘C</kbd> <kbd>⌘V</kbd> <kbd>⌘D</kbd> to copy, paste, duplicate</td></tr>
+                <tr><td>Two-finger scroll · pinch</td><td>Pan · zoom</td></tr>
+                <tr><td><kbd>1</kbd>–<kbd>8</kbd> / <kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>8</kbd></td><td>Recall / store a snapshot (editor or output window)</td></tr>
+                <tr><td><kbd>Esc</kbd> · <kbd>F</kbd></td><td>In an output window: close it · toggle the fps readout</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <p class="fine">Every node and setting is explained in the <a href="https://github.com/paulcanning/PatchFlow#readme">full guide on GitHub</a>.</p>
+      </div>
+    </section>
+
+    <section id="download">
+      <div class="wrap">
+        <h2>Download</h2>
+        <p class="lead">Free, for macOS 12 Monterey or later and 64-bit Windows 10 and 11. Not sure which Mac you have? Open the Apple menu › <b class="ui">About This Mac</b>: if it says <i>Chip: Apple M…</i>, choose Apple Silicon; if it says <i>Processor: Intel</i>, choose Intel.</p>
+        <div class="dl">
+          <div class="panel" data-arch="arm64"><div class="bar">Slot A</div><div class="body">
+            <h3>Apple Silicon <span class="badge">Your Mac</span></h3>
+            <p>M1, M2, M3, M4 and later.</p>
+            <div class="links">
+              <a class="btn primary" href="https://github.com/paulcanning/PatchFlow/releases/latest" data-asset="mac-arm64.dmg">DMG<small>installer</small></a>
+              <a class="btn" href="https://github.com/paulcanning/PatchFlow/releases/latest" data-asset="mac-arm64.zip">ZIP<small>app only</small></a>
+            </div>
+          </div></div>
+          <div class="panel" data-arch="x64"><div class="bar">Slot B</div><div class="body">
+            <h3>Intel <span class="badge">Your Mac</span></h3>
+            <p>Macs with an Intel processor.</p>
+            <div class="links">
+              <a class="btn primary" href="https://github.com/paulcanning/PatchFlow/releases/latest" data-asset="mac-x64.dmg">DMG<small>installer</small></a>
+              <a class="btn" href="https://github.com/paulcanning/PatchFlow/releases/latest" data-asset="mac-x64.zip">ZIP<small>app only</small></a>
+            </div>
+          </div></div>
+          <div class="panel" data-arch="win"><div class="bar">Slot C</div><div class="body">
+            <h3>Windows <span class="badge">Your PC</span></h3>
+            <p>Windows 10 and 11, 64-bit (Intel or AMD).</p>
+            <div class="links">
+              <a class="btn primary" href="https://github.com/paulcanning/PatchFlow/releases/latest" data-asset="win-x64.exe">EXE<small>installer</small></a>
+            </div>
+          </div></div>
+        </div>
+        <p class="note">The first launch needs one extra click in <b>System Settings › Privacy &amp; Security › Open Anyway</b>, because the app isn't notarized by Apple yet. See <a href="#quick-start">Install</a>. On Windows the installer isn't code-signed yet, so SmartScreen may warn: click <b>More info › Run anyway</b>. Syphon is Mac only, and the Windows version is new.</p>
+        <p class="fine">Older versions and release notes are on the <a href="https://github.com/paulcanning/PatchFlow/releases">releases page</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>PATCHFLOW</span>
+      <a href="https://github.com/paulcanning/PatchFlow">Source on GitHub</a>
+      <a href="https://github.com/paulcanning/PatchFlow#readme">Full guide</a>
+      <a href="https://github.com/paulcanning/PatchFlow/releases">Releases</a>
+      <a href="https://github.com/paulcanning/PatchFlow/issues">Report a problem</a>
+      <a href="https://github.com/paulcanning/PatchFlow/blob/master/LICENSE">© 2026 Paul Canning · All rights reserved</a>
+    </div>
+  </footer>
+
+  <script>
+    // Mark the download that matches this computer (Apple Silicon is told apart by its GPU name). If unsure, nothing is marked.
+    (() => {
+      let arch = null
+      try {
+        if (/Win/.test(navigator.platform) || /Windows/.test(navigator.userAgent)) arch = 'win'
+        else if (/Mac/.test(navigator.platform)) {
+          const gl = document.createElement('canvas').getContext('webgl')
+          const ext = gl && gl.getExtension('WEBGL_debug_renderer_info')
+          const gpu = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : ''
+          arch = /Apple (M\d|GPU)/i.test(gpu) ? 'arm64' : /Intel|AMD|Radeon|NVIDIA/i.test(gpu) ? 'x64' : null
+        }
+      } catch (e) {}
+      if (!arch) return
+      document.querySelectorAll('.dl .panel[data-arch="' + arch + '"]').forEach((c) => c.classList.add('rec'))
+      const pick = document.querySelector('.cta [data-arch="' + arch + '"]'), first = document.querySelector('.cta .btn')
+      if (pick && pick !== first) {
+        document.querySelectorAll('.cta .btn').forEach((b) => b.classList.remove('primary'))
+        pick.classList.add('primary')
+        first.before(pick)
+      }
+    })()
+    // Direct download links from the latest GitHub release (matched by the end of the file name). Offline: release page.
+    ;(() => {
+      const repo = /github\.com\/([^/]+\/[^/]+)\/releases/.exec(document.querySelector('[data-asset]').href)?.[1]
+      if (!repo) return
+      fetch('https://api.github.com/repos/' + repo + '/releases/latest')
+        .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+        .then((rel) => {
+          document.querySelectorAll('[data-asset]').forEach((a) => {
+            const f = rel.assets.find((x) => x.name.endsWith('-' + a.dataset.asset))
+            if (f) a.href = f.browser_download_url
+          })
+          if (rel.tag_name) document.getElementById('version').textContent = ' · ' + rel.tag_name
+        })
+        .catch(() => {})
+    })()
+    // Hero: a phosphor oscilloscope with a graticule and slow persistence. Still under reduced motion.
+    ;(() => {
+      const c = document.getElementById('scope'), ctx = c.getContext('2d')
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+      let w, h, r, t = 0
+      const size = () => {
+        r = devicePixelRatio || 1
+        w = c.width = c.offsetWidth * r
+        h = c.height = c.offsetHeight * r
+        ctx.fillStyle = '#0b0906'
+        ctx.fillRect(0, 0, w, h)
+      }
+      size()
+      addEventListener('resize', size)
+      function draw() {
+        ctx.shadowBlur = 0
+        ctx.fillStyle = 'rgba(11,9,6,0.14)' // phosphor persistence
+        ctx.fillRect(0, 0, w, h)
+        const g = 60 * r // graticule
+        ctx.strokeStyle = 'rgba(255,176,0,0.07)'
+        ctx.lineWidth = 1
+        ctx.beginPath()
+        for (let x = (w / 2) % g; x < w; x += g) ctx.moveTo(x, 0), ctx.lineTo(x, h)
+        for (let y = (h / 2) % g; y < h; y += g) ctx.moveTo(0, y), ctx.lineTo(w, y)
+        ctx.stroke()
+        const s = Math.min(w, h) * 0.4, cx = w / 2, cy = h / 2
+        for (const [k, col, lw] of [[0, '#ffb000', 2], [1.7, '#56b4e9', 1.2]]) {
+          ctx.beginPath()
+          for (let i = 0; i <= 700; i++) {
+            const a = (i / 700) * Math.PI * 2
+            const x = Math.sin(a * 3 + t * 0.7 + k) * (0.8 + 0.2 * Math.sin(t * 0.9 + a * 5))
+            const y = Math.sin(a * 2 + t * 0.5) * (0.8 + 0.2 * Math.cos(t * 1.3 + a * 7 + k))
+            const px = cx + x * s * 1.7, py = cy + y * s
+            i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)
+          }
+          ctx.strokeStyle = col
+          ctx.lineWidth = lw * r
+          ctx.shadowColor = col
+          ctx.shadowBlur = 14
+          ctx.stroke()
+        }
+        t += 0.008
+        if (!still) requestAnimationFrame(draw)
+      }
+      draw()
+    })()
+  </script>
+</body>
+
+</html>
