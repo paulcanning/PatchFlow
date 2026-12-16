@@ -474,6 +474,11 @@ A MIDI controller as signals.
 A row of up to 16 values played one after another, like a drum machine's step sequencer, for patterns that repeat with the music.
 - **Bar editor:** each bar is one step's value (0 at the bottom, 1 at the top). Click or drag across the bars to paint them; a fast drag paints a straight line across the bars it passes, and dragging along the bottom edge sets steps to 0. The playing step is yellow, and every 4th bar is lighter so beats of a bar are easy to see. The pattern is saved with the scene and undo covers it.
 - **steps** `8 [1–16]`: how many bars are used.
+- **snap:** whether painted values jump between levels. Faint lines show the levels while it snaps.
+  - `auto` (default): if `out` is wired into a control with whole-number steps, painting snaps to them. Wired into a Switcher's `select`, you get its four decks, labelled **a b c d**; into Shape `sides`, each number of sides. Wired into anything smooth (size, hue…), or not wired, it paints freely.
+  - `off`: always free (to 0.01; the bottom edge still snaps to 0).
+  - `2`, `3`, `4`, `5`, `6`, `8`: that many evenly spaced levels from 0 to 1, whatever it's wired to.
+  - Choosing a snap moves the bars already painted onto its levels. Opening a scene never changes them.
 - **advance:** what moves it to the next step:
   - `clock`: wire a **BPM Clock** `beats` into `beats` and **rate** `1 [0–8]` is steps per beat (1 = a step each beat, 4 = sixteenth notes, 0.5 = every other beat). It's locked to the clock, so step 1 lands on the beat. Unwired, rate is steps per second.
   - `trigger`: one step each time **trigger** rises through 0.5. Wire a beat, a Band `hit`, `onset` or a MIDI gate into it.
