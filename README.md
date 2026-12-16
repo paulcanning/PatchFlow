@@ -735,11 +735,25 @@ Jagged electric bolts with forks, glowing white-hot at the core.
 - **hue / sat / bright / alpha**, **colour** hsb/rgb: see *Colour* above. Transparent round the bolts.
 
 #### Laser room
-Laser beams sweeping through haze.
+Laser beams sweeping through haze, reacting to the music.
 - **origin:** `bottom` or `top` (a row of emitters along the edge), `centre` (a fan all round), `sides` (from the left and right edges, alternating).
-- **beams** `6 [2–16]`, **sweep** `0.4 [0–1]` (how far they swing), **speed** `0.5 [0–3]`.
-- **width** `2 [0.5–10]`: beam thickness in px at 1080p. **haze** `0.4 [0–1]`: the smoky glow round each beam.
-- **spread** `0.15 [0–1]`: each beam a different colour. **hue / sat / bright / alpha**, **colour** hsb/rgb: see *Colour* above. Wire `beat` into bright for flashes.
+- **pattern:** how the beams move:
+  - `sweep`: each beam on its own timer;
+  - `scan`: all tilting together, parallel;
+  - `fan`: opening and closing from one point;
+  - `cross`: neighbours scissoring past each other;
+  - `chase`: one beam at a time running along the row.
+- **beams** `6 [2–16]`, **sweep** `0.4 [0–1]` (how far they swing), **speed** `0.5 [0–3]`. Wire bass into speed and the beams speed up with it, smoothly.
+- **Input `spectrum`:** wire Audio In's `spectrum` in and each beam follows its own frequency band, bass at one end of the row and treble at the other, flaring brighter and wider with it. **react** `1 [0–3]` sets how much. Unwired, every beam stays at full strength.
+- **trigger** `[0–1]`: wire a beat, a Band `hit` or a Trigger in. **action** is what each hit does:
+  - `flash`: all beams fire brighter;
+  - `chase`: the next beam lights, the rest dim;
+  - `jump`: the beams snap to new angles;
+  - `fan burst`: they spread wide, then settle;
+  - `strobe`: a short burst of blinks.
+- **lit** `1 [0–1]`: the share of beams switched on, from the centre outwards. Wire **level** in and the room builds with the track: a few beams in quiet parts, all of them when it drops.
+- **width** `2 [0.5–10]`: beam thickness in px at 1080p. **haze** `0.4 [0–1]`: the smoky glow round each beam; wire level in and the smoke thickens on loud parts. **dust** `0 [0–1]`: specks drifting through the haze, lit where a beam passes.
+- **spread** `0.15 [0–1]`: each beam a different colour. **hue / sat / bright / alpha**, **colour** hsb/rgb: see *Colour* above.
 
 #### Ferrofluid
 A glossy black liquid-metal blob that grows spikes with the music, like magnetic fluid next to a speaker.
@@ -962,6 +976,7 @@ Every effect takes an image in `src` and outputs the processed image. Several ca
 | **Halftone** | Newspaper dots / lines | **size**, **angle**; **mode** dots / lines / colour dots |
 | **Kaleidoscope** | Mirrored segments | **segments**, **rotation**, **zoom**, **spin** |
 | **Key** | Makes parts transparent | **mode** luma remove dark / remove bright (**level**, **soft**), or chroma remove a colour (**hue**, **tolerance**), e.g. green screen |
+| **Laser beams** | The picture drawn by a laser through haze: a visible beam from a projector point to every edge of it (Curve, Text, Shape, SVG…) | **threshold**, **beams**, **haze**, **flicker**, **wall**, **x / y** (projector) |
 | **LED wall** | Round LED dots on a black grid with a little glow, like a stadium screen up close | **size**, **roundness**, **gap**, **glow**; **mode** single dot / RGB sub-pixels |
 | **Lens** | Fisheye (amount > 0) / pincushion (< 0) | **amount**, **zoom** |
 | **Light rays** | God rays: bright parts streak along lines through a movable centre; the picture stays sharp | **threshold**, **reach**, **intensity**, **x / y** (centre), **decay** |
@@ -1214,6 +1229,13 @@ Every effect takes an image in `src` and outputs the processed image. Several ca
 - **size** `60 [8–300]`: rib / brick / wobble size in px (at 1080p; scales with the resolution).
 - **refraction** `0.5 [0–1]`: how strongly each rib or brick bends the picture, and how strong its highlight and shading are.
 - **angle** `0 [0–1]`: turns the ribs / bricks (half-turns). **frost** `0.1 [0–1]`: extra scatter (a frosted surface) in any mode.
+
+**Laser beams**
+- Every edge in the picture becomes the end of a visible beam from the projector, the way a show laser draws: a circle from Curve becomes a cone of light, a line a sheet, Text beams spelling the word. Filled shapes get beams to their outline, as a laser would draw them.
+- **x / y** `0 / −1 [−1–1]`: where the projector is (−1…1 across and up the frame; the default is bottom centre). Wire an LFO in to swing it.
+- **beams** `1 [0–4]`: how bright the beams are. Wire `level` or `bass` in for beams that pump with the music. **haze** `0.3 [0–1]`: the smoke lit round the beams.
+- **flicker** `0.3 [0–1]`: each beam flickers on its own, like a scanning laser. **wall** `1 [0–1]`: how much of the picture itself shows where the beams land (0 = beams only).
+- **threshold** `0.2 [0–1]`: only brightness above this sends beams. Moving pictures move the beams: a spinning Curve makes the cone spin.
 
 **LED wall**
 - **size** `14 [4–64]`: LED spacing in px (at 1080p). Each LED shows its patch of the picture's average colour.
