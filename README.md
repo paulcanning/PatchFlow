@@ -1,4 +1,5 @@
-<!-- web: everything between these markers is for GitHub only; the in-app help (src/renderer/help.ts) leaves it out -->
+<!-- web: everything between these markers is for GitHub only; the in-app help (src/renderer/help.ts) leaves it out.
+     Between dev markers: developer notes, left out of the in-app help and the public repo's copy (publish-public.yml). -->
 <p align="center"><img src="docs/img/icon.png" width="120" alt="PatchFlow icon" /></p>
 <!-- /web -->
 
@@ -51,14 +52,6 @@ Node-based, audio-reactive visuals for live shows, streams and installations. Wi
 - 🖥️ **Any screen:** output windows on every display with corner-pin warping, recording to video, and Syphon into OBS, Resolume or MadMapper (Mac).
 - 🛟 **Built for long nights:** autosave, crash recovery that reopens your outputs, and only what's on screen is rendered.
 
-Electron + three.js, with the node editor on React Flow (`@xyflow/react`).
-
-```
-npm install
-npm run dev        # run the app (restarts itself when main-process code changes; the editor updates live)
-npm test           # unit tests (signal and timbre maths, patch model, WAV reader, warp maths, 3D model merging, set list, ISF, lyrics)
-npm run selftest   # builds, creates every node type, renders, checks the editor and scene loading; exits 1 on any error
-```
 
 ## Contents
 - [PatchFlow](#patchflow)
@@ -1254,7 +1247,7 @@ Every effect takes an image in `src` and outputs the processed image. Several ca
 - **roundness** `1 [0–1]`: 1 = round dots, 0 = square. **gap** `0.25 [0–0.9]`: black space between LEDs.
 - **glow** `0.4 [0–1]`: a soft halo around each LED.
 - **mode:** `single dot`, or `RGB sub-pixels` (each LED is three thin red / green / blue bars, like a real panel up close).
-- The output is opaque (a black grid).
+- Where the picture is opaque the LEDs sit on a black grid; where it is transparent (round Text, say) the wall is too, so it layers over a background.
 
 **Light rays** (god rays)
 - **threshold** `0.5 [0–1]`: only brightness above this makes rays.
@@ -1481,6 +1474,9 @@ On Windows and Linux read **⌘** as **Ctrl** and **⇧⌘** as **Ctrl+Shift**; 
 | 1–8 / Shift+1–8 | output window | recall / store snapshot (so you can switch looks with a fullscreen output focused) |
 | Enter | set list open | go: fade the cued scene in |
 | ↑ / ↓ | set list open | cue the previous / next scene |
+
+---
+
 
 ---
 
