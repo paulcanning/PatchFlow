@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How signals drive sliders · PatchFlow guide</title>
+  <meta name="description" content="PatchFlow guide: How signals drive sliders." />
+  <link rel="icon" type="image/png" href="../img/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="guide.css" />
+</head>
+<body>
+  <a class="skip" href="#doc">Skip to the guide</a>
+  <nav class="top" aria-label="Site">
+    <div class="bar">
+      <a class="logo" href="../index.html"><img src="../img/icon.png" alt="" width="28" height="28" />PatchFlow</a>
+      <ul>
+        <li><a href="index.html">Guide</a></li>
+        <li class="opt"><a href="https://github.com/paulcanning/PatchFlow">GitHub</a></li>
+        <li><a href="../index.html#download">Download</a></li>
+      </ul>
+    </div>
+  </nav>
+  <div class="layout">
+    <aside class="side">
+      <div class="search" role="search">
+        <label for="q">Search the guide</label>
+        <input id="q" type="search" placeholder="Search: a node, a control…" autocomplete="off" aria-controls="results" />
+        <ol id="results" class="results" hidden></ol>
+      </div>
+      <details class="menu" open>
+        <summary>All pages</summary>
+        <nav aria-label="Guide"><p class="side-group">Using PatchFlow</p><ul><li><a href="first-five-minutes.html">First five minutes</a></li><li><a href="the-editor.html">The editor</a></li><li><a href="how-signals-drive-sliders.html" aria-current="page">How signals drive sliders</a></li><li><a href="toolbar.html">Toolbar</a></li><li><a href="set-list.html">Set list</a></li><li><a href="phone-remote-and-streaming-to-other-devices.html">Phone remote and streaming to other devices</a></li></ul><p class="side-group">Nodes</p><ul><li><a href="nodes.html">All nodes</a></li><li><a href="nodes-audio.html">Audio</a></li><li><a href="nodes-control.html">Control</a></li><li><a href="nodes-signal.html">Signal</a></li><li><a href="nodes-sources.html">Sources</a></li><li><a href="nodes-3d.html">3D</a></li><li><a href="nodes-effects.html">Effects</a></li><li><a href="nodes-mix.html">Mix</a></li><li><a href="nodes-output.html">Output</a></li></ul><p class="side-group">Reference</p><ul><li><a href="recipes.html">Recipes</a></li><li><a href="files-formats-and-permissions.html">Files, formats and permissions</a></li><li><a href="keyboard-shortcuts.html">Keyboard shortcuts</a></li><li><a href="long-shows-and-recovery.html">Long shows and recovery</a></li><li><a href="known-limits.html">Known limits</a></li></ul></nav>
+      </details>
+    </aside>
+    <main id="doc" class="doc">
+      <p class="crumb"><a href="index.html">Guide</a> · Using PatchFlow</p><h1>How signals drive sliders</h1>
+      <p>Every slider has an input dot of the same name on the left of the node. Unwired, the slider is simply the value used. Wire a signal into it and the slider becomes the <strong>starting point</strong>, with the signal added on top:</p>
+<p><strong>value used = slider + signal × (slider max − slider min)</strong>, kept within the slider&#39;s min and max.</p>
+<p>In other words, a 0–1 signal sweeps the slider&#39;s whole range, starting from where the slider sits. For example, Shape <strong>size</strong> has the range 0–2:</p>
+<table>
+<thead>
+<tr>
+<th>slider at</th>
+<th>signal</th>
+<th>value used</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0.4</td>
+<td>0 (silence)</td>
+<td>0.4</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>0.3 (a quiet beat)</td>
+<td>0.4 + 0.3 × 2 = 1.0</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>1 (full)</td>
+<td>0.4 + 2 = 2.4 → capped at <strong>2</strong></td>
+</tr>
+</tbody></table>
+<p><strong>What you see.</strong> While a slider is wired, a <strong>yellow marker</strong> on it shows the value actually being used, moving with the signal, and the label shows both, e.g. <code>size 0.40 → 1.00</code> (slider → live). The slider itself stays where you put it and still works: drag it to change the resting point the signal starts from. Count-like sliders round the live value to whole numbers too.</p>
+<p><strong>Getting the amount right.</strong></p>
+<ul>
+<li><strong>Rest point:</strong> set the slider to where it should sit in silence, usually low. A slider near its max leaves the signal no room, so it just sits at the cap.</li>
+<li><strong>Too much movement:</strong> put a <strong>Map</strong> in the wire and lower its <strong>gain</strong> (0.2 = a fifth of the range) or its <strong>max</strong>.</li>
+<li><strong>Too little:</strong> raise Map&#39;s <strong>gain</strong> above 1, or turn on <strong>auto</strong> on the Audio In so signals use the full 0–1.</li>
+<li><strong>Moving the other way</strong> (shrinking on a beat): wire the signal into a <strong>Math</strong> node&#39;s <strong>a</strong>, set <strong>op</strong> to multiply and <strong>b</strong> to −1. Set the slider high, and the now-negative signal pulls it down.</li>
+<li><strong>Jittery or too snappy:</strong> Map&#39;s <strong>attack</strong> / <strong>release</strong> (or Audio In <strong>smooth</strong>) slow the signal down.</li>
+<li>One wire per input. To combine two signals into one slider, use <strong>Math</strong> (add, multiply, max…) first.</li>
+</ul>
+<p><strong>Plain-number nodes.</strong> On <strong>Map</strong>, <strong>Math</strong>, <strong>Audio In</strong>, <strong>Band</strong>, <strong>LFO</strong>, <strong>BPM Clock</strong>, <strong>Trigger</strong> and <strong>MIDI In</strong>, a wired signal is simply added to the slider as a number (not scaled to the range), and only whole-number sliders such as Trigger <strong>every</strong> are capped to their range. That&#39;s what you want on these: they&#39;re the tools for shaping signals, so +0.5 should mean +0.5 (e.g. a wired <code>bpm</code> input of 2 = 2 BPM faster).</p>
+<p><strong>Wires are the only way</strong> audio, video or MIDI moves a slider, so what&#39;s driving what is always visible. The one exception is MIDI learn (below): a learned knob moves the slider itself (its position, not the yellow marker), so you can still wire a signal on top.</p>
+<p><strong>Slider handling.</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Drag</td>
+<td>set the value</td>
+</tr>
+<tr>
+<td>Double-click</td>
+<td>type an exact value</td>
+</tr>
+<tr>
+<td><strong>↺</strong> (on hover, when changed)</td>
+<td>reset to the default</td>
+</tr>
+<tr>
+<td>Right-click</td>
+<td><em>Reset to default</em>, <em>Set to 0</em> (or <em>Set to min</em>), <em>Type a value…</em>, <strong>MIDI learn</strong>, <em>Forget MIDI</em></td>
+</tr>
+<tr>
+<td>Focused + <strong>Delete</strong></td>
+<td>reset to default</td>
+</tr>
+<tr>
+<td>Focused + <strong>0</strong></td>
+<td>set to 0 (or min)</td>
+</tr>
+</tbody></table>
+<p>Count-like sliders (copies, points, sides, repeat, segments, blocks, cells, glow radius, particle count) snap to whole numbers, including wired values.</p>
+<p><strong>Colour.</strong> Shape, Waves, Text, Noise field, Oscilloscope XY, Spectrogram, 3D Object and Particles share the same four colour sliders, plus a <strong>colour: hsb / rgb</strong> switch:</p>
+<table>
+<thead>
+<tr>
+<th>Slider</th>
+<th>hsb mode (default)</th>
+<th>rgb mode</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>hue</strong> <code>[0–1]</code></td>
+<td>position on the colour wheel: 0 red → 0.17 yellow → 0.33 green → 0.5 cyan → 0.67 blue → 0.83 magenta → 1 red again. Wiring a signal here cycles colours.</td>
+<td><strong>red</strong> amount</td>
+</tr>
+<tr>
+<td><strong>sat</strong> <code>[0–1]</code></td>
+<td>0 = white/grey, 1 = full colour</td>
+<td><strong>green</strong> amount</td>
+</tr>
+<tr>
+<td><strong>bright</strong> <code>[0–2]</code></td>
+<td>0 = black, 1 = normal. Above 1 is <em>over-bright</em>, which Glow picks up strongly and Trails/Feedback hold on to longer.</td>
+<td><strong>blue</strong> amount (up to 2)</td>
+</tr>
+<tr>
+<td><strong>alpha</strong> <code>[0–1]</code></td>
+<td>opacity: 0 = invisible, so the Output&#39;s background (or whatever is under it in a Blend <code>over</code>) shows through</td>
+<td>same</td>
+</tr>
+</tbody></table>
+<p>Switching mode relabels the sliders and keeps their numbers, so the colour changes. Above each set of colour sliders (also Gradient map&#39;s and Gradient&#39;s A / B colours, Output&#39;s background and ISF colour inputs) a <strong>swatch</strong> shows the colour with its hex value and a plain name (e.g. <code>#4dc9ff · cyan</code>, &quot;over-bright&quot; when bright is above 1); click it to pick a colour, which sets the sliders. A folded Colour section shows the swatch&#39;s colour and name on its line. Some nodes spread the hue across the picture: Waves shifts hue slightly from left to right, Particles shift it over each particle&#39;s life, and Noise field and Spectrogram use <strong>spread</strong> (below). Images are kept premultiplied, so transparency carries through effects and shows the Output&#39;s background colour.</p>
+<p><strong>3D camera.</strong> 3D Object, Particles and Spectrogram (in <code>3d terrain</code> mode) render through a camera with these controls:</p>
+<ul>
+<li><strong>distance</strong> <code>3 [1–10]</code>: how far the camera is from the centre. Lower = closer, bigger and more perspective; wire bass in for a punch-in zoom.</li>
+<li><strong>stereo:</strong><ul>
+<li><code>off</code>;</li>
+<li><code>anaglyph</code> for red/cyan 3D glasses. The scene is rendered twice from two eye positions, and the two views are merged with a Dubois anaglyph filter (red lens on the left eye);</li>
+<li><code>wiggle</code>: depth with no glasses, for a whole crowd. The camera flicks between the two eye positions, swinging round the centre of the scene: the middle stays still while nearer and farther things rock against it, like a wigglegram;</li>
+<li><code>sway</code>: the same swing, gliding smoothly instead of flicking. Gentler; good for slow sections.</li>
+</ul>
+</li>
+<li><strong>eyeSep</strong> <code>0.08 [0–0.4]</code>: the distance between the two eyes, i.e. how strong the 3D depth is. 0 = flat. For anaglyph around 0.05–0.1 is comfortable (high values pop out more but are harder to fuse); wiggle and sway need more, 0.2–0.4, to read on a big screen. Only used with stereo on.</li>
+<li><strong>wiggle</strong> <code>3 [0.5–6]</code>: swings per second for <code>wiggle</code> and <code>sway</code>. Wigglegrams read best at 2–4. Fast flicking is hard on the eyes and can be a problem for people with photosensitive epilepsy, so keep it moderate in front of an audience.</li>
+</ul>
+<p><strong>MIDI learn.</strong> Right-click a slider, choose <strong>MIDI learn</strong> and move a knob or fader: that controller now sweeps the slider&#39;s full range. Mapped sliders show <strong>ᴹ</strong>, and mappings are saved with the scene. <strong>Forget MIDI</strong> removes a mapping.</p>
+<hr>
+
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="prev" href="the-editor.html"><small>Previous</small>The editor</a>
+        <a class="next" href="toolbar.html"><small>Next</small>Toolbar</a>
+      </nav>
+    </main>
+  </div>
+  <script src="search.js" defer></script>
+  <script src="guide.js" defer></script>
+</body>
+</html>

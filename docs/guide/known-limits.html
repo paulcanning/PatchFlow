@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Known limits · PatchFlow guide</title>
+  <meta name="description" content="PatchFlow guide: Known limits." />
+  <link rel="icon" type="image/png" href="../img/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="guide.css" />
+</head>
+<body>
+  <a class="skip" href="#doc">Skip to the guide</a>
+  <nav class="top" aria-label="Site">
+    <div class="bar">
+      <a class="logo" href="../index.html"><img src="../img/icon.png" alt="" width="28" height="28" />PatchFlow</a>
+      <ul>
+        <li><a href="index.html">Guide</a></li>
+        <li class="opt"><a href="https://github.com/paulcanning/PatchFlow">GitHub</a></li>
+        <li><a href="../index.html#download">Download</a></li>
+      </ul>
+    </div>
+  </nav>
+  <div class="layout">
+    <aside class="side">
+      <div class="search" role="search">
+        <label for="q">Search the guide</label>
+        <input id="q" type="search" placeholder="Search: a node, a control…" autocomplete="off" aria-controls="results" />
+        <ol id="results" class="results" hidden></ol>
+      </div>
+      <details class="menu" open>
+        <summary>All pages</summary>
+        <nav aria-label="Guide"><p class="side-group">Using PatchFlow</p><ul><li><a href="first-five-minutes.html">First five minutes</a></li><li><a href="the-editor.html">The editor</a></li><li><a href="how-signals-drive-sliders.html">How signals drive sliders</a></li><li><a href="toolbar.html">Toolbar</a></li><li><a href="set-list.html">Set list</a></li><li><a href="phone-remote-and-streaming-to-other-devices.html">Phone remote and streaming to other devices</a></li></ul><p class="side-group">Nodes</p><ul><li><a href="nodes.html">All nodes</a></li><li><a href="nodes-audio.html">Audio</a></li><li><a href="nodes-control.html">Control</a></li><li><a href="nodes-signal.html">Signal</a></li><li><a href="nodes-sources.html">Sources</a></li><li><a href="nodes-3d.html">3D</a></li><li><a href="nodes-effects.html">Effects</a></li><li><a href="nodes-mix.html">Mix</a></li><li><a href="nodes-output.html">Output</a></li></ul><p class="side-group">Reference</p><ul><li><a href="recipes.html">Recipes</a></li><li><a href="files-formats-and-permissions.html">Files, formats and permissions</a></li><li><a href="keyboard-shortcuts.html">Keyboard shortcuts</a></li><li><a href="long-shows-and-recovery.html">Long shows and recovery</a></li><li><a href="known-limits.html" aria-current="page">Known limits</a></li></ul></nav>
+      </details>
+    </aside>
+    <main id="doc" class="doc">
+      <p class="crumb"><a href="index.html">Guide</a> · Reference</p><h1>Known limits</h1>
+      <ul>
+<li><strong>NDI isn&#39;t supported.</strong> The only Node binding is unmaintained and needs NewTek&#39;s SDK. Syphon covers macOS app-to-app.</li>
+<li><strong>Each screen copies the image once per frame.</strong> Every output window and the preview gets a full-resolution GPU copy. Several 4K outputs at once may need a faster machine.</li>
+<li><strong>Frame history is half resolution</strong> (32 frames; Slit-scan, Echo, RGB delay, Motion), to save memory.</li>
+<li><strong>Fluid</strong> swirls the previous frame with noise rather than simulating real fluid.</li>
+<li><strong>Compressed audio files over 300 MB</strong> get a plain progress bar instead of a waveform (WAVs of any size are fine).</li>
+<li><strong>Screen capture and system audio need macOS Screen Recording permission</strong> (system audio also needs macOS 13 or later).</li>
+<li><strong>Set list:</strong> while a scene is cued it runs beside the live one (about 10 preview frames a second, plus anything it computes), so a very heavy scene can cost some fps until it goes live. Its videos start playing when it&#39;s cued.</li>
+<li><strong>MIDI has only been tested with simulated messages here.</strong></li>
+<li><strong>3D models</strong> keep their shape and one colour texture: other materials and textures, animation and skinning are dropped, and compressed (Draco / meshopt) glTF isn&#39;t decoded.</li>
+<li><strong>Scrubbing video</strong> (Video In position mode) is only as smooth as the file&#39;s keyframes allow: files with keyframes seconds apart update a few times a second. An every-frame-keyframe copy (<code>ffmpeg … -g 1</code>, see Video In) or an image sequence scrubs smoothly.</li>
+<li><strong>ProRes and MJPEG video can&#39;t be played</strong>; use H.264, HEVC, VP9 or AV1.</li>
+<li><strong>Phone remote and streams are local-network only</strong> (no internet relay), and the pairing link changes each launch. Venue Wi-Fi that isolates devices from each other (&quot;client isolation&quot;, common on guest networks) blocks them; use your own router or the Mac&#39;s Ethernet.</li>
+<li><strong>Streams are video only</strong> and use VP8. They&#39;ve been tested with Chromium browsers; Safari on iPhone / iPad should work (it has the same WebRTC support) but hasn&#39;t been tested here.</li>
+<li><strong>Body Tracking</strong> follows one person&#39;s wrists and nose only: no fingers, face expressions or multiple people. It needs the person reasonably visible; dark rooms and very small figures lose them. Its mask is worked out at 256 pixels, so fine detail like loose hair is approximate, and where clothes match the background closely the edge can take a little of it.</li>
+<li><strong>Audio In <code>pitch</code></strong> follows the loudest note, which suits melodies and sparse music better than dense mixes. It isn&#39;t chord or key detection.</li>
+</ul>
+
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="prev" href="long-shows-and-recovery.html"><small>Previous</small>Long shows and recovery</a>
+        <span></span>
+      </nav>
+    </main>
+  </div>
+  <script src="search.js" defer></script>
+  <script src="guide.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Files, formats and permissions · PatchFlow guide</title>
+  <meta name="description" content="PatchFlow guide: Files, formats and permissions." />
+  <link rel="icon" type="image/png" href="../img/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="guide.css" />
+</head>
+<body>
+  <a class="skip" href="#doc">Skip to the guide</a>
+  <nav class="top" aria-label="Site">
+    <div class="bar">
+      <a class="logo" href="../index.html"><img src="../img/icon.png" alt="" width="28" height="28" />PatchFlow</a>
+      <ul>
+        <li><a href="index.html">Guide</a></li>
+        <li class="opt"><a href="https://github.com/paulcanning/PatchFlow">GitHub</a></li>
+        <li><a href="../index.html#download">Download</a></li>
+      </ul>
+    </div>
+  </nav>
+  <div class="layout">
+    <aside class="side">
+      <div class="search" role="search">
+        <label for="q">Search the guide</label>
+        <input id="q" type="search" placeholder="Search: a node, a control…" autocomplete="off" aria-controls="results" />
+        <ol id="results" class="results" hidden></ol>
+      </div>
+      <details class="menu" open>
+        <summary>All pages</summary>
+        <nav aria-label="Guide"><p class="side-group">Using PatchFlow</p><ul><li><a href="first-five-minutes.html">First five minutes</a></li><li><a href="the-editor.html">The editor</a></li><li><a href="how-signals-drive-sliders.html">How signals drive sliders</a></li><li><a href="toolbar.html">Toolbar</a></li><li><a href="set-list.html">Set list</a></li><li><a href="phone-remote-and-streaming-to-other-devices.html">Phone remote and streaming to other devices</a></li></ul><p class="side-group">Nodes</p><ul><li><a href="nodes.html">All nodes</a></li><li><a href="nodes-audio.html">Audio</a></li><li><a href="nodes-control.html">Control</a></li><li><a href="nodes-signal.html">Signal</a></li><li><a href="nodes-sources.html">Sources</a></li><li><a href="nodes-3d.html">3D</a></li><li><a href="nodes-effects.html">Effects</a></li><li><a href="nodes-mix.html">Mix</a></li><li><a href="nodes-output.html">Output</a></li></ul><p class="side-group">Reference</p><ul><li><a href="recipes.html">Recipes</a></li><li><a href="files-formats-and-permissions.html" aria-current="page">Files, formats and permissions</a></li><li><a href="keyboard-shortcuts.html">Keyboard shortcuts</a></li><li><a href="long-shows-and-recovery.html">Long shows and recovery</a></li><li><a href="known-limits.html">Known limits</a></li></ul></nav>
+      </details>
+    </aside>
+    <main id="doc" class="doc">
+      <p class="crumb"><a href="index.html">Guide</a> · Reference</p><h1>Files, formats and permissions</h1>
+      <ul>
+<li><strong>Scenes</strong> are <code>.patchflow</code> files (JSON; <code>.avscene</code> files from before the rename open too, same format): nodes, wires, groups, slider values, MIDI mappings, phone-remote controls, warp corners, snapshots and resolution. Media files are stored by path and devices by name, then reconnected on load. Scenes saved by the older litegraph version of the app open and convert automatically.</li>
+<li><strong>Prefabs</strong> are scene files too, kept in <em>Documents/PatchFlow/Prefabs</em> (see <em>Prefabs</em> under <em>The editor</em>). Dropping a <code>.patchflow</code> onto the canvas inserts it into the open scene instead of replacing it.</li>
+<li><strong>Opening from Finder:</strong> double-click a <code>.patchflow</code> (or <code>.avscene</code>) file, use <em>Open With › PatchFlow</em>, or drop one on PatchFlow&#39;s Dock icon. It opens in PatchFlow whether or not the app is already running, the same as <strong>Open…</strong>. (This works in the packaged app; macOS learns the file type once the app has been opened from /Applications.) On Windows and Linux, double-clicking a scene while PatchFlow is running opens it in the running copy instead of starting a second one.</li>
+<li><strong>Scene bundles</strong> (<strong>Bundle…</strong> in the toolbar): copies the scene and every media file it uses into one folder, ready to move to another computer, and (ticked by default) a <code>.zip</code> of that folder next to it. The dialog lists each file first: which nodes use it, its size, the total, and any that are missing (those are left out, and their nodes report them on load as before). It saves <code>Name/Name.patchflow</code> plus <code>Name/assets/…</code>:<ul>
+<li>image sequences keep their folder (only the images in it are copied), a <code>.gltf</code> gets its own folder with the <code>.bin</code> and textures it points to, an <code>.obj</code> its own folder with its <code>.mtl</code> and colour texture, and two different files with the same name are renamed (<code>clip-2.mp4</code>) so nothing is overwritten;</li>
+<li>inside a bundle the scene stores paths as <code>assets/…</code>, relative to the scene file, so the folder works wherever it&#39;s unzipped. Saving a scene that sits next to its <code>assets</code> folder keeps those paths relative, so an opened bundle stays a bundle after you edit and save it;</li>
+<li>the scene you&#39;re working on is not changed and stays the open file; a bundle never overwrites an existing folder or .zip.</li>
+</ul>
+</li>
+<li><strong>Autosave:</strong> the current session is kept every 5 seconds and restored on launch, so a crash or accidental quit doesn&#39;t lose work.</li>
+<li><strong>Recordings:</strong> <code>~/Movies/AV Recordings/AV &lt;date time&gt;.webm</code>.</li>
+<li><strong>Media:</strong><ul>
+<li><strong>Audio:</strong> mp3, wav, ogg, flac, m4a, aac, aif, plus the soundtrack of a video file.</li>
+<li><strong>Video:</strong> mp4, webm, mov, m4v, mkv, encoded as H.264, HEVC, VP9 or AV1 (not ProRes or MJPEG).</li>
+<li><strong>Images:</strong> png, jpg, gif, webp, avif, bmp, svg, or a folder of png / jpg / webp / avif / bmp frames as an image sequence.</li>
+<li><strong>SVG as lines:</strong> the Curve node traces an SVG&#39;s paths as an oscilloscope beam (dropped on a Curve node; dropped on empty canvas it opens as an Image).</li>
+<li><strong>3D models:</strong> glb, gltf (with its .bin and textures alongside), obj (with its .mtl and colour texture alongside), stl.</li>
+<li><strong>Text:</strong> txt, md, lrc (Text node, one line per line).</li>
+<li>Every file dialog also has <strong>All files</strong>; a node tells you if it can&#39;t play something.</li>
+<li>Drag files (or an image folder) from Finder onto a node, or onto empty canvas to create the right one.</li>
+</ul>
+</li>
+<li><strong>macOS permissions</strong> are asked for only when something needs them, never at launch:<ul>
+<li><strong>Microphone:</strong> when you pick a mic or line-in as an Audio In source (audio files need nothing).</li>
+<li><strong>Camera:</strong> when you pick a camera as a Video In source.</li>
+<li><strong>Screen Recording:</strong> when you choose <code>screen / window…</code> on Video In, or <code>system audio</code> on Audio In. Without it macOS sends black frames; allow it in System Settings › Privacy &amp; Security.</li>
+<li>Each new build of the app is ad-hoc signed, so macOS treats it as a new app and asks once more after you install an update.</li>
+<li><strong>MIDI</strong>: works without asking.</li>
+<li><strong>Incoming network connections:</strong> when you first use the phone remote or <strong>stream</strong> (macOS firewall, if it&#39;s on).</li>
+</ul>
+</li>
+</ul>
+<hr>
+
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="prev" href="recipes.html"><small>Previous</small>Recipes</a>
+        <a class="next" href="keyboard-shortcuts.html"><small>Next</small>Keyboard shortcuts</a>
+      </nav>
+    </main>
+  </div>
+  <script src="search.js" defer></script>
+  <script src="guide.js" defer></script>
+</body>
+</html>

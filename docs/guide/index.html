@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PatchFlow guide</title>
+  <meta name="description" content="How to use PatchFlow: the editor, every node and its controls, recipes and shortcuts." />
+  <link rel="icon" type="image/png" href="../img/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="guide.css" />
+</head>
+<body>
+  <a class="skip" href="#doc">Skip to the guide</a>
+  <nav class="top" aria-label="Site">
+    <div class="bar">
+      <a class="logo" href="../index.html"><img src="../img/icon.png" alt="" width="28" height="28" />PatchFlow</a>
+      <ul>
+        <li><a href="index.html" aria-current="page">Guide</a></li>
+        <li class="opt"><a href="https://github.com/paulcanning/PatchFlow">GitHub</a></li>
+        <li><a href="../index.html#download">Download</a></li>
+      </ul>
+    </div>
+  </nav>
+  <div class="layout">
+    <aside class="side">
+      <div class="search" role="search">
+        <label for="q">Search the guide</label>
+        <input id="q" type="search" placeholder="Search: a node, a control…" autocomplete="off" aria-controls="results" />
+        <ol id="results" class="results" hidden></ol>
+      </div>
+      <details class="menu" open>
+        <summary>All pages</summary>
+        <nav aria-label="Guide"><p class="side-group">Using PatchFlow</p><ul><li><a href="first-five-minutes.html">First five minutes</a></li><li><a href="the-editor.html">The editor</a></li><li><a href="how-signals-drive-sliders.html">How signals drive sliders</a></li><li><a href="toolbar.html">Toolbar</a></li><li><a href="set-list.html">Set list</a></li><li><a href="phone-remote-and-streaming-to-other-devices.html">Phone remote and streaming to other devices</a></li></ul><p class="side-group">Nodes</p><ul><li><a href="nodes.html">All nodes</a></li><li><a href="nodes-audio.html">Audio</a></li><li><a href="nodes-control.html">Control</a></li><li><a href="nodes-signal.html">Signal</a></li><li><a href="nodes-sources.html">Sources</a></li><li><a href="nodes-3d.html">3D</a></li><li><a href="nodes-effects.html">Effects</a></li><li><a href="nodes-mix.html">Mix</a></li><li><a href="nodes-output.html">Output</a></li></ul><p class="side-group">Reference</p><ul><li><a href="recipes.html">Recipes</a></li><li><a href="files-formats-and-permissions.html">Files, formats and permissions</a></li><li><a href="keyboard-shortcuts.html">Keyboard shortcuts</a></li><li><a href="long-shows-and-recovery.html">Long shows and recovery</a></li><li><a href="known-limits.html">Known limits</a></li></ul></nav>
+      </details>
+    </aside>
+    <main id="doc" class="doc">
+      <h1>PatchFlow guide</h1>
+      <p><strong>Audio-reactive visuals, patched together.</strong></p>
+<p>Node-based, audio-reactive visuals for live shows, streams and installations. Wire audio, video, images and generators through shader effects into output windows, a projector, a recording or another app via Syphon, and play a show as a set list of scenes that fade into each other, by hand, from your phone or on a timer.</p>
+<p><strong>What&#39;s inside</strong></p>
+<ul>
+<li>🎧 <strong>Hears everything:</strong> mic, line-in, audio files or the computer&#39;s own sound, split into bass / mids / highs, kicks, onsets, pitch and tempo.</li>
+<li>🎛️ <strong>Patch, don&#39;t program:</strong> 28 sources, 6 3D nodes and 66 shader effects, plus any <strong>ISF</strong> shader. Every slider has an input, so anything can drive anything.</li>
+<li>🥁 <strong>Locked to the beat:</strong> BPM Clock, Trigger and a paintable Sequencer change looks on the bar, not whenever a detector happens to fire.</li>
+<li>🎬 <strong>Plays a show:</strong> snapshots that morph, a set list with 68 transitions, a phone remote over Wi-Fi, and MIDI learn on any slider.</li>
+<li>🖥️ <strong>Any screen:</strong> output windows on every display with corner-pin warping, recording to video, and Syphon into OBS, Resolume or MadMapper (Mac).</li>
+<li>🛟 <strong>Built for long nights:</strong> autosave, crash recovery that reopens your outputs, and only what&#39;s on screen is rendered.</li>
+</ul>
+<h2 id="contents">Contents</h2><div class="toc-grid"><div><h3>Using PatchFlow</h3><ul><li><a href="https://github.com/paulcanning/PatchFlow/blob/master/first-five-minutes.html">First five minutes</a></li><li><a href="https://github.com/paulcanning/PatchFlow/blob/master/the-editor.html">The editor</a></li><li><a href="https://github.com/paulcanning/PatchFlow/blob/master/how-signals-drive-sliders.html">How signals drive sliders</a></li><li><a href="https://github.com/paulcanning/PatchFlow/blob/master/toolbar.html">Toolbar</a></li><li><a href="https://github.com/paulcanning/PatchFlow/blob/master/set-list.html">Set list</a></li><li><a href="https://github.com/paulcanning/PatchFlow/blob/master/phone-remote-and-streaming-to-other-devices.html">Phone remote and streaming to other devices</a></li></ul></div><div><h3>Nodes</h3><ul><li><a href="https://github.com/paulcanning/PatchFlow/blob/master/nodes.html">All nodes</a></li><li><a href="https://github.com/paulcanning/PatchFlow/blob/master/nodes-audio.html">Audio</a></li><li><a href="https://github.com/paulcanning/PatchFlow/blob/master/nodes-control.html">Control</a></li><li><a href="https://github.com/paulcanning/PatchFlow/blob/master/nodes-signal.html">Signal</a></li><li><a href="https://github.com/paulcanning/PatchFlow/blob/master/nodes-sources.html">Sources</a></li><li><a href="https://github.com/paulcanning/PatchFlow/blob/master/nodes-3d.html">3D</a></li><li><a href="https://github.com/paulcanning/PatchFlow/blob/master/nodes-effects.html">Effects</a></li><li><a href="https://github.com/paulcanning/PatchFlow/blob/master/nodes-mix.html">Mix</a></li><li><a href="https://github.com/paulcanning/PatchFlow/blob/master/nodes-output.html">Output</a></li></ul></div><div><h3>Reference</h3><ul><li><a href="https://github.com/paulcanning/PatchFlow/blob/master/recipes.html">Recipes</a></li><li><a href="https://github.com/paulcanning/PatchFlow/blob/master/files-formats-and-permissions.html">Files, formats and permissions</a></li><li><a href="https://github.com/paulcanning/PatchFlow/blob/master/keyboard-shortcuts.html">Keyboard shortcuts</a></li><li><a href="https://github.com/paulcanning/PatchFlow/blob/master/long-shows-and-recovery.html">Long shows and recovery</a></li><li><a href="https://github.com/paulcanning/PatchFlow/blob/master/known-limits.html">Known limits</a></li></ul></div></div><h2 id="thanks">Thanks</h2><ul>
+<li><strong><a href="https://github.com/Lite5h4dow">Lite5h4dow</a></strong>:<ul>
+<li>reading the tempo written inside audio files (Audio In&#39;s <code>bpm</code> output and the BPM Clock locking to the song), new in 1.2.0;</li>
+<li>shortcuts that use Ctrl on Windows and Linux, and the File menu, new in 1.4.0;</li>
+<li>the Linux build&#39;s scene file types and testing, and the Nix flake, new in 1.4.0.</li>
+</ul>
+</li>
+</ul>
+<h2 id="licence">Licence</h2><p>Copyright © 2026 Paul Canning. <strong>All rights reserved.</strong> PatchFlow is proprietary: it may not be copied, modified, reverse-engineered or redistributed without written permission. See <a href="https://github.com/paulcanning/PatchFlow/blob/master/LICENSE"><code>LICENSE</code></a>. Third-party components keep their own licences: see <a href="https://github.com/paulcanning/PatchFlow/blob/master/THIRD_PARTY_NOTICES.md"><code>THIRD_PARTY_NOTICES.md</code></a>.</p>
+
+      <nav class="pager" aria-label="Previous and next page">
+        <span></span>
+        <a class="next" href="first-five-minutes.html"><small>Next</small>First five minutes</a>
+      </nav>
+    </main>
+  </div>
+  <script src="search.js" defer></script>
+  <script src="guide.js" defer></script>
+</body>
+</html>

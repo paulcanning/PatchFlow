@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Audio · PatchFlow guide</title>
+  <meta name="description" content="PatchFlow guide: Audio." />
+  <link rel="icon" type="image/png" href="../img/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="guide.css" />
+</head>
+<body>
+  <a class="skip" href="#doc">Skip to the guide</a>
+  <nav class="top" aria-label="Site">
+    <div class="bar">
+      <a class="logo" href="../index.html"><img src="../img/icon.png" alt="" width="28" height="28" />PatchFlow</a>
+      <ul>
+        <li><a href="index.html">Guide</a></li>
+        <li class="opt"><a href="https://github.com/paulcanning/PatchFlow">GitHub</a></li>
+        <li><a href="../index.html#download">Download</a></li>
+      </ul>
+    </div>
+  </nav>
+  <div class="layout">
+    <aside class="side">
+      <div class="search" role="search">
+        <label for="q">Search the guide</label>
+        <input id="q" type="search" placeholder="Search: a node, a control…" autocomplete="off" aria-controls="results" />
+        <ol id="results" class="results" hidden></ol>
+      </div>
+      <details class="menu" open>
+        <summary>All pages</summary>
+        <nav aria-label="Guide"><p class="side-group">Using PatchFlow</p><ul><li><a href="first-five-minutes.html">First five minutes</a></li><li><a href="the-editor.html">The editor</a></li><li><a href="how-signals-drive-sliders.html">How signals drive sliders</a></li><li><a href="toolbar.html">Toolbar</a></li><li><a href="set-list.html">Set list</a></li><li><a href="phone-remote-and-streaming-to-other-devices.html">Phone remote and streaming to other devices</a></li></ul><p class="side-group">Nodes</p><ul><li><a href="nodes.html">All nodes</a></li><li><a href="nodes-audio.html" aria-current="page">Audio</a><ul class="sub"><li><a href="#audio-in">Audio In</a></li><li><a href="#band">Band</a></li></ul></li><li><a href="nodes-control.html">Control</a></li><li><a href="nodes-signal.html">Signal</a></li><li><a href="nodes-sources.html">Sources</a></li><li><a href="nodes-3d.html">3D</a></li><li><a href="nodes-effects.html">Effects</a></li><li><a href="nodes-mix.html">Mix</a></li><li><a href="nodes-output.html">Output</a></li></ul><p class="side-group">Reference</p><ul><li><a href="recipes.html">Recipes</a></li><li><a href="files-formats-and-permissions.html">Files, formats and permissions</a></li><li><a href="keyboard-shortcuts.html">Keyboard shortcuts</a></li><li><a href="long-shows-and-recovery.html">Long shows and recovery</a></li><li><a href="known-limits.html">Known limits</a></li></ul></nav>
+      </details>
+    </aside>
+    <main id="doc" class="doc">
+      <p class="crumb"><a href="index.html">Guide</a> · Nodes</p><h1>Audio</h1>
+      <h2 id="audio-in"><a class="anchor" href="#audio-in" aria-hidden="true">#</a>Audio In</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/audio-in-node.webp" alt="The Audio In node in the editor, with its controls at their defaults" width="268" height="602" loading="lazy" decoding="async" /></figure></div><p>Microphone, line-in or an audio file, turned into control signals.</p>
+<ul>
+<li><strong>source:</strong><ul>
+<li><code>none</code>, or <code>file</code>: <strong>load file</strong> opens a picker, or drop a file on the node. Video files work too (their soundtrack). The button shows the loaded file, or why it can&#39;t play.</li>
+<li><code>system audio</code>: whatever the computer is playing (Spotify, a browser, DJ software, Ableton…), with no loopback driver to set up. On macOS it needs Screen Recording permission (the system asks the first time; the menu-bar capture icon shows while it&#39;s on), and macOS 13 or later. <strong>monitor</strong> stays off for it: playing the computer&#39;s sound back out would feed back.</li>
+<li><code>video: &lt;file&gt; #&lt;n&gt;</code>: the sound of a Video In in the patch (n is that node&#39;s number), so a music video drives the visuals and timed lyrics follow it. Its sound comes out through this node: <strong>monitor</strong> (on when you pick it) is how you hear it.</li>
+<li>any audio input device (mic, line-in, BlackHole, …).</li>
+</ul>
+</li>
+<li><strong>File transport:</strong> a file you load or drop starts playing at once; one in a scene you open (or an example) waits, paused at the start, until you press ▶. A waveform <strong>scrubber</strong> (click or drag to seek; WAVs of any length get a waveform), <strong>⏮ ⏪ ▶/❚❚ ⏹ ⏩</strong> (start, −10 s, play/pause, stop, +10 s), <strong>loop</strong>.</li>
+<li><strong>monitor:</strong> play it through your speakers. It switches on when you load a file.</li>
+<li><strong>auto</strong> (on): stretches each signal to its recent loudness range, so outputs swing the full 0–1 at any volume. Each signal remembers its recent quietest and loudest values (they jump to a new extreme at once, then drift back over about 3 s) and is rescaled so quiet = 0 and loud = 1. A steady, unchanging sound (or silence) therefore reads 0, not &quot;full&quot;. Turn it off for raw levels, where quiet music gives small numbers.</li>
+<li><strong>gain</strong> <code>1 [0–4]</code>: multiplies <code>level</code>, <code>bass</code>, <code>mid</code> and <code>high</code> after auto, capped at 1 (not what you hear). With auto on, gain above 1 makes the signals hit 1 sooner and stay there longer; below 1 caps how high they go.</li>
+<li><strong>beat sens</strong> <code>0.5 [0–1]</code>: how easily <code>beat</code> fires. Higher = more beats.<ul>
+<li><strong>What it listens to:</strong> the kick-drum range (about 40–250 Hz). Hats, vocals and synth stabs don&#39;t trigger <code>beat</code> (use <code>onset</code>, or a Band node, for those); a snare&#39;s low body can add to a kick on the same beat.</li>
+<li><strong>How it decides:</strong> it watches how much each part of that range just <em>rose</em>, compared with how loud it was over the last fifth of a second. A held bass note doesn&#39;t rise, so even a loud, sustained bassline adds nothing, and the kick on top of it still stands out (most of all at the top of the range, where a kick&#39;s attack sits above most basslines). A beat fires when the rise clearly beats what this music&#39;s rises usually look like (their recent average and spread), and is at least about 1 dB. Right after a beat, a kick&#39;s own tail or an echo can&#39;t fire again.</li>
+<li><strong>beat sens</strong> sets how clear that has to be: at 0 only strong, clean hits; at 1, nearly anything that jumps.</li>
+<li><strong>What that means in practice:</strong> kicks fire on the beat under a heavy bassline too (tested with a sub bass much louder than the kick: about 3 in 4 kicks or better, and nothing in between). A new bass note can fire a beat (it is a new sound in that range); if you get beats between kicks, lower sens. A steady roar with no music (crowd noise, wind on a mic) can flash it now and then at the default: lower sens to 0 between sets.</li>
+<li><strong>It doesn&#39;t depend on volume.</strong> It compares the range with itself a moment ago, so quiet and loud playback behave the same, and <code>gain</code>, <code>auto</code> and <code>smooth</code> don&#39;t affect it.</li>
+<li><strong>When it starts:</strong> it needs about a second of audio to learn what&#39;s usual, and fires nothing on silence (under −70 dB).</li>
+</ul>
+</li>
+<li><strong>smooth</strong> <code>0.05 [0–1]</code>: how slowly <code>level</code>, <code>bass</code>, <code>mid</code> and <code>high</code> fall after a peak, in seconds (the time to fall about two-thirds of the way). Rises are always instant. 0 = jittery, 0.3 = a smooth swell.</li>
+<li><strong>Outputs:</strong><ul>
+<li><code>level</code> (overall loudness), <code>bass</code> (20–250 Hz), <code>mid</code> (250 Hz–2 kHz), <code>high</code> (2–12 kHz): 0–1.</li>
+<li><code>beat</code>: a flash on each kick drum (about 15 ms after it): it jumps to 1 the instant a kick is detected, then fades back to 0 (to half in about 0.09 s, to ~0.1 in about 0.3 s). Between kicks it sits at 0, so wired straight into a slider it gives a short punch per kick, not a held value. To see whether it&#39;s firing, wire it into a Shape&#39;s size or a Strobe. For something that changes once per beat and stays changed, wire it into a Sequencer&#39;s <code>trigger</code> (with advance = trigger) or into Text&#39;s <code>next</code>: they step when <code>beat</code> crosses 0.5 on its way up.</li>
+<li><code>brightness</code>: how bright or bassy the sound is (its spectral centroid, the &quot;average&quot; frequency weighted by loudness), on a log scale from 100 Hz (0) to 10 kHz (1). A bass drop pulls it down; hi-hats, cymbals and distorted leads push it up. Goes through auto, gain and smooth like <code>level</code>. With auto on, it swings with changes in tone, so a steady sound reads 0.</li>
+<li><code>onset</code>: any <em>new</em> sound at any pitch (spectral flux: how much the spectrum grew since the last frame). It spikes on every note, chord change, snare or clap, not just kicks, and stays near 0 on held notes. Goes through auto, gain and smooth. Wire it into a Trigger or Strobe for hits that <code>beat</code> misses.</li>
+<li><code>pitch</code>: the strongest note right now, as its place in the octave: C = 0, C♯ = 1/12, D = 2/12 … B = 11/12 (A = 0.75), whatever the octave. It&#39;s read from a long, fine-grained spectrum (5.9 Hz steps, so even bass notes are told apart) averaged over about 0.3 s, and holds its last value while it&#39;s quiet. Made for hue: wire it straight into a hue slider and each note gets its own colour. With chords or full mixes it follows whichever note is loudest overall, so it&#39;s steadiest on melodic, sparse music.</li>
+<li><code>strength</code>: <code>beat</code> scaled by how big the hit was, next to the recent big ones: a full hit peaks at 1, a ghost note or soft kick at down to 0.35. Wire it where <code>beat</code> would go to make big hits punch harder than small ones. It&#39;s the last output, under <code>bpm</code>.</li>
+<li><code>bpm</code>: the tempo written inside the file&#39;s own metadata, as a plain BPM number (140, not 0–1), or 0 when the file has none. FL Studio&#39;s WAV exports carry it in an ACID chunk; MP3s use an ID3 <code>TBPM</code> or <code>TXXX</code> TEMPO tag; FLAC and Ogg use a <code>BPM</code> comment. The node shows it as <code>bpm: 140 (file)</code>. Wire it into a BPM Clock&#39;s <code>tempo</code> input and the clock locks to the song&#39;s tempo.</li>
+<li><code>spectrum</code>: image data carrying the spectrum, waveform and left/right channels, for Waves, Oscilloscope, Spectrogram, Band and 3D Object <code>bands</code>.</li>
+</ul>
+</li>
+</ul>
+<h2 id="band"><a class="anchor" href="#band" aria-hidden="true">#</a>Band</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/band-node.webp" alt="The Band node in the editor, with its controls at their defaults" width="268" height="270" loading="lazy" decoding="async" /></figure></div><p>Level and hits for any frequency range: snares around 2–5 kHz, hats 8–14 kHz, sub 30–60 Hz.</p>
+<ul>
+<li><strong>Input:</strong> <code>spectrum</code> from Audio In (unwired: both outputs stay 0).</li>
+<li><strong>low</strong> <code>2000</code> / <strong>high</strong> <code>5000</code> <code>[20–16000 Hz]</code>: the range. If low is above high they&#39;re swapped.</li>
+<li><strong>auto</strong> (on), <strong>gain</strong> <code>1 [0–4]</code>, <strong>smooth</strong> <code>0.05 [0–1]</code>: as on Audio In. The range&#39;s average loudness is auto-levelled, multiplied by gain, capped at 1, then smoothed on the way down.</li>
+<li><strong>hit sens</strong> <code>0.5 [0–1]</code>: how easily <code>hit</code> fires: when the range suddenly gets louder than its average over the last second, ×3.6 at 0, ×2.1 at 0.5, ×1.2 at 1, at most 5 a second. Use it for snares and hats that the kick-only <code>beat</code> misses.</li>
+<li><strong>Outputs:</strong> <code>level</code> (0–1) and <code>hit</code> (jumps to 1 on each onset in that range, then fades).</li>
+</ul>
+
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="prev" href="nodes.html"><small>Previous</small>All nodes</a>
+        <a class="next" href="nodes-control.html"><small>Next</small>Control</a>
+      </nav>
+    </main>
+  </div>
+  <script src="search.js" defer></script>
+  <script src="guide.js" defer></script>
+</body>
+</html>

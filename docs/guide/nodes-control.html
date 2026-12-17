@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Control · PatchFlow guide</title>
+  <meta name="description" content="PatchFlow guide: Control." />
+  <link rel="icon" type="image/png" href="../img/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="guide.css" />
+</head>
+<body>
+  <a class="skip" href="#doc">Skip to the guide</a>
+  <nav class="top" aria-label="Site">
+    <div class="bar">
+      <a class="logo" href="../index.html"><img src="../img/icon.png" alt="" width="28" height="28" />PatchFlow</a>
+      <ul>
+        <li><a href="index.html">Guide</a></li>
+        <li class="opt"><a href="https://github.com/paulcanning/PatchFlow">GitHub</a></li>
+        <li><a href="../index.html#download">Download</a></li>
+      </ul>
+    </div>
+  </nav>
+  <div class="layout">
+    <aside class="side">
+      <div class="search" role="search">
+        <label for="q">Search the guide</label>
+        <input id="q" type="search" placeholder="Search: a node, a control…" autocomplete="off" aria-controls="results" />
+        <ol id="results" class="results" hidden></ol>
+      </div>
+      <details class="menu" open>
+        <summary>All pages</summary>
+        <nav aria-label="Guide"><p class="side-group">Using PatchFlow</p><ul><li><a href="first-five-minutes.html">First five minutes</a></li><li><a href="the-editor.html">The editor</a></li><li><a href="how-signals-drive-sliders.html">How signals drive sliders</a></li><li><a href="toolbar.html">Toolbar</a></li><li><a href="set-list.html">Set list</a></li><li><a href="phone-remote-and-streaming-to-other-devices.html">Phone remote and streaming to other devices</a></li></ul><p class="side-group">Nodes</p><ul><li><a href="nodes.html">All nodes</a></li><li><a href="nodes-audio.html">Audio</a></li><li><a href="nodes-control.html" aria-current="page">Control</a><ul class="sub"><li><a href="#lfo">LFO</a></li><li><a href="#bpm-clock">BPM Clock</a></li><li><a href="#trigger">Trigger</a></li><li><a href="#midi-in">MIDI In</a></li><li><a href="#sequencer">Sequencer</a></li></ul></li><li><a href="nodes-signal.html">Signal</a></li><li><a href="nodes-sources.html">Sources</a></li><li><a href="nodes-3d.html">3D</a></li><li><a href="nodes-effects.html">Effects</a></li><li><a href="nodes-mix.html">Mix</a></li><li><a href="nodes-output.html">Output</a></li></ul><p class="side-group">Reference</p><ul><li><a href="recipes.html">Recipes</a></li><li><a href="files-formats-and-permissions.html">Files, formats and permissions</a></li><li><a href="keyboard-shortcuts.html">Keyboard shortcuts</a></li><li><a href="long-shows-and-recovery.html">Long shows and recovery</a></li><li><a href="known-limits.html">Known limits</a></li></ul></nav>
+      </details>
+    </aside>
+    <main id="doc" class="doc">
+      <p class="crumb"><a href="index.html">Guide</a> · Nodes</p><h1>Control</h1>
+      <h2 id="lfo"><a class="anchor" href="#lfo" aria-hidden="true">#</a>LFO</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/lfo-node.webp" alt="The LFO node in the editor, with its controls at their defaults" width="268" height="217" loading="lazy" decoding="async" /></figure></div><p>A repeating wave for movement without audio.</p>
+<ul>
+<li><strong>shape:</strong><ul>
+<li><code>sine</code>: smooth up and down, starting at 0.</li>
+<li><code>triangle</code>: straight up, straight down.</li>
+<li><code>saw</code>: ramps 0→1, then drops back to 0.</li>
+<li><code>ramp down</code>: drops 1→0, then jumps back to 1.</li>
+<li><code>square</code>: 1 for the first half of each cycle, 0 for the second.</li>
+<li><code>random</code>: a new random value at the start of each cycle, held until the next (sample and hold).</li>
+<li><code>smooth random</code>: glides from one random value to the next over each cycle.</li>
+</ul>
+</li>
+<li><strong>rate</strong> <code>0.5 [0–8]</code>: cycles per second (0.5 = one cycle every 2 s). With <code>beats</code> wired from a <strong>BPM Clock</strong>, it&#39;s cycles per beat instead, locked to the clock: 0.25 = once a bar of 4, 1 = every beat, 2 = twice a beat. A wired input adds to the slider as a plain number.</li>
+<li><strong>phase</strong> <code>0 [0–1]</code>: shifts the wave along by part of a cycle, e.g. two LFOs at phase 0 and 0.5 move in opposite directions.</li>
+<li><strong>Input <code>beats</code>:</strong> the BPM Clock&#39;s <code>beats</code> output. Unwired, the LFO runs freely on its own timer.</li>
+<li><strong>Output:</strong> <code>out</code> 0–1.</li>
+</ul>
+<h2 id="bpm-clock"><a class="anchor" href="#bpm-clock" aria-hidden="true">#</a>BPM Clock</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/bpm-clock-node.webp" alt="The BPM Clock node in the editor, with its controls at their defaults" width="268" height="246" loading="lazy" decoding="async" /></figure></div><p>A metronome for visuals. It counts beats at a tempo and puts out signals that line up with the music&#39;s beats and bars, so things can change <em>on</em> the beat rather than whenever a detector happens to fire. Bars are always 4 beats.</p>
+<p><strong>How it runs.</strong> Every frame the clock advances its beat count by <code>time since last frame × bpm / 60</code>, so at 120 BPM it counts 2 beats a second. It never stops or resets on its own. Everything else just keeps that count at the right speed (the tempo) and lined up with the music (the phase):</p>
+<ul>
+<li><strong>bpm</strong> <code>120 [40–240]</code>: the tempo. Set it by dragging, double-clicking to type, tapping, or letting <strong>follow</strong> set it. The slider moves when tap or follow changes the tempo, so you can always see the current tempo. A wired <code>bpm</code> input adds to the slider as a plain number (+1 = 1 BPM faster), so wire a Map for small tempo nudges.</li>
+<li><strong>tap:</strong> click it on the beat, at least twice. The tempo is the <em>median</em> gap between your last 8 taps, so one sloppy tap doesn&#39;t throw it off. It&#39;s rounded to 0.1 BPM and kept within 40–240. Stop for more than 2 s and the next tap starts a fresh count. <strong>Every tap also realigns the phase:</strong> the count snaps to the nearest whole beat, so the tap lands exactly on a beat. Tap once on the &quot;one&quot; of a bar to fix the phase without changing the tempo much. The button shows the tempo and where you are in the bar, e.g. <code>tap (128.0 BPM · 3/4)</code>.</li>
+<li><strong>follow:</strong><ul>
+<li><code>tap / manual</code> (default): the clock runs at the slider&#39;s tempo and ignores <code>sync</code>. Steady, and good when you know the tempo or tap it in.</li>
+<li><code>follow sync input</code>: the clock locks onto hits arriving at <code>sync</code>, usually Audio In <code>beat</code> or a Band <code>hit</code>. On each hit (a rise through 0.5):<ol>
+<li>it keeps the hits from the last 8 s;</li>
+<li>it tries every tempo from 40 to 240 BPM and scores how well the gaps between each hit and the next three fit whole numbers of beats. A missed beat is just a gap of two beats, and a stray hit in between fits nothing, so neither throws it. A fit to one beat counts more than a fit to several, so it picks the real beat rather than half or double it;</li>
+<li>once there are at least 4 hits, it sets bpm to the best tempo (fine-tuned to the gaps that fit it);</li>
+<li>it snaps the count to the nearest whole beat, so the phase locks to the hit.
+The tempo settles after a few beats of steady music and holds when hits stop (a breakdown), carrying on at the last tempo. A detector that fires on off-beats (8ths) as often as on the beat can make it pick double time: lower <strong>beat sens</strong> on the Audio In.</li>
+</ol>
+</li>
+</ul>
+</li>
+<li><strong>Input <code>sync</code>:</strong> the hits to follow. Ignored in <code>tap / manual</code> mode.</li>
+<li><strong>Input <code>tempo</code>:</strong> a BPM number, usually Audio In&#39;s <code>bpm</code> (the tempo tag in a file). While it&#39;s above 0 it overrides the slider, clamped to 40–240, so a 140 BPM WAV sets the clock to 140 as soon as it&#39;s loaded; the button then reads <code>auto</code> instead of <code>tap</code>. While an Audio In is playing a file, the beat count follows that file&#39;s playhead: the clock sits at beat 1 until you press play, stops when you pause, and stays in step after a scrub or loop. It&#39;s a plain tempo, unlike <code>bpm</code>, which adds to the slider.</li>
+<li><strong>Outputs</strong> (with a 4-beat bar, <code>beats</code> counting 0, 1, 2…):</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Output</th>
+<th>Shape</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>beat</code></td>
+<td>jumps to 1 on each beat, then fades to ~0 halfway through the beat</td>
+<td>pulses and flashes on the beat, exactly in time even when the detector misses one</td>
+</tr>
+<tr>
+<td><code>beats</code></td>
+<td>the running count: 0 → 1 → 2 → … (keeps climbing)</td>
+<td>LFO <code>beats</code> input, to lock an LFO to the tempo</td>
+</tr>
+<tr>
+<td><code>phase</code></td>
+<td>ramps 0 → 1 across each beat, then drops back</td>
+<td>smooth per-beat motion (a saw locked to the beat)</td>
+</tr>
+<tr>
+<td><code>bar</code></td>
+<td>ramps 0 → 1 across each 4-beat bar</td>
+<td>slow per-bar sweeps: rotation, hue, a Crossfade</td>
+</tr>
+<tr>
+<td><code>step</code></td>
+<td>0, ⅓, ⅔, 1: one step per beat of the bar</td>
+<td>stepping through 4 positions: wired straight into Switcher <code>select</code> (0–1 sweeps its 0–3 range) it shows deck a, b, c, d on beats 1–4; or hue jumps</td>
+</tr>
+</tbody></table>
+<p><strong>Typical patch.</strong> Audio In <code>beat</code> → BPM Clock <code>sync</code> (follow sync input), then BPM Clock <code>beat</code> → Trigger (<code>every</code> 4) → Switcher <code>select</code> to change looks every bar. See the <em>Beat-switched looks</em> example.</p>
+<h2 id="trigger"><a class="anchor" href="#trigger" aria-hidden="true">#</a>Trigger</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/trigger-node.webp" alt="The Trigger node in the editor, with its controls at their defaults" width="268" height="214" loading="lazy" decoding="async" /></figure></div><p>Turns hits into changes.</p>
+<ul>
+<li><strong>trigger</strong> <code>0 [0–1]</code>: wire a beat, a Band <code>hit</code>, a BPM Clock <code>beat</code> or a MIDI gate. Each time the value rises through 0.5 counts as one hit; it has to fall back below 0.5 before it can count again. Dragging the slider past halfway fires it by hand.</li>
+<li><strong>every</strong> <code>1 [1–16]</code>: fire on every Nth hit (4 with a beat = once a bar). Hits in between are counted but change nothing.</li>
+<li><strong>mode:</strong> what <code>out</code> does each time it fires:<ul>
+<li><code>random</code>: a new random value 0–1.</li>
+<li><code>step</code>: the next of <strong>steps</strong> evenly spaced values from 0 to 1, then back to 0 (4 steps: 0, ⅓, ⅔, 1, 0…).</li>
+<li><code>ping-pong</code>: the same values, but up then back down (0, ⅓, ⅔, 1, ⅔, ⅓, 0…).</li>
+<li><code>toggle</code>: flips between 0 and 1.</li>
+</ul>
+</li>
+<li><strong>steps</strong> <code>4 [2–16]</code>: how many values <code>step</code> and <code>ping-pong</code> move through. Set it to the number of things you&#39;re switching between (4 for a Switcher).</li>
+<li><strong>Outputs:</strong> <code>out</code> holds its value until the next fire. <code>pulse</code> jumps to 1 when it fires and fades out over about a quarter of a second, e.g. for a flash on every 4th beat.</li>
+</ul>
+<h2 id="midi-in"><a class="anchor" href="#midi-in" aria-hidden="true">#</a>MIDI In</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/midi-in-node.webp" alt="The MIDI In node in the editor, with its controls at their defaults" width="268" height="170" loading="lazy" decoding="async" /></figure></div><p>A MIDI controller as signals.</p>
+<ul>
+<li><strong>learn</strong>, then move a knob or fader or hit a pad. The button shows what it&#39;s mapped to, e.g. <code>CC 21 · ch 1</code>. The node lists connected MIDI devices.</li>
+<li><strong>Outputs:</strong> <code>value</code> (0–1: CC position or note velocity), <code>gate</code> (1 while a note is held or a CC is past halfway), <code>pitch</code> (note / 127).</li>
+<li>To map a slider directly, use <strong>MIDI learn</strong> on the slider (see above).</li>
+</ul>
+<h2 id="sequencer"><a class="anchor" href="#sequencer" aria-hidden="true">#</a>Sequencer</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/sequencer-node.webp" alt="The Sequencer node in the editor, with its controls at their defaults" width="268" height="417" loading="lazy" decoding="async" /></figure></div><p>A row of up to 16 values played one after another, like a drum machine&#39;s step sequencer, for patterns that repeat with the music.</p>
+<ul>
+<li><strong>Bar editor:</strong> each bar is one step&#39;s value (0 at the bottom, 1 at the top). Click or drag across the bars to paint them; a fast drag paints a straight line across the bars it passes, and dragging along the bottom edge sets steps to 0. The playing step is yellow, and every 4th bar is lighter so beats of a bar are easy to see. The pattern is saved with the scene and undo covers it.</li>
+<li><strong>steps</strong> <code>8 [1–16]</code>: how many bars are used.</li>
+<li><strong>snap:</strong> whether painted values jump between levels. Faint lines show the levels while it snaps.<ul>
+<li><code>auto</code> (default): if <code>out</code> is wired into a control with whole-number steps, painting snaps to them. Wired into a Switcher&#39;s <code>select</code>, you get its four decks, labelled <strong>a b c d</strong>; into Shape <code>sides</code>, each number of sides. Wired into anything smooth (size, hue…), or not wired, it paints freely.</li>
+<li><code>off</code>: always free (to 0.01; the bottom edge still snaps to 0).</li>
+<li><code>2</code>, <code>3</code>, <code>4</code>, <code>5</code>, <code>6</code>, <code>8</code>: that many evenly spaced levels from 0 to 1, whatever it&#39;s wired to.</li>
+<li>Choosing a snap moves the bars already painted onto its levels. Opening a scene never changes them.</li>
+</ul>
+</li>
+<li><strong>advance:</strong> what moves it to the next step:<ul>
+<li><code>clock</code>: wire a <strong>BPM Clock</strong> <code>beats</code> into <code>beats</code> and <strong>rate</strong> <code>1 [0–8]</code> is steps per beat (1 = a step each beat, 4 = sixteenth notes, 0.5 = every other beat). It&#39;s locked to the clock, so step 1 lands on the beat. Unwired, rate is steps per second.</li>
+<li><code>trigger</code>: one step each time <strong>trigger</strong> rises through 0.5. Wire a beat, a Band <code>hit</code>, <code>onset</code> or a MIDI gate into it.</li>
+</ul>
+</li>
+<li><strong>direction:</strong> <code>forward</code>, <code>backward</code>, <code>ping-pong</code> (there and back, without repeating the ends) or <code>random</code> (any step each time).</li>
+<li><strong>Outputs:</strong><ul>
+<li><code>out</code>: the current step&#39;s value, held until the next step. Wire it into anything: hue, size, Switcher <code>select</code>, a Crossfade.</li>
+<li><code>pulse</code>: jumps to 1 at the start of every step and fades over about a quarter of a second, for flashes in time with the pattern.</li>
+<li><code>step</code>: which step is playing, 0 (first) to 1 (last).</li>
+</ul>
+</li>
+<li>Put a <strong>Map</strong> after <code>out</code> (attack/release) to glide between steps instead of jumping.</li>
+</ul>
+
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="prev" href="nodes-audio.html"><small>Previous</small>Audio</a>
+        <a class="next" href="nodes-signal.html"><small>Next</small>Signal</a>
+      </nav>
+    </main>
+  </div>
+  <script src="search.js" defer></script>
+  <script src="guide.js" defer></script>
+</body>
+</html>

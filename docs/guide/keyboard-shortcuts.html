@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Keyboard shortcuts · PatchFlow guide</title>
+  <meta name="description" content="PatchFlow guide: Keyboard shortcuts." />
+  <link rel="icon" type="image/png" href="../img/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="guide.css" />
+</head>
+<body>
+  <a class="skip" href="#doc">Skip to the guide</a>
+  <nav class="top" aria-label="Site">
+    <div class="bar">
+      <a class="logo" href="../index.html"><img src="../img/icon.png" alt="" width="28" height="28" />PatchFlow</a>
+      <ul>
+        <li><a href="index.html">Guide</a></li>
+        <li class="opt"><a href="https://github.com/paulcanning/PatchFlow">GitHub</a></li>
+        <li><a href="../index.html#download">Download</a></li>
+      </ul>
+    </div>
+  </nav>
+  <div class="layout">
+    <aside class="side">
+      <div class="search" role="search">
+        <label for="q">Search the guide</label>
+        <input id="q" type="search" placeholder="Search: a node, a control…" autocomplete="off" aria-controls="results" />
+        <ol id="results" class="results" hidden></ol>
+      </div>
+      <details class="menu" open>
+        <summary>All pages</summary>
+        <nav aria-label="Guide"><p class="side-group">Using PatchFlow</p><ul><li><a href="first-five-minutes.html">First five minutes</a></li><li><a href="the-editor.html">The editor</a></li><li><a href="how-signals-drive-sliders.html">How signals drive sliders</a></li><li><a href="toolbar.html">Toolbar</a></li><li><a href="set-list.html">Set list</a></li><li><a href="phone-remote-and-streaming-to-other-devices.html">Phone remote and streaming to other devices</a></li></ul><p class="side-group">Nodes</p><ul><li><a href="nodes.html">All nodes</a></li><li><a href="nodes-audio.html">Audio</a></li><li><a href="nodes-control.html">Control</a></li><li><a href="nodes-signal.html">Signal</a></li><li><a href="nodes-sources.html">Sources</a></li><li><a href="nodes-3d.html">3D</a></li><li><a href="nodes-effects.html">Effects</a></li><li><a href="nodes-mix.html">Mix</a></li><li><a href="nodes-output.html">Output</a></li></ul><p class="side-group">Reference</p><ul><li><a href="recipes.html">Recipes</a></li><li><a href="files-formats-and-permissions.html">Files, formats and permissions</a></li><li><a href="keyboard-shortcuts.html" aria-current="page">Keyboard shortcuts</a></li><li><a href="long-shows-and-recovery.html">Long shows and recovery</a></li><li><a href="known-limits.html">Known limits</a></li></ul></nav>
+      </details>
+    </aside>
+    <main id="doc" class="doc">
+      <p class="crumb"><a href="index.html">Guide</a> · Reference</p><h1>Keyboard shortcuts</h1>
+      <p>On Windows and Linux read <strong>⌘</strong> as <strong>Ctrl</strong> and <strong>⇧⌘</strong> as <strong>Ctrl+Shift</strong>; the menus, toolbar tooltips and right-click items say which key this machine uses.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Where</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>⌘S / ⇧⌘S / ⌘O</td>
+<td>anywhere</td>
+<td>save / save as / open</td>
+</tr>
+<tr>
+<td>F</td>
+<td>editor</td>
+<td>fit everything in view</td>
+</tr>
+<tr>
+<td>P</td>
+<td>editor</td>
+<td>show / hide preview</td>
+</tr>
+<tr>
+<td>B</td>
+<td>editor</td>
+<td>bypass the selected nodes (again: turn them back on)</td>
+</tr>
+<tr>
+<td>W</td>
+<td>editor</td>
+<td>show / hide signal wires</td>
+</tr>
+<tr>
+<td>Q</td>
+<td>editor</td>
+<td>straighten the wires into the selected nodes (moves them up or down)</td>
+</tr>
+<tr>
+<td>⌘F</td>
+<td>editor</td>
+<td>find a node by name or type: Enter jumps to the next match (⇧Enter: previous), Esc closes</td>
+</tr>
+<tr>
+<td>G</td>
+<td>editor</td>
+<td>snap to grid on / off (hold Alt while dragging to move freely)</td>
+</tr>
+<tr>
+<td>.</td>
+<td>editor, output windows</td>
+<td>blackout on / off: every Output goes black</td>
+</tr>
+<tr>
+<td>, (hold)</td>
+<td>editor, output windows</td>
+<td>flash: every Output goes full white while held</td>
+</tr>
+<tr>
+<td>1–8 / Shift+1–8</td>
+<td>editor</td>
+<td>recall / store snapshot</td>
+</tr>
+<tr>
+<td>⌘Z / ⇧⌘Z (⌘Y)</td>
+<td>anywhere</td>
+<td>undo / redo (in a text box: text undo)</td>
+</tr>
+<tr>
+<td>⌘A</td>
+<td>editor</td>
+<td>select all nodes</td>
+</tr>
+<tr>
+<td>⌘C / ⌘X / ⌘V / ⌘D</td>
+<td>editor</td>
+<td>copy / cut / paste / duplicate nodes (in a text box: text)</td>
+</tr>
+<tr>
+<td>drag on empty canvas</td>
+<td>editor</td>
+<td>box-select</td>
+</tr>
+<tr>
+<td>two-finger scroll, Space-drag, middle-drag</td>
+<td>editor</td>
+<td>pan</td>
+</tr>
+<tr>
+<td>pinch, ⌘-scroll</td>
+<td>editor</td>
+<td>zoom</td>
+</tr>
+<tr>
+<td>Delete / Backspace</td>
+<td>editor</td>
+<td>delete selected nodes or wires (on a focused slider: reset it)</td>
+</tr>
+<tr>
+<td>0</td>
+<td>focused slider</td>
+<td>set to 0</td>
+</tr>
+<tr>
+<td>Shift + click</td>
+<td>editor</td>
+<td>add / remove a node from the selection</td>
+</tr>
+<tr>
+<td>⌘/Ctrl + Enter</td>
+<td>Custom shader code</td>
+<td>apply</td>
+</tr>
+<tr>
+<td>Esc</td>
+<td>output window</td>
+<td>close it (leaving fullscreen properly)</td>
+</tr>
+<tr>
+<td>F</td>
+<td>output window</td>
+<td>toggle fps readout</td>
+</tr>
+<tr>
+<td>1–8 / Shift+1–8</td>
+<td>output window</td>
+<td>recall / store snapshot (so you can switch looks with a fullscreen output focused)</td>
+</tr>
+<tr>
+<td>Enter</td>
+<td>set list open</td>
+<td>go: fade the cued scene in</td>
+</tr>
+<tr>
+<td>↑ / ↓</td>
+<td>set list open</td>
+<td>cue the previous / next scene</td>
+</tr>
+</tbody></table>
+<hr>
+<hr>
+
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="prev" href="files-formats-and-permissions.html"><small>Previous</small>Files, formats and permissions</a>
+        <a class="next" href="long-shows-and-recovery.html"><small>Next</small>Long shows and recovery</a>
+      </nav>
+    </main>
+  </div>
+  <script src="search.js" defer></script>
+  <script src="guide.js" defer></script>
+</body>
+</html>

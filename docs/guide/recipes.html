@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Recipes · PatchFlow guide</title>
+  <meta name="description" content="PatchFlow guide: Recipes." />
+  <link rel="icon" type="image/png" href="../img/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="guide.css" />
+</head>
+<body>
+  <a class="skip" href="#doc">Skip to the guide</a>
+  <nav class="top" aria-label="Site">
+    <div class="bar">
+      <a class="logo" href="../index.html"><img src="../img/icon.png" alt="" width="28" height="28" />PatchFlow</a>
+      <ul>
+        <li><a href="index.html">Guide</a></li>
+        <li class="opt"><a href="https://github.com/paulcanning/PatchFlow">GitHub</a></li>
+        <li><a href="../index.html#download">Download</a></li>
+      </ul>
+    </div>
+  </nav>
+  <div class="layout">
+    <aside class="side">
+      <div class="search" role="search">
+        <label for="q">Search the guide</label>
+        <input id="q" type="search" placeholder="Search: a node, a control…" autocomplete="off" aria-controls="results" />
+        <ol id="results" class="results" hidden></ol>
+      </div>
+      <details class="menu" open>
+        <summary>All pages</summary>
+        <nav aria-label="Guide"><p class="side-group">Using PatchFlow</p><ul><li><a href="first-five-minutes.html">First five minutes</a></li><li><a href="the-editor.html">The editor</a></li><li><a href="how-signals-drive-sliders.html">How signals drive sliders</a></li><li><a href="toolbar.html">Toolbar</a></li><li><a href="set-list.html">Set list</a></li><li><a href="phone-remote-and-streaming-to-other-devices.html">Phone remote and streaming to other devices</a></li></ul><p class="side-group">Nodes</p><ul><li><a href="nodes.html">All nodes</a></li><li><a href="nodes-audio.html">Audio</a></li><li><a href="nodes-control.html">Control</a></li><li><a href="nodes-signal.html">Signal</a></li><li><a href="nodes-sources.html">Sources</a></li><li><a href="nodes-3d.html">3D</a></li><li><a href="nodes-effects.html">Effects</a></li><li><a href="nodes-mix.html">Mix</a></li><li><a href="nodes-output.html">Output</a></li></ul><p class="side-group">Reference</p><ul><li><a href="recipes.html" aria-current="page">Recipes</a></li><li><a href="files-formats-and-permissions.html">Files, formats and permissions</a></li><li><a href="keyboard-shortcuts.html">Keyboard shortcuts</a></li><li><a href="long-shows-and-recovery.html">Long shows and recovery</a></li><li><a href="known-limits.html">Known limits</a></li></ul></nav>
+      </details>
+    </aside>
+    <main id="doc" class="doc">
+      <p class="crumb"><a href="index.html">Guide</a> · Reference</p><h1>Recipes</h1>
+      <ul>
+<li><strong>Shape that kicks with the drum:</strong> Audio In <code>bass</code> → Map (gain 0.8, release 0.3) → Shape <code>size</code>. Shape → Glow → Output.</li>
+<li><strong>Snare flashes:</strong> Audio In <code>spectrum</code> → <strong>Band</strong> (low 2000, high 5000). Band <code>hit</code> → <strong>Strobe</strong> <code>trigger</code> (mode invert, amount 0.6), placed just before the Output.</li>
+<li><strong>Change look every 4 bars:</strong> Audio In <code>beat</code> → <strong>BPM Clock</strong> (follow sync input). Clock <code>beat</code> → <strong>Trigger</strong> (every 16, mode step, steps 4) → <strong>Switcher</strong> <code>select</code>, with four different chains in a b c d.</li>
+<li><strong>Tempo-locked motion:</strong> BPM Clock <code>beats</code> → <strong>LFO</strong> <code>beats</code> (rate 0.25 = one sweep per bar) → Transform <code>rotate</code> or Kaleidoscope <code>rotation</code>.</li>
+<li><strong>MilkDrop-style tunnel:</strong> Shape (ring) → <strong>Feedback</strong> (zoom 1.03, rotate 0.02, hueShift 0.02) → Glow. Wire bass into Feedback <code>zoom</code>.</li>
+<li><strong>Logo stencil:</strong> Image (an SVG) → <strong>Edges</strong> → Glow; Image → <strong>Particles</strong> (shape <em>map (alpha)</em>, mode 2d); Video In + Image → <strong>Blend</strong> (mode <em>mask</em>).</li>
+<li><strong>3D spectrum ring:</strong> Audio In <code>spectrum</code> → <strong>3D Object</strong> <code>spectrum</code>, with shape box, copies 32, layout ring, bands 2.</li>
+<li><strong>Fireworks on the kick:</strong> Audio In <code>beat</code> → Particles <code>trigger</code>, shape fireworks. Or a BPM Clock <code>beat</code> → Trigger (every 4) for one shell a bar.</li>
+<li><strong>Live camera time-smear:</strong> Video In (camera) → <strong>Slit-scan</strong> (top → bottom) → Colour.</li>
+<li><strong>Joy Division:</strong> Audio In <code>spectrum</code> → <strong>Spectrogram</strong> (mode 2d waterfall) → <strong>Ridgelines</strong> (fill black, soften 0.4): a scrolling mountain range of the music.</li>
+<li><strong>Psychedelic mandala (UV-poster / festival look):</strong> Shape (grid) → <strong>Kaleidoscope</strong> → <strong>Contours</strong> (density 12, lines 0.3, sat 0.65). Wire Audio In <code>bass</code> into Contours <code>flow</code> so the bands surge on the drops, and an LFO into Kaleidoscope <code>rotation</code>.</li>
+<li><strong>Dancer controls the visuals:</strong> Video In (camera) → <strong>Body Tracking</strong>. <code>right hand y</code> → Twirl <code>amount</code>, <code>left hand x</code> → Shape <code>hue</code>. Body Tracking <code>out</code> → <strong>Feedback</strong> for a trail of the dancer, over a Noise field with Blend.</li>
+<li><strong>Projection mapping:</strong> Output → <strong>edit warp</strong>, drag the corners onto the surface, then turn edit warp off. <strong>warp</strong> stays on.</li>
+<li><strong>Stream to Twitch / YouTube:</strong> Output → <strong>syphon</strong> on → in OBS add <em>Syphon Client</em> &quot;AV – Output N&quot;.</li>
+<li><strong>Scratch a video to the beat:</strong> Video In (an every-frame-keyframe copy, see Video In) with <strong>playback</strong> position. Audio In <code>bass</code> → Map (gain 0.5, release 0.4) → <code>position</code>. Every kick jumps forward, and the release drifts it back.</li>
+<li><strong>Lyrics on the beat:</strong> Text → <strong>load text file</strong> (one lyric per line). BPM Clock <code>beat</code> → Trigger (every 4) <code>pulse</code> → Text <code>next</code>: a new line every bar. For lyrics timed to the song itself, load a <code>.lrc</code> file instead (see Text).</li>
+<li><strong>A melody in colour:</strong> Audio In <code>pitch</code> → Shape <code>hue</code>. Each note gets its own colour (C red … through the rainbow).</li>
+<li><strong>Patterned pulses:</strong> BPM Clock <code>beats</code> → <strong>Sequencer</strong> <code>beats</code> (rate 2, steps 8; paint a rhythm). <code>out</code> → Map (release 0.15) → Shape <code>size</code>, or <code>pulse</code> → Strobe <code>trigger</code>.</li>
+<li><strong>Your logo in 3D:</strong> 3D Object → <strong>load model</strong> (a GLB of your logo), copies 12, layout ring, spinY 0.3, with Audio In <code>spectrum</code> → <code>spectrum</code> and bands 1.</li>
+<li><strong>Song moments:</strong> set up a look and <strong>Shift+1</strong>, another and <strong>Shift+2</strong>… then press <strong>1, 2…</strong> live with morph 2 s.</li>
+</ul>
+<hr>
+
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="prev" href="nodes-output.html"><small>Previous</small>Output</a>
+        <a class="next" href="files-formats-and-permissions.html"><small>Next</small>Files, formats and permissions</a>
+      </nav>
+    </main>
+  </div>
+  <script src="search.js" defer></script>
+  <script src="guide.js" defer></script>
+</body>
+</html>

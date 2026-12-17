@@ -12,6 +12,7 @@ Node-based, audio-reactive visuals for live shows, streams and installations. Wi
 <!-- web -->
 <p align="center">
   <a href="https://paulcanning.github.io/PatchFlow/"><b>Website</b></a> ·
+  <a href="https://paulcanning.github.io/PatchFlow/guide/"><b>Guide</b></a> ·
   <a href="https://github.com/paulcanning/PatchFlow/releases/latest"><b>Download</b></a> ·
   <a href="#first-five-minutes"><b>Quick start</b></a> ·
   <a href="#node-reference"><b>Node reference</b></a> ·
@@ -574,7 +575,7 @@ A video file, a camera, or a screen or app window.
 - **Outputs:** `out` plus `brightness` and `motion` (0–1, how much the picture is changing), so video can drive other things.
 
 #### Body Tracking
-Finds a person in any picture wired into **src** (usually Video In with a camera or a file) and turns them into signals and a mask. It uses Google's MediaPipe pose model, which ships with the app and runs offline.
+Finds a person in any picture wired into **src** (usually Video In with a camera or a file) and turns them into signals and a mask. It uses two of Google's MediaPipe models, which ship with the app and run offline: the pose model for the hands and head, and the selfie segmenter for the mask.
 - **Outputs:**
   - `out`: the person cut out of **src**, with everything else transparent. Put it over Feedback, or over a different background with Blend.
   - `mask`: the person in white on transparent, for Blend (mode *mask*) or anything that takes an image.
@@ -582,7 +583,9 @@ Finds a person in any picture wired into **src** (usually Video In with a camera
   - `present`: 1 while someone is in view, 0 when not. When the person leaves, the positions hold their last place.
 - **show points:** draws a ring on `out` at each tracked point: left hand cyan, right hand magenta, head yellow. The rings use the smoothed positions, so they show exactly what the signals send. Turn it off for the show.
 - **smoothing** `0.1 [0–1]`: steadies the positions. 0 follows every jitter; 1 glides about a third of a second behind.
-- One person at a time (the most prominent). It works on a 384-pixel-wide copy of the picture in the background, so it doesn't slow rendering, and the signals trail the picture by a frame or two.
+- **feather** `0.3 [0–1]`: the mask's edge, from crisp (0) to soft (1). The edge is snapped to the picture's own edges, so a thin arm against the sky doesn't carry a band of sky with it.
+- **steady** `0.5 [0–1]`: calms the shimmer along the mask's edge. Only small flickers are smoothed: when someone moves, the mask follows straight away. 0 takes each frame as it comes.
+- One person at a time for the hands and head (the most prominent). The mask finds everyone in view. It works on a 384-pixel-wide copy of the picture in the background, about 30 times a second, so it doesn't slow rendering. The mask takes a moment to work out, so `out` shows the frame the mask was made from, a frame or two behind the live picture: that way a moving person and their mask always line up. The signals trail by the same amount.
 
 #### Gradient
 Backgrounds, fills and masks.
@@ -1504,7 +1507,7 @@ PatchFlow is built to run unattended for hours or days:
 - **ProRes and MJPEG video can't be played**; use H.264, HEVC, VP9 or AV1.
 - **Phone remote and streams are local-network only** (no internet relay), and the pairing link changes each launch. Venue Wi-Fi that isolates devices from each other ("client isolation", common on guest networks) blocks them; use your own router or the Mac's Ethernet.
 - **Streams are video only** and use VP8. They've been tested with Chromium browsers; Safari on iPhone / iPad should work (it has the same WebRTC support) but hasn't been tested here.
-- **Body Tracking** follows one person's wrists and nose only: no fingers, face expressions or multiple people. It needs the person reasonably visible; dark rooms and very small figures lose them.
+- **Body Tracking** follows one person's wrists and nose only: no fingers, face expressions or multiple people. It needs the person reasonably visible; dark rooms and very small figures lose them. Its mask is worked out at 256 pixels, so fine detail like loose hair is approximate, and where clothes match the background closely the edge can take a little of it.
 - **Audio In `pitch`** follows the loudest note, which suits melodies and sparse music better than dense mixes. It isn't chord or key detection.
 
 ## Thanks

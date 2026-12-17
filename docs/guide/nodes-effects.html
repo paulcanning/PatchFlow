@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Effects · PatchFlow guide</title>
+  <meta name="description" content="PatchFlow guide: Effects." />
+  <link rel="icon" type="image/png" href="../img/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="guide.css" />
+</head>
+<body>
+  <a class="skip" href="#doc">Skip to the guide</a>
+  <nav class="top" aria-label="Site">
+    <div class="bar">
+      <a class="logo" href="../index.html"><img src="../img/icon.png" alt="" width="28" height="28" />PatchFlow</a>
+      <ul>
+        <li><a href="index.html">Guide</a></li>
+        <li class="opt"><a href="https://github.com/paulcanning/PatchFlow">GitHub</a></li>
+        <li><a href="../index.html#download">Download</a></li>
+      </ul>
+    </div>
+  </nav>
+  <div class="layout">
+    <aside class="side">
+      <div class="search" role="search">
+        <label for="q">Search the guide</label>
+        <input id="q" type="search" placeholder="Search: a node, a control…" autocomplete="off" aria-controls="results" />
+        <ol id="results" class="results" hidden></ol>
+      </div>
+      <details class="menu" open>
+        <summary>All pages</summary>
+        <nav aria-label="Guide"><p class="side-group">Using PatchFlow</p><ul><li><a href="first-five-minutes.html">First five minutes</a></li><li><a href="the-editor.html">The editor</a></li><li><a href="how-signals-drive-sliders.html">How signals drive sliders</a></li><li><a href="toolbar.html">Toolbar</a></li><li><a href="set-list.html">Set list</a></li><li><a href="phone-remote-and-streaming-to-other-devices.html">Phone remote and streaming to other devices</a></li></ul><p class="side-group">Nodes</p><ul><li><a href="nodes.html">All nodes</a></li><li><a href="nodes-audio.html">Audio</a></li><li><a href="nodes-control.html">Control</a></li><li><a href="nodes-signal.html">Signal</a></li><li><a href="nodes-sources.html">Sources</a></li><li><a href="nodes-3d.html">3D</a></li><li><a href="nodes-effects.html" aria-current="page">Effects</a><ul class="sub"><li><a href="#aberration">Aberration</a></li><li><a href="#anamorphic-flare">Anamorphic flare</a></li><li><a href="#ascii">ASCII</a></li><li><a href="#blur">Blur</a></li><li><a href="#colour">Colour</a></li><li><a href="#crt">CRT</a></li><li><a href="#datamosh">Datamosh</a></li><li><a href="#displace">Displace</a></li><li><a href="#dither">Dither</a></li><li><a href="#droste">Droste</a></li><li><a href="#echo">Echo</a></li><li><a href="#edges">Edges</a></li><li><a href="#feedback">Feedback</a></li><li><a href="#fluid">Fluid</a></li><li><a href="#glass">Glass</a></li><li><a href="#glitch">Glitch</a></li><li><a href="#glow">Glow</a></li><li><a href="#gradient-map">Gradient map</a></li><li><a href="#halftone">Halftone</a></li><li><a href="#kaleidoscope">Kaleidoscope</a></li><li><a href="#key">Key</a></li><li><a href="#laser-beams">Laser beams</a></li><li><a href="#led-wall">LED wall</a></li><li><a href="#lens">Lens</a></li><li><a href="#light-rays">Light rays</a></li><li><a href="#mirror">Mirror</a></li><li><a href="#mosaic">Mosaic</a></li><li><a href="#motion">Motion</a></li><li><a href="#noise">Noise</a></li><li><a href="#oil-paint">Oil paint</a></li><li><a href="#pixelate">Pixelate</a></li><li><a href="#pixel-sort">Pixel sort</a></li><li><a href="#polar">Polar</a></li><li><a href="#posterize">Posterize</a></li><li><a href="#relief">Relief</a></li><li><a href="#rgb-delay">RGB delay</a></li><li><a href="#ripple">Ripple</a></li><li><a href="#slit-scan">Slit-scan</a></li><li><a href="#strobe">Strobe</a></li><li><a href="#threshold">Threshold</a></li><li><a href="#tile">Tile</a></li><li><a href="#tilt-shift">Tilt-shift</a></li><li><a href="#trails">Trails</a></li><li><a href="#transform">Transform</a></li><li><a href="#twirl">Twirl</a></li><li><a href="#vhs">VHS</a></li><li><a href="#vignette">Vignette</a></li><li><a href="#wave-warp">Wave warp</a></li><li><a href="#contours">Contours</a></li><li><a href="#hex-kaleidoscope">Hex kaleidoscope</a></li><li><a href="#kaleido-tunnel">Kaleido tunnel</a></li><li><a href="#shake">Shake</a></li><li><a href="#iris">Iris</a></li><li><a href="#clone">Clone</a></li><li><a href="#wrap">Wrap</a></li><li><a href="#hold">Hold</a></li><li><a href="#interlace">Interlace</a></li><li><a href="#shatter">Shatter</a></li><li><a href="#compression">Compression</a></li><li><a href="#signal-loss">Signal loss</a></li><li><a href="#wiggle-3d">Wiggle 3D</a></li><li><a href="#stereogram">Stereogram</a></li><li><a href="#goo">Goo</a></li><li><a href="#zoom-blur">Zoom blur</a></li><li><a href="#spin-blur">Spin blur</a></li><li><a href="#ridgelines">Ridgelines</a></li></ul></li><li><a href="nodes-mix.html">Mix</a></li><li><a href="nodes-output.html">Output</a></li></ul><p class="side-group">Reference</p><ul><li><a href="recipes.html">Recipes</a></li><li><a href="files-formats-and-permissions.html">Files, formats and permissions</a></li><li><a href="keyboard-shortcuts.html">Keyboard shortcuts</a></li><li><a href="long-shows-and-recovery.html">Long shows and recovery</a></li><li><a href="known-limits.html">Known limits</a></li></ul></nav>
+      </details>
+    </aside>
+    <main id="doc" class="doc">
+      <p class="crumb"><a href="index.html">Guide</a> · Nodes</p><h1>Effects</h1>
+      <p>Every effect takes an image in <code>src</code> and outputs the processed image. Several can be stacked in a chain.</p>
+<p>&quot;Per frame&quot; controls (Trails, Feedback, Fluid) apply again every frame, so small values add up fast: at 60 fps a rotate of 0.01 is about a tenth of a turn per second.</p>
+<h2 id="aberration"><a class="anchor" href="#aberration" aria-hidden="true">#</a>Aberration</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/aberration-node.webp" alt="The Aberration node in the editor, with its controls at their defaults" width="268" height="166" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/aberration.webp" alt="What Aberration makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>RGB channel split (lens fringing).</p>
+<ul>
+<li><strong>amount</strong> <code>0.01 [0–0.1]</code>: how far red and blue are pulled apart, as a fraction of the frame (0.01 = 1%). Red moves one way and blue the other, while green stays put.</li>
+<li><strong>mode:</strong> <code>radial</code> splits outward from the centre (none in the middle, full at the edges, like a cheap lens); <code>linear</code> splits everything the same amount in one direction.</li>
+<li><strong>angle</strong> <code>0 [0–1]</code>: that direction in turns (linear only).</li>
+</ul>
+<h2 id="anamorphic-flare"><a class="anchor" href="#anamorphic-flare" aria-hidden="true">#</a>Anamorphic flare</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/anamorphic-flare-node.webp" alt="The Anamorphic flare node in the editor, with its controls at their defaults" width="268" height="222" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/anamorphic-flare.webp" alt="What Anamorphic flare makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Long thin streaks from bright points, like cinema lenses (great on particles and text).</p>
+<ul>
+<li><strong>threshold</strong> <code>0.6 [0–1]</code>: only brightness above this streaks.</li>
+<li><strong>reach</strong> <code>0.5 [0.05–1]</code>: how long the streaks are (1 ≈ the whole frame width). <strong>intensity</strong> <code>1 [0–4]</code>: how bright.</li>
+<li><strong>hue</strong> <code>0.6 [0–1]</code>: streak colour (0.6 = the classic blue). <strong>angle</strong> <code>0 [0–1]</code>: streak direction in half-turns (0 = horizontal, 0.5 = vertical).</li>
+<li>Large bright areas streak too, but softly clipped so they don&#39;t blow the frame out.</li>
+</ul>
+<h2 id="ascii"><a class="anchor" href="#ascii" aria-hidden="true">#</a>ASCII</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/ascii-node.webp" alt="The ASCII node in the editor, with its controls at their defaults" width="268" height="138" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/ascii.webp" alt="What ASCII makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Picture made of characters by brightness.</p>
+<ul>
+<li><strong>size</strong> <code>12 [4–48]</code>: character cell size in pixels. Each cell becomes one of <code> .:-=+*#%@</code>, chosen by its brightness. Transparent where there&#39;s no ink.</li>
+<li><strong>colour:</strong> <code>source colour</code> (each character tinted with the picture), <code>white</code>, <code>terminal green</code>.</li>
+</ul>
+<h2 id="blur"><a class="anchor" href="#blur" aria-hidden="true">#</a>Blur</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/blur-node.webp" alt="The Blur node in the editor, with its controls at their defaults" width="268" height="166" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/blur.webp" alt="What Blur makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Soft blur.</p>
+<ul>
+<li><strong>amount</strong> <code>0.3 [0–1]</code>: blur strength (gaussian reaches about 500 px at 1).</li>
+<li><strong>mode:</strong> <code>gaussian</code> (soft all over), <code>zoom</code> (streaks towards the centre, like rushing forwards), <code>spin</code> (circular smear around the centre), <code>motion</code> (streaks in one direction).</li>
+<li><strong>angle</strong> <code>0 [0–1]</code>: the motion direction in turns (motion only).</li>
+</ul>
+<h2 id="colour"><a class="anchor" href="#colour" aria-hidden="true">#</a>Colour</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/colour-node.webp" alt="The Colour node in the editor, with its controls at their defaults" width="268" height="222" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/colour.webp" alt="What Colour makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Colour correction.</p>
+<ul>
+<li><strong>hue</strong> <code>0 [−1–1]</code>: rotates every colour around the colour wheel (±1 = all the way round, so ±0.5 swaps colours for their opposites). Wire an LFO in for colour cycling.</li>
+<li><strong>saturation</strong> <code>1 [0–3]</code>: 0 = black and white, 1 = unchanged, 3 = extra vivid.</li>
+<li><strong>brightness</strong> <code>1 [0–3]</code>: 0 = black, 1 = unchanged.</li>
+<li><strong>contrast</strong> <code>1 [0–3]</code>: 0 = flat grey, above 1 = punchier.</li>
+<li><strong>invert</strong> <code>0 [0–1]</code>: blends towards the negative (1 = full negative, 0.5 = flat grey). Wire a beat in for negative flashes.</li>
+</ul>
+<h2 id="crt"><a class="anchor" href="#crt" aria-hidden="true">#</a>CRT</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/crt-node.webp" alt="The CRT node in the editor, with its controls at their defaults" width="268" height="194" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/crt.webp" alt="What CRT makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Old TV screen.</p>
+<ul>
+<li><strong>curve</strong> <code>0.2 [0–1]</code>: how much the screen bulges. The corners outside the tube go black.</li>
+<li><strong>scanlines</strong> <code>0.5 [0–1]</code>: how dark the gaps between scanlines are. <strong>lines</strong> <code>300 [100–1080]</code>: how many scanlines (fewer = chunkier).</li>
+<li><strong>mask</strong> <code>0.3 [0–1]</code>: strength of the red/green/blue phosphor stripes.</li>
+<li>The result is always opaque (no transparency).</li>
+</ul>
+<h2 id="datamosh"><a class="anchor" href="#datamosh" aria-hidden="true">#</a>Datamosh</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/datamosh-node.webp" alt="The Datamosh node in the editor, with its controls at their defaults" width="268" height="194" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/datamosh.webp" alt="What Datamosh makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>The old picture dragged along by the new one&#39;s movement, like a video with its keyframes removed.</p>
+<ul>
+<li>How it works: each frame, the movement in the new picture is estimated per block (from how its brightness shifted), and the <em>previous output</em> is pushed along by that movement instead of being replaced. It starts from the clean picture.</li>
+<li><strong>mode:</strong><ul>
+<li><code>motion</code> (the classic): the movement is measured between input frames. Moving video smears the old image into the new motion, and it stays smeared until blocks refresh. With still images (or a cut between them) nothing moves, so the old picture holds and the new one breaks through block by block.</li>
+<li><code>melt</code>: the movement is measured between the input and the moshed picture, so the old picture keeps being dragged until it matches. A cut between still images (e.g. Images into a Switcher) swirls and melts one into the next over a couple of seconds.</li>
+</ul>
+</li>
+<li><strong>amount</strong> <code>1 [0–4]</code>: how far the motion drags the old picture.</li>
+<li><strong>block</strong> <code>16 [4–64]</code>: block size in px (big blocks = chunky, classic codec breakup).</li>
+<li><strong>refresh</strong> <code>0.03 [0–1]</code>: the chance per block per frame of snapping back to the real picture (1 = always clean). Wire a beat in to clean up on the hit, or keep it near 0 for long smears.</li>
+</ul>
+<h2 id="displace"><a class="anchor" href="#displace" aria-hidden="true">#</a>Displace</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/displace-node.webp" alt="The Displace node in the editor, with its controls at their defaults" width="268" height="158" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/displace.webp" alt="What Displace makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Warps <code>src</code> using a second image <code>map</code> (inputs <code>src</code> and <code>map</code>).</p>
+<ul>
+<li><strong>amount</strong> <code>0.05 [0–0.5]</code>: how far pixels of <code>src</code> are pushed, as a fraction of the frame.</li>
+<li><strong>mode:</strong> <code>luma</code>: the brightness of <code>map</code> sets both the direction and distance (black = no push). <code>red-green</code>: <code>map</code>&#39;s red pushes sideways and green pushes up/down, with mid-grey (0.5) meaning no push. Feed a Noise field into <code>map</code> for a heat-haze wobble.</li>
+</ul>
+<h2 id="dither"><a class="anchor" href="#dither" aria-hidden="true">#</a>Dither</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/dither-node.webp" alt="The Dither node in the editor, with its controls at their defaults" width="268" height="166" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/dither.webp" alt="What Dither makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Ordered (Bayer) dithering, retro print look.</p>
+<ul>
+<li><strong>levels</strong> <code>2 [2–8]</code>: shades per colour channel (2 = pure on/off).</li>
+<li><strong>scale</strong> <code>2 [1–8]</code>: dot size in pixels.</li>
+<li><strong>colour:</strong> <code>mono</code> (black and white) or <code>colour</code> (per channel).</li>
+</ul>
+<h2 id="droste"><a class="anchor" href="#droste" aria-hidden="true">#</a>Droste</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/droste-node.webp" alt="The Droste node in the editor, with its controls at their defaults" width="268" height="194" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/droste.webp" alt="What Droste makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>The picture inside itself, forever, zooming in (twist for an Escher spiral).</p>
+<ul>
+<li><strong>size</strong> <code>0.5 [0.1–0.9]</code>: how big each inner copy is compared with the one around it.</li>
+<li><strong>speed</strong> <code>0.2 [−2–2]</code>: levels zoomed per second (negative zooms out).</li>
+<li><strong>twist</strong> <code>0 [−1–1]</code>: turns per level: a spiral staircase of copies.</li>
+<li><strong>shape:</strong> where one level ends: <code>box</code> (the frame&#39;s shape) or <code>circle</code>.</li>
+</ul>
+<h2 id="echo"><a class="anchor" href="#echo" aria-hidden="true">#</a>Echo</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/echo-node.webp" alt="The Echo node in the editor, with its controls at their defaults" width="268" height="250" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/echo.webp" alt="What Echo makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Earlier frames layered behind the current one, each fainter, hue-shifted and zoomed.</p>
+<ul>
+<li><strong>copies</strong> <code>4 [2–8]</code>: the current frame plus this many − 1 earlier ones.</li>
+<li><strong>delay</strong> <code>4 [1–10]</code>: frames between copies (copies × delay can reach back about half a second at 60 fps).</li>
+<li><strong>fade</strong> <code>0.7 [0–1]</code>: each older copy&#39;s brightness relative to the next newer one.</li>
+<li><strong>hueShift</strong> <code>0.08 [0–0.5]</code>: hue change per copy (0 = same colour). <strong>zoom</strong> <code>1 [0.8–1.25]</code>: scale per copy (above 1, older copies grow outwards).</li>
+<li><strong>mode:</strong> <code>max</code> (brightest wins), <code>add</code> (glows where they overlap), <code>behind</code> (echoes only where the current frame is transparent).</li>
+<li>History is kept at half resolution, so older copies are slightly softer.</li>
+</ul>
+<h2 id="edges"><a class="anchor" href="#edges" aria-hidden="true">#</a>Edges</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/edges-node.webp" alt="The Edges node in the editor, with its controls at their defaults" width="268" height="166" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/edges.webp" alt="What Edges makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>The outline of whatever&#39;s in the image (great on stencils, then Glow or Trails) (finds where brightness or transparency changes).</p>
+<ul>
+<li><strong>width</strong> <code>2 [0.5–10]</code>: how far apart (in px) it compares pixels: wider gives thicker outlines.</li>
+<li><strong>strength</strong> <code>1 [0–4]</code>: how bright the outline is. Raise it for faint edges.</li>
+<li><strong>colour:</strong> <code>white</code> or <code>source</code> (the outline takes the image&#39;s colours).</li>
+<li>Everything except the outline is transparent, so you can lay it over something else with a Blend <code>over</code>.</li>
+</ul>
+<h2 id="feedback"><a class="anchor" href="#feedback" aria-hidden="true">#</a>Feedback</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/feedback-node.webp" alt="The Feedback node in the editor, with its controls at their defaults" width="268" height="306" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/feedback.webp" alt="What Feedback makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>The previous frame zoomed / turned / drifted / hue-shifted under the new one: endless tunnels and smears (the previous output is drawn again under the new image, transformed a little each frame).</p>
+<ul>
+<li><strong>decay</strong> <code>0.92 [0–0.995]</code>: how much of the previous frame survives each frame. 0.8 = short smear, 0.98 = trails that last seconds.</li>
+<li><strong>zoom</strong> <code>1.02 [0.8–1.2]</code>: above 1 the old image grows each frame (you fly into a tunnel); below 1 it shrinks into the centre.</li>
+<li><strong>rotate</strong> <code>0.01 [−0.2–0.2]</code>: turn per frame (radians), so the tunnel twists.</li>
+<li><strong>x / y</strong> <code>0 [−0.05–0.05]</code>: drift per frame, so trails flow sideways or up.</li>
+<li><strong>hueShift</strong> <code>0.01 [0–0.2]</code>: hue change per frame, so older copies cycle through the rainbow.</li>
+<li><strong>gain</strong> <code>1 [0.5–1.5]</code>: brightens (above 1) or darkens the old image before decay. Above 1 with a high decay can build up to solid colour.</li>
+<li><strong>mode:</strong> how the new image combines with the old one. <code>max</code> keeps whichever is brighter (clean). <code>add</code> adds them (glowing, can blow out to white). <code>over</code> puts the new image on top, using its transparency. <code>difference</code> gives psychedelic inversions.</li>
+</ul>
+<h2 id="fluid"><a class="anchor" href="#fluid" aria-hidden="true">#</a>Fluid</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/fluid-node.webp" alt="The Fluid node in the editor, with its controls at their defaults" width="268" height="194" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/fluid.webp" alt="What Fluid makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Smoky swirling flow (pushes the previous frame along a swirling flow, leaving smoke).</p>
+<ul>
+<li><strong>strength</strong> <code>0.5 [0–2]</code>: how fast the smoke moves. Wire bass in for gusts.</li>
+<li><strong>scale</strong> <code>3 [0.5–10]</code>: swirl size (higher = more, smaller eddies).</li>
+<li><strong>decay</strong> <code>0.97 [0.8–0.999]</code>: how long the smoke lingers (per frame).</li>
+<li><strong>speed</strong> <code>0.2 [0–2]</code>: how fast the flow pattern itself changes. 0 = a fixed current.</li>
+</ul>
+<h2 id="glass"><a class="anchor" href="#glass" aria-hidden="true">#</a>Glass</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/glass-node.webp" alt="The Glass node in the editor, with its controls at their defaults" width="268" height="222" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/glass.webp" alt="What Glass makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>The picture through fluted (ribbed) glass, glass bricks or frosted glass.</p>
+<ul>
+<li><strong>mode:</strong> <code>fluted</code> (vertical ribs, each showing a squeezed copy of a wider strip), <code>bricks</code> (glass blocks, each a little lens), <code>frosted</code> (a soft, scattered wobble).</li>
+<li><strong>size</strong> <code>60 [8–300]</code>: rib / brick / wobble size in px (at 1080p; scales with the resolution).</li>
+<li><strong>refraction</strong> <code>0.5 [0–1]</code>: how strongly each rib or brick bends the picture, and how strong its highlight and shading are.</li>
+<li><strong>angle</strong> <code>0 [0–1]</code>: turns the ribs / bricks (half-turns). <strong>frost</strong> <code>0.1 [0–1]</code>: extra scatter (a frosted surface) in any mode.</li>
+</ul>
+<h2 id="glitch"><a class="anchor" href="#glitch" aria-hidden="true">#</a>Glitch</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/glitch-node.webp" alt="The Glitch node in the editor, with its controls at their defaults" width="268" height="166" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/glitch.webp" alt="What Glitch makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Digital block and RGB tearing.</p>
+<ul>
+<li><strong>amount</strong> <code>0.3 [0–1]</code>: how many blocks break up, how far they jump, and how much colour tears. Some blocks also invert. 0 = clean, so wire a beat in for glitches on hits.</li>
+<li><strong>blocks</strong> <code>16 [2–64]</code>: how many blocks across the frame (more = smaller blocks).</li>
+<li><strong>speed</strong> <code>10 [0–30]</code>: how many times per second the pattern changes (0 = frozen).</li>
+</ul>
+<h2 id="glow"><a class="anchor" href="#glow" aria-hidden="true">#</a>Glow</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/glow-node.webp" alt="The Glow node in the editor, with its controls at their defaults" width="268" height="166" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/glow.webp" alt="What Glow makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Bloom around bright areas.</p>
+<ul>
+<li><strong>threshold</strong> <code>0.4 [0–1]</code>: only brightness above this glows (the threshold is subtracted first). 0 = everything glows; raise it so only highlights do.</li>
+<li><strong>intensity</strong> <code>1 [0–4]</code>: how strong the glow is.</li>
+<li><strong>radius</strong> <code>7 [1–10]</code>: how far the glow spreads; each step roughly doubles the reach (7 ≈ a 128 px halo, 10 ≈ the whole frame).</li>
+</ul>
+<h2 id="gradient-map"><a class="anchor" href="#gradient-map" aria-hidden="true">#</a>Gradient map</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/gradient-map-node.webp" alt="The Gradient map node in the editor, with its controls at their defaults" width="268" height="446" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/gradient-map.webp" alt="What Gradient map makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Recolour by brightness through a palette.</p>
+<ul>
+<li><strong>palette:</strong> <code>fire</code> (black → red → yellow → white), <code>neon</code> (black → magenta → blue → cyan), <code>ice</code>, <code>sunset</code>, <code>rainbow</code>, <code>dusk</code> (navy → lavender → cream: faded, cold early-90s video), or <code>A → B</code> (two colours of your own: <strong>hueA / satA / brightA</strong> to <strong>hueB / satB / brightB</strong>, hsb or rgb).</li>
+<li><strong>amount</strong> <code>1 [0–1]</code>: mix with the original. <strong>shift</strong> <code>0 [0–1]</code>: slides along the palette (wire an LFO to cycle colours). <strong>repeat</strong> <code>1 [1–8]</code>: runs through the palette this many times from dark to bright.</li>
+</ul>
+<h2 id="halftone"><a class="anchor" href="#halftone" aria-hidden="true">#</a>Halftone</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/halftone-node.webp" alt="The Halftone node in the editor, with its controls at their defaults" width="268" height="166" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/halftone.webp" alt="What Halftone makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Newspaper dots / lines.</p>
+<ul>
+<li><strong>size</strong> <code>10 [3–60]</code>: cell size in pixels. <strong>angle</strong> <code>0.12 [0–1]</code>: screen rotation (1 = half a turn).</li>
+<li><strong>mode:</strong> <code>dots</code> (white dots sized by brightness), <code>lines</code> (line thickness by brightness), <code>colour dots</code>. Output is opaque.</li>
+</ul>
+<h2 id="kaleidoscope"><a class="anchor" href="#kaleidoscope" aria-hidden="true">#</a>Kaleidoscope</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/kaleidoscope-node.webp" alt="The Kaleidoscope node in the editor, with its controls at their defaults" width="268" height="194" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/kaleidoscope.webp" alt="What Kaleidoscope makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Mirrored segments.</p>
+<ul>
+<li><strong>segments</strong> <code>6 [2–16]</code>: number of mirrored slices.</li>
+<li><strong>rotation</strong> <code>0 [0–1]</code>: angle in turns; <strong>spin</strong> <code>0 [−1–1]</code>: turns per second.</li>
+<li><strong>zoom</strong> <code>1 [0.2–4]</code>: zooms into the source; above 1 shows a smaller part of it.</li>
+</ul>
+<h2 id="key"><a class="anchor" href="#key" aria-hidden="true">#</a>Key</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/key-node.webp" alt="The Key node in the editor, with its controls at their defaults" width="268" height="222" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/key.webp" alt="What Key makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Makes parts transparent (makes parts of the image transparent; the edges are soft).</p>
+<ul>
+<li><strong>mode:</strong> <code>luma (remove dark)</code>, <code>luma (remove bright)</code>, or <code>chroma (remove hue)</code> for a coloured background like a green screen.</li>
+<li><strong>level</strong> <code>0.1 [0–1]</code>: the brightness cut-off for the luma modes. <strong>soft</strong> <code>0.05 [0–0.5]</code>: width of the soft edge (all modes).</li>
+<li><strong>hue</strong> <code>0.33 [0–1]</code>: the colour to remove (0.33 = green, 0.67 = blue). <strong>tolerance</strong> <code>0.1 [0–0.5]</code>: how far from that hue still gets removed. Greys and whites are never removed in chroma mode.</li>
+</ul>
+<h2 id="laser-beams"><a class="anchor" href="#laser-beams" aria-hidden="true">#</a>Laser beams</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/laser-beams-node.webp" alt="The Laser beams node in the editor, with its controls at their defaults" width="268" height="278" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/laser-beams.webp" alt="What Laser beams makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>The picture drawn by a laser through haze: a visible beam from a projector point to every edge of it (Curve, Text, Shape, SVG…).</p>
+<ul>
+<li>Every edge in the picture becomes the end of a visible beam from the projector, the way a show laser draws: a circle from Curve becomes a cone of light, a line a sheet, Text beams spelling the word. Filled shapes get beams to their outline, as a laser would draw them.</li>
+<li><strong>x / y</strong> <code>0 / −1 [−1–1]</code>: where the projector is (−1…1 across and up the frame; the default is bottom centre). Wire an LFO in to swing it.</li>
+<li><strong>beams</strong> <code>1 [0–4]</code>: how bright the beams are. Wire <code>level</code> or <code>bass</code> in for beams that pump with the music. <strong>haze</strong> <code>0.3 [0–1]</code>: the smoke lit round the beams.</li>
+<li><strong>flicker</strong> <code>0.3 [0–1]</code>: each beam flickers on its own, like a scanning laser. <strong>wall</strong> <code>1 [0–1]</code>: how much of the picture itself shows where the beams land (0 = beams only).</li>
+<li><strong>threshold</strong> <code>0.2 [0–1]</code>: only brightness above this sends beams. Moving pictures move the beams: a spinning Curve makes the cone spin.</li>
+</ul>
+<h2 id="led-wall"><a class="anchor" href="#led-wall" aria-hidden="true">#</a>LED wall</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/led-wall-node.webp" alt="The LED wall node in the editor, with its controls at their defaults" width="268" height="222" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/led-wall.webp" alt="What LED wall makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Round LED dots on a black grid with a little glow, like a stadium screen up close.</p>
+<ul>
+<li><strong>size</strong> <code>14 [4–64]</code>: LED spacing in px (at 1080p). Each LED shows its patch of the picture&#39;s average colour.</li>
+<li><strong>roundness</strong> <code>1 [0–1]</code>: 1 = round dots, 0 = square. <strong>gap</strong> <code>0.25 [0–0.9]</code>: black space between LEDs.</li>
+<li><strong>glow</strong> <code>0.4 [0–1]</code>: a soft halo around each LED.</li>
+<li><strong>mode:</strong> <code>single dot</code>, or <code>RGB sub-pixels</code> (each LED is three thin red / green / blue bars, like a real panel up close).</li>
+<li>Where the picture is opaque the LEDs sit on a black grid; where it is transparent (round Text, say) the wall is too, so it layers over a background.</li>
+</ul>
+<h2 id="lens"><a class="anchor" href="#lens" aria-hidden="true">#</a>Lens</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/lens-node.webp" alt="The Lens node in the editor, with its controls at their defaults" width="268" height="138" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/lens.webp" alt="What Lens makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Fisheye (amount &gt; 0) / pincushion (&lt; 0).</p>
+<ul>
+<li><strong>amount</strong> <code>0.5 [−1–1]</code>: above 0 bulges outward (fisheye, barrel); below 0 pinches (pincushion).</li>
+<li><strong>zoom</strong> <code>1 [0.5–2]</code>: zoom in to crop away the empty corners a strong bulge leaves.</li>
+</ul>
+<h2 id="light-rays"><a class="anchor" href="#light-rays" aria-hidden="true">#</a>Light rays</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/light-rays-node.webp" alt="The Light rays node in the editor, with its controls at their defaults" width="268" height="250" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/light-rays.webp" alt="What Light rays makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>God rays: bright parts streak along lines through a movable centre; the picture stays sharp (god rays).</p>
+<ul>
+<li><strong>threshold</strong> <code>0.5 [0–1]</code>: only brightness above this makes rays.</li>
+<li><strong>x / y</strong> <code>0 / 0.3 [−1–1]</code>: the centre the rays line up with (−1…1 across and up the frame). Wire an LFO in to sweep the light.</li>
+<li><strong>reach</strong> <code>0.4 [0–1]</code>: how far rays reach (1 = all the way to the centre). <strong>decay</strong> <code>0.96 [0.8–1]</code>: how quickly they fade along their length (1 = no fade).</li>
+<li><strong>intensity</strong> <code>1 [0–4]</code>: how bright the rays are. Only the rays are blurred; the picture itself stays sharp.</li>
+</ul>
+<h2 id="mirror"><a class="anchor" href="#mirror" aria-hidden="true">#</a>Mirror</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/mirror-node.webp" alt="The Mirror node in the editor, with its controls at their defaults" width="268" height="110" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/mirror.webp" alt="What Mirror makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Mirror one half onto the other.</p>
+<ul>
+<li><strong>mode:</strong> which half is copied onto the other: <code>left to right</code>, <code>right to left</code>, <code>top to bottom</code>, <code>bottom to top</code>, or <code>quad</code> (the bottom-left quarter mirrored into all four).</li>
+</ul>
+<h2 id="mosaic"><a class="anchor" href="#mosaic" aria-hidden="true">#</a>Mosaic</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/mosaic-node.webp" alt="The Mosaic node in the editor, with its controls at their defaults" width="268" height="194" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/mosaic.webp" alt="What Mosaic makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Stained glass (Voronoi cells), hexagons or triangles, each cell one colour, with dark grout.</p>
+<ul>
+<li><strong>mode:</strong> <code>stained glass</code> (irregular Voronoi cells), <code>hexagons</code>, <code>triangles</code>.</li>
+<li><strong>size</strong> <code>40 [6–200]</code>: cell size in px (at 1080p). Each cell is filled with its area&#39;s average colour.</li>
+<li><strong>grout</strong> <code>0.15 [0–1]</code>: width of the dark lines between cells (0 = none).</li>
+<li><strong>jitter</strong> <code>0.8 [0–1]</code>: how irregular the stained-glass cells are (0 = a square grid). Stained glass only.</li>
+</ul>
+<h2 id="motion"><a class="anchor" href="#motion" aria-hidden="true">#</a>Motion</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/motion-node.webp" alt="The Motion node in the editor, with its controls at their defaults" width="268" height="250" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/motion.webp" alt="What Motion makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Only what moves lights up (difference from an earlier frame), with optional trails: great on a camera (keeps the last 32 frames at half resolution, like Slit-scan).</p>
+<ul>
+<li><strong>gap</strong> <code>1 [1–16]</code>: compares with this many frames ago. 1 = only fast movement shows; higher catches slow movement too.</li>
+<li><strong>threshold</strong> <code>0.08 [0–1]</code>: how big a change counts (raise it to ignore camera noise). <strong>gain</strong> <code>4 [0.5–20]</code>: how bright small movements get.</li>
+<li><strong>trails</strong> <code>0 [0–0.98]</code>: how long movement lingers (per frame).</li>
+<li><strong>colour:</strong> <code>source</code> (moving parts keep their own colours), <code>white</code>, or <code>tint</code> (one colour, <strong>hue</strong>). Still parts are transparent.</li>
+</ul>
+<h2 id="noise"><a class="anchor" href="#noise" aria-hidden="true">#</a>Noise</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/noise-node.webp" alt="The Noise node in the editor, with its controls at their defaults" width="268" height="194" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/noise.webp" alt="What Noise makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Film grain, TV static, colour noise, smooth noise.</p>
+<ul>
+<li><strong>amount</strong> <code>0.2 [0–1]</code>: strength.</li>
+<li><strong>scale</strong> <code>1 [0.1–10]</code>: grain size (in 2 px units).</li>
+<li><strong>speed</strong> <code>1 [0–10]</code>: how fast it changes (1 = 24 new patterns a second, like film).</li>
+<li><strong>mode:</strong> <code>grain</code> (adds light and dark speckles), <code>static</code> (fades towards TV snow), <code>colour</code> (coloured speckles), <code>smooth</code> (soft, drifting brightness blotches).</li>
+</ul>
+<h2 id="oil-paint"><a class="anchor" href="#oil-paint" aria-hidden="true">#</a>Oil paint</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/oil-paint-node.webp" alt="The Oil paint node in the editor, with its controls at their defaults" width="268" height="138" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/oil-paint.webp" alt="What Oil paint makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>A painterly smear (Kuwahara filter) that turns video into brushstrokes (generalised Kuwahara filter).</p>
+<ul>
+<li><strong>radius</strong> <code>6 [2–24]</code>: brushstroke size in px (at 1080p). The cost stays the same at any radius.</li>
+<li><strong>sharpness</strong> <code>4 [0–8]</code>: 0 = a plain soft blur; higher = crisper strokes with hard edges between them.</li>
+</ul>
+<h2 id="pixelate"><a class="anchor" href="#pixelate" aria-hidden="true">#</a>Pixelate</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/pixelate-node.webp" alt="The Pixelate node in the editor, with its controls at their defaults" width="268" height="110" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/pixelate.webp" alt="What Pixelate makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Big pixels.</p>
+<ul>
+<li><strong>cells</strong> <code>8 [1–128]</code>: pixel size in pixels (1 = off).</li>
+</ul>
+<h2 id="pixel-sort"><a class="anchor" href="#pixel-sort" aria-hidden="true">#</a>Pixel sort</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/pixel-sort-node.webp" alt="The Pixel sort node in the editor, with its controls at their defaults" width="268" height="222" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/pixel-sort.webp" alt="What Pixel sort makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Pixels in a brightness range slide into order down / up / across: melting glitch streaks.</p>
+<ul>
+<li><strong>low / high</strong> <code>0.25 / 0.85</code>: only pixels with brightness in this range get sorted; the rest stay put and break the streaks up. Narrow the range for fewer, cleaner streaks.</li>
+<li><strong>steps</strong> <code>24 [1–64]</code>: sorting passes per frame (each moves a pixel at most one place, so more = longer streaks per frame, and more GPU work).</li>
+<li><strong>hold</strong> <code>0.7 [0–0.98]</code>: how much of last frame&#39;s sorted picture carries on, so sorting keeps going and streaks grow long. 0 = each frame sorted fresh (short streaks).</li>
+<li><strong>direction:</strong> where the bright pixels go: down, up, right, left.</li>
+</ul>
+<h2 id="polar"><a class="anchor" href="#polar" aria-hidden="true">#</a>Polar</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/polar-node.webp" alt="The Polar node in the editor, with its controls at their defaults" width="268" height="222" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/polar.webp" alt="What Polar makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Infinite <strong>tunnel</strong> of the image, or wrap into / out of a ring.</p>
+<ul>
+<li><strong>mode:</strong><ul>
+<li><code>tunnel</code>: flies down an endless tunnel lined with the image.</li>
+<li><code>to polar</code>: wraps the image into a disc (left-right goes around, bottom-top goes outward).</li>
+<li><code>from polar</code>: unwraps a disc into a strip (the reverse).</li>
+</ul>
+</li>
+<li><strong>zoom</strong> <code>1 [0.2–4]</code>: in tunnel mode, how often the image repeats along the tunnel (higher = more, shorter copies); otherwise the scale.</li>
+<li><strong>twist</strong> <code>0 [−2–2]</code>: spirals the image (more twist further out).</li>
+<li><strong>speed</strong> <code>0.3 [−3–3]</code>: travel speed down the tunnel (negative = backwards). Tunnel only.</li>
+<li><strong>repeat</strong> <code>1 [1–8]</code>: copies of the image around the circle.</li>
+</ul>
+<h2 id="posterize"><a class="anchor" href="#posterize" aria-hidden="true">#</a>Posterize</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/posterize-node.webp" alt="The Posterize node in the editor, with its controls at their defaults" width="268" height="138" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/posterize.webp" alt="What Posterize makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Fewer colour levels.</p>
+<ul>
+<li><strong>levels</strong> <code>4 [2–16]</code>: shades per colour channel.</li>
+<li><strong>gamma</strong> <code>1 [0.3–3]</code>: shifts where the steps fall. Above 1 puts more steps in the bright areas, below 1 more in the shadows.</li>
+</ul>
+<h2 id="relief"><a class="anchor" href="#relief" aria-hidden="true">#</a>Relief</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/relief-node.webp" alt="The Relief node in the editor, with its controls at their defaults" width="268" height="250" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/relief.webp" alt="What Relief makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>The picture as an embossed surface lit by a light that can orbit, like metal or carved stone.</p>
+<ul>
+<li><strong>depth</strong> <code>4 [0–20]</code>: how deep the embossing is. Brighter parts (and solid parts of transparent images) stand out.</li>
+<li><strong>angle</strong> <code>0.125 [0–1]</code>: where the light comes from (turns; 0.125 = top right). <strong>spin</strong> <code>0 [−1–1]</code>: the light orbits (turns per second).</li>
+<li><strong>height</strong> <code>0.6 [0.05–2]</code>: how high the light is (low = long raking shadows, high = flatter).</li>
+<li><strong>shine</strong> <code>0.3 [0–1]</code>: glossy highlights.</li>
+<li><strong>surface:</strong> <code>source</code> (the picture&#39;s own colours), <code>metal</code> (a brushed silver plate), <code>stone</code> (grey, grainy). Metal and stone are opaque.</li>
+</ul>
+<h2 id="rgb-delay"><a class="anchor" href="#rgb-delay" aria-hidden="true">#</a>RGB delay</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/rgb-delay-node.webp" alt="The RGB delay node in the editor, with its controls at their defaults" width="268" height="278" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/rgb-delay.webp" alt="What RGB delay makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Red, green and blue each from a different moment, so anything moving splits into colour ghosts (keeps the last 32 frames at half resolution; a channel with no delay stays full resolution).</p>
+<ul>
+<li><strong>mode:</strong> <code>spread</code>: one knob; green is <strong>spread</strong> frames behind, red twice that, blue is now. <code>per channel</code>: <strong>red</strong>, <strong>green</strong>, <strong>blue</strong> <code>[0–31]</code> frames back each.</li>
+<li><strong>offset</strong> <code>0 [0–0.05]</code>: also shifts red and blue apart in space (like Aberration), along <strong>angle</strong> <code>0 [0–1]</code> (turns).</li>
+<li>Still images don&#39;t change; anything moving splits into colour ghosts.</li>
+</ul>
+<h2 id="ripple"><a class="anchor" href="#ripple" aria-hidden="true">#</a>Ripple</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/ripple-node.webp" alt="The Ripple node in the editor, with its controls at their defaults" width="268" height="194" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/ripple.webp" alt="What Ripple makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Water-like ripples.</p>
+<ul>
+<li><strong>amount</strong> <code>0.02 [0–0.2]</code>: how far pixels are pushed. <strong>freq</strong> <code>20 [1–80]</code>: how many ripples. <strong>speed</strong> <code>2 [−10–10]</code>: how fast they travel (negative = the other way).</li>
+<li><strong>mode:</strong> <code>radial</code> (rings from the centre), <code>horizontal</code> (waves that shift rows sideways), <code>vertical</code> (waves that shift columns up and down).</li>
+</ul>
+<h2 id="slit-scan"><a class="anchor" href="#slit-scan" aria-hidden="true">#</a>Slit-scan</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/slit-scan-node.webp" alt="The Slit-scan node in the editor, with its controls at their defaults" width="268" height="158" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/slit-scan.webp" alt="What Slit-scan makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Each row / column / ring shows a different moment from the last 32 frames: stretchy time-smear, great on camera (keeps the last 32 frames, about half a second at 60 fps, at half resolution).</p>
+<ul>
+<li><strong>span</strong> <code>1 [0–1]</code>: how far back in time it reaches (0 = no effect, 1 = the full 32 frames).</li>
+<li><strong>direction:</strong> which part shows the oldest frames: <code>top → bottom</code> (top is now, bottom is the past), <code>left → right</code>, <code>centre → out</code>, or <code>by map brightness</code> (bright parts of the <code>map</code> image show the past).</li>
+</ul>
+<h2 id="strobe"><a class="anchor" href="#strobe" aria-hidden="true">#</a>Strobe</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/strobe-node.webp" alt="The Strobe node in the editor, with its controls at their defaults" width="268" height="222" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/strobe.webp" alt="What Strobe makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Flashes.</p>
+<ul>
+<li><strong>trigger</strong> <code>0 [0–1]</code>: flashes for as long as the input is above 0.5. Wire Audio In <code>beat</code> or a Band <code>hit</code> in.</li>
+<li><strong>rate</strong> <code>0 [0–20]</code>: free-running flashes per second (0 = off, triggers only). <strong>duty</strong> <code>0.3 [0.05–1]</code>: the fraction of each cycle the flash is on (rate only).</li>
+<li><strong>amount</strong> <code>1 [0–1]</code>: how strong a flash is (0.5 = half-way to the flash colour).</li>
+<li><strong>mode:</strong> <code>white</code>, <code>black</code>, <code>invert</code> (negative), or <code>colour cycle</code> (a rainbow colour that changes over time). <code>white</code> also fills transparent areas.</li>
+</ul>
+<h2 id="threshold"><a class="anchor" href="#threshold" aria-hidden="true">#</a>Threshold</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/threshold-node.webp" alt="The Threshold node in the editor, with its controls at their defaults" width="268" height="166" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/threshold.webp" alt="What Threshold makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Hard black and white cut.</p>
+<ul>
+<li><strong>level</strong> <code>0.5 [0–1]</code>: brightness cut point. <strong>soft</strong> <code>0.02 [0–0.5]</code>: how gradual the cut is.</li>
+<li><strong>style:</strong> <code>white on black</code>, <code>black on white</code>, or <code>keep colour</code> (bright parts keep their colour and dark parts become transparent).</li>
+</ul>
+<h2 id="tile"><a class="anchor" href="#tile" aria-hidden="true">#</a>Tile</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/tile-node.webp" alt="The Tile node in the editor, with its controls at their defaults" width="268" height="250" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/tile.webp" alt="What Tile makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>A grid of repeats, plain, mirrored or randomly flipped, with brick offset, scrolling and gaps.</p>
+<ul>
+<li><strong>tiles</strong> <code>3 [1–16]</code>: repeats across and down (each tile keeps the frame&#39;s shape).</li>
+<li><strong>offset</strong> <code>0 [0–1]</code>: shifts every other row (0.5 = brick pattern). <strong>scroll</strong> <code>0 [−2–2]</code>: tiles per second, sideways.</li>
+<li><strong>zoom</strong> <code>1 [0.2–3]</code>: the picture&#39;s size inside each tile. <strong>gap</strong> <code>0 [0–0.5]</code>: transparent border between tiles.</li>
+<li><strong>mode:</strong> <code>repeat</code>, <code>mirror</code> (neighbours flip so edges meet seamlessly), <code>random flip</code>.</li>
+</ul>
+<h2 id="tilt-shift"><a class="anchor" href="#tilt-shift" aria-hidden="true">#</a>Tilt-shift</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/tilt-shift-node.webp" alt="The Tilt-shift node in the editor, with its controls at their defaults" width="268" height="250" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/tilt-shift.webp" alt="What Tilt-shift makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Sharp in one band, blurred above and below, colours boosted: anything looks like a miniature model.</p>
+<ul>
+<li><strong>centre</strong> <code>0 [−1–1]</code>: where the sharp band sits (−1 bottom, 1 top). <strong>width</strong> <code>0.2 [0–1]</code>: half-height of the sharp band.</li>
+<li><strong>soft</strong> <code>0.4 [0.01–1]</code>: how gradually it blurs away from the band. <strong>blur</strong> <code>0.5 [0–1]</code>: the maximum blur.</li>
+<li><strong>angle</strong> <code>0 [−0.5–0.5]</code>: tilts the band (half-turns). <strong>saturation</strong> <code>1.3 [0–3]</code>: colour boost for the toy look (1 = unchanged).</li>
+</ul>
+<h2 id="trails"><a class="anchor" href="#trails" aria-hidden="true">#</a>Trails</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/trails-node.webp" alt="The Trails node in the editor, with its controls at their defaults" width="268" height="194" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/trails.webp" alt="What Trails makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Simple motion trails (a lighter version of Feedback; the new image is always drawn at full strength on top).</p>
+<ul>
+<li><strong>decay</strong> <code>0.9 [0–0.99]</code>: how much of the previous frame survives each frame.</li>
+<li><strong>zoom</strong> <code>1 [0.9–1.1]</code>, <strong>rotate</strong> <code>0 [−0.05–0.05]</code>, <strong>hueShift</strong> <code>0 [0–0.1]</code>: per frame, as Feedback.</li>
+</ul>
+<h2 id="transform"><a class="anchor" href="#transform" aria-hidden="true">#</a>Transform</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/transform-node.webp" alt="The Transform node in the editor, with its controls at their defaults" width="268" height="375" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/transform.webp" alt="What Transform makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Move, scale, rotate, tile.</p>
+<ul>
+<li><strong>Placement box:</strong> a small picture of the frame (dashed) with the image&#39;s box on it (solid): drag inside to move, drag a <strong>square corner</strong> to resize (keeping its shape), drag the <strong>round handle</strong> above it to rotate; <strong>reset</strong> (top right) puts it back. It sets the sliders below, so wires and MIDI still move them, and each drag is one undo step.</li>
+<li><strong>scale</strong> <code>1 [0.1–5]</code>: above 1 zooms in, below 1 shrinks.</li>
+<li><strong>rotate</strong> <code>0 [−1–1]</code>: angle in turns. <strong>spin</strong> <code>0 [−2–2]</code>: turns per second.</li>
+<li><strong>x / y</strong> <code>0 [−1–1]</code>: move (1 = half the frame).</li>
+<li><strong>wrap:</strong> what fills the space outside the image when it&#39;s shrunk or moved: <code>none</code> (transparent), <code>repeat</code> (tiles), <code>mirror</code> (mirrored tiles, no seams), <code>clamp</code> (edge pixels stretched).</li>
+</ul>
+<h2 id="twirl"><a class="anchor" href="#twirl" aria-hidden="true">#</a>Twirl</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/twirl-node.webp" alt="The Twirl node in the editor, with its controls at their defaults" width="268" height="138" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/twirl.webp" alt="What Twirl makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Swirl around the centre.</p>
+<ul>
+<li><strong>amount</strong> <code>1 [−10–10]</code>: how far the centre is twisted, in radians (negative = the other way). Strongest in the middle, fading to nothing at the radius.</li>
+<li><strong>radius</strong> <code>0.8 [0.05–2]</code>: how far out the twirl reaches (1 = half the frame height).</li>
+</ul>
+<h2 id="vhs"><a class="anchor" href="#vhs" aria-hidden="true">#</a>VHS</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/vhs-node.webp" alt="The VHS node in the editor, with its controls at their defaults" width="268" height="138" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/vhs.webp" alt="What VHS makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Tape wobble, tracking band, chroma bleed, noise.</p>
+<ul>
+<li><strong>amount</strong> <code>0.5 [0–1]</code>: one knob for everything: line wobble, the rolling tracking band, colour bleed, washed-out colour and noise.</li>
+<li><strong>speed</strong> <code>1 [0–5]</code>: how fast the wobble and tracking band move.</li>
+</ul>
+<h2 id="vignette"><a class="anchor" href="#vignette" aria-hidden="true">#</a>Vignette</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/vignette-node.webp" alt="The Vignette node in the editor, with its controls at their defaults" width="268" height="166" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/vignette.webp" alt="What Vignette makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Darkened edges.</p>
+<ul>
+<li><strong>amount</strong> <code>0.6 [0–1]</code>: how dark the edges get.</li>
+<li><strong>size</strong> <code>0.7 [0.1–1.5]</code>: where full darkness is reached, measured from the centre (larger = darkening starts further out).</li>
+<li><strong>soft</strong> <code>0.5 [0.01–1]</code>: how wide the fade from clear to dark is.</li>
+</ul>
+<h2 id="wave-warp"><a class="anchor" href="#wave-warp" aria-hidden="true">#</a>Wave warp</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/wave-warp-node.webp" alt="The Wave warp node in the editor, with its controls at their defaults" width="268" height="186" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/wave-warp.webp" alt="What Wave warp makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Rows (or columns, or rings) pushed by the live audio waveform: wire Audio In <code>spectrum</code> in. Unwired = no change (inputs <code>src</code> and <code>spectrum</code>: wire Audio In&#39;s <code>spectrum</code> output in).</p>
+<ul>
+<li><strong>amount</strong> <code>0.1 [0–0.5]</code>: how far the waveform pushes the picture (1 = the frame&#39;s width). Silence = no change.</li>
+<li><strong>stretch</strong> <code>1 [0.1–4]</code>: how much of the waveform spans the picture (below 1 = a zoomed-in part, smoother bends; above 1 = it repeats, mirrored).</li>
+<li><strong>direction:</strong> <code>rows</code> (each row shifted sideways), <code>columns</code> (each column shifted up / down), <code>radial</code> (rings pushed in and out from the centre).</li>
+</ul>
+<p><strong>Contours</strong> — every pixel is coloured by its exact distance to the nearest edge of the shapes in <code>src</code>, in bands: rings grow outwards from each shape and inwards inside it, each band a step further round the colour wheel. Works on anything with clear shapes: Shape, Text, an SVG, a Kaleidoscope pattern, a video (by brightness), Body Tracking&#39;s <code>mask</code>.</p>
+<ul>
+<li><strong>from:</strong> <code>brightness</code> (a pixel is &quot;inside&quot; where it&#39;s brighter than <strong>level</strong>; for pictures and video) or <code>alpha</code> (where it&#39;s solid; for shapes, text and transparent images).</li>
+<li><strong>level</strong> <code>0.5 [0.01–0.99]</code>: the brightness or alpha that counts as inside. On video, move it to choose which bright areas get outlined.</li>
+<li><strong>density</strong> <code>6 [1–30]</code>: bands per quarter screen height. Higher = thinner, more nested bands.</li>
+<li><strong>flow</strong> <code>0.3 [−2–2]</code>: bands per second moving outwards (negative = inwards). Wire a beat or bass in to surge with the music; it speeds up smoothly, never jumps.</li>
+<li><strong>wobble</strong> <code>0.3 [0–1]</code>: hand-drawn shake of the band edges (0 = clean, machine-made lines).</li>
+<li><strong>lines</strong> <code>0.2 [0–0.6]</code>: width of the pale stripe at the start of each band (0 = no stripes, just colour).</li>
+<li><strong>hue</strong> <code>0 [0–1]</code>: starting colour. <strong>hueStep</strong> <code>0.13 [0–0.5]</code>: how far round the colour wheel each band moves (small = smooth gradients, 0.5 = alternating complementary colours). <strong>sat</strong> <code>0.75 [0–1]</code>: colour strength.</li>
+<li>The output is solid (fills the frame). It runs 14 full-screen passes, so it&#39;s one of the heavier effects.</li>
+</ul>
+<h2 id="contours"><a class="anchor" href="#contours" aria-hidden="true">#</a>Contours</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/contours-node.webp" alt="The Contours node in the editor, with its controls at their defaults" width="268" height="334" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/contours.webp" alt="What Contours makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Rainbow bands nested around and inside every shape, with pale lines between them and hand-drawn wobble: a psychedelic topographic map.</p>
+<p><strong>Controls:</strong> <strong>density</strong>, <strong>level</strong>, <strong>flow</strong>, <strong>wobble</strong>, <strong>lines</strong>, <strong>hue</strong>, <strong>hueStep</strong>, <strong>sat</strong>; <strong>from</strong> brightness / alpha</p>
+<h2 id="hex-kaleidoscope"><a class="anchor" href="#hex-kaleidoscope" aria-hidden="true">#</a>Hex kaleidoscope</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/hex-kaleidoscope-node.webp" alt="The Hex kaleidoscope node in the editor, with its controls at their defaults" width="268" height="250" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/hex-kaleidoscope.webp" alt="What Hex kaleidoscope makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>The picture mirrored into a honeycomb: every hexagon shows the same slice, six times.</p>
+<p><strong>Controls:</strong> <strong>cells</strong>, <strong>rotation</strong>, <strong>zoom</strong>, <strong>x</strong>, <strong>y</strong> (which part of the picture), <strong>spin</strong></p>
+<h2 id="kaleido-tunnel"><a class="anchor" href="#kaleido-tunnel" aria-hidden="true">#</a>Kaleido tunnel</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/kaleido-tunnel-node.webp" alt="The Kaleido tunnel node in the editor, with its controls at their defaults" width="268" height="222" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/kaleido-tunnel.webp" alt="What Kaleido tunnel makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>The picture mirrored into segments on the walls of a tunnel flying at you.</p>
+<p><strong>Controls:</strong> <strong>segments</strong>, <strong>speed</strong> (wire bass in to surge), <strong>twist</strong>, <strong>fog</strong>, <strong>zoom</strong></p>
+<h2 id="shake"><a class="anchor" href="#shake" aria-hidden="true">#</a>Shake</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/shake-node.webp" alt="The Shake node in the editor, with its controls at their defaults" width="268" height="166" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/shake.webp" alt="What Shake makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Hand-held camera jolts, zoomed in a little so no edges show. Wire <code>beat</code> into amount for hits.</p>
+<p><strong>Controls:</strong> <strong>amount</strong>, <strong>speed</strong>, <strong>rotate</strong></p>
+<h2 id="iris"><a class="anchor" href="#iris" aria-hidden="true">#</a>Iris</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/iris-node.webp" alt="The Iris node in the editor, with its controls at their defaults" width="268" height="306" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/iris.webp" alt="What Iris makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>The picture through a shape, transparent outside (or the shape cut out).</p>
+<p><strong>Controls:</strong> <strong>shape</strong> circle / polygon / star / heart / diamond, <strong>show</strong> inside / outside, <strong>size</strong>, <strong>soft</strong>, <strong>sides</strong>, <strong>rotation</strong>, <strong>x</strong>, <strong>y</strong></p>
+<h2 id="clone"><a class="anchor" href="#clone" aria-hidden="true">#</a>Clone</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/clone-node.webp" alt="The Clone node in the editor, with its controls at their defaults" width="268" height="278" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/clone.webp" alt="What Clone makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Copies of the picture round a ring, along a line, or in a grid.</p>
+<p><strong>Controls:</strong> <strong>arrange</strong> ring / line / grid, <strong>copies</strong>, <strong>spacing</strong>, <strong>size</strong>, <strong>rotation</strong>, <strong>arc</strong> (how much of the ring), <strong>shrink</strong> (each copy smaller)</p>
+<h2 id="wrap"><a class="anchor" href="#wrap" aria-hidden="true">#</a>Wrap</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/wrap-node.webp" alt="The Wrap node in the editor, with its controls at their defaults" width="268" height="250" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/wrap.webp" alt="What Wrap makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>The picture on a ball, on a floor and ceiling running to the horizon, or on tunnel walls, mirrored so its edges meet without a seam.</p>
+<p><strong>Controls:</strong> <strong>shape</strong> sphere / plane / tunnel, <strong>size</strong> (ball radius, floor height, tunnel width), <strong>speed</strong> (spin or scroll; wire bass in to surge), <strong>tilt</strong> (sphere), <strong>fog</strong>, <strong>repeat</strong></p>
+<h2 id="hold"><a class="anchor" href="#hold" aria-hidden="true">#</a>Hold</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/hold-node.webp" alt="The Hold node in the editor, with its controls at their defaults" width="268" height="166" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/hold.webp" alt="What Hold makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Freezes the picture and grabs a new still on each trigger (wire <code>beat</code>, or a Trigger every 4 beats) or every few seconds: stutter and freeze-frame cuts.</p>
+<p><strong>Controls:</strong> <strong>amount</strong> (1 = fully frozen, 0 = live), <strong>trigger</strong>, <strong>interval</strong> (seconds between automatic grabs; 0 = only on trigger)</p>
+<h2 id="interlace"><a class="anchor" href="#interlace" aria-hidden="true">#</a>Interlace</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/interlace-node.webp" alt="The Interlace node in the editor, with its controls at their defaults" width="268" height="138" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/interlace.webp" alt="What Interlace makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Alternate lines from this frame and the last, swapping every frame: old-TV combing wherever things move.</p>
+<p><strong>Controls:</strong> <strong>amount</strong>, <strong>lines</strong> (line height in px)</p>
+<h2 id="shatter"><a class="anchor" href="#shatter" aria-hidden="true">#</a>Shatter</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/shatter-node.webp" alt="The Shatter node in the editor, with its controls at their defaults" width="268" height="194" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/shatter.webp" alt="What Shatter makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>The picture broken into glass shards that shift and turn, with transparent cracks and a glint on the broken edges. Wire <code>beat</code> into scatter for a smash on every kick.</p>
+<p><strong>Controls:</strong> <strong>shards</strong> (across the height), <strong>scatter</strong>, <strong>drift</strong> (slow floating), <strong>edge</strong></p>
+<h2 id="compression"><a class="anchor" href="#compression" aria-hidden="true">#</a>Compression</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/compression-node.webp" alt="The Compression node in the editor, with its controls at their defaults" width="268" height="194" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/compression.webp" alt="What Compression makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Blocky codec damage: coarse detail, colour bleeding across blocks, blocks stuck on their neighbour&#39;s colour.</p>
+<p><strong>Controls:</strong> <strong>amount</strong>, <strong>block</strong> (px), <strong>chroma</strong> (colour bleed), <strong>glitch</strong></p>
+<h2 id="signal-loss"><a class="anchor" href="#signal-loss" aria-hidden="true">#</a>Signal loss</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/signal-loss-node.webp" alt="The Signal loss node in the editor, with its controls at their defaults" width="268" height="194" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/signal-loss.webp" alt="What Signal loss makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>A weak analogue signal: the picture now and then rolls (with the black sync bar), tears sideways and fills with snow.</p>
+<p><strong>Controls:</strong> <strong>roll</strong> (how often, on its own timer; 0 = never), <strong>trigger</strong> (each pulse rolls it once, taking 0.8 s; pulses mid-roll are ignored. Wire a beat or a Trigger; set roll to 0 for rolls only on cue), <strong>tear</strong>, <strong>snow</strong></p>
+<h2 id="wiggle-3d"><a class="anchor" href="#wiggle-3d" aria-hidden="true">#</a>Wiggle 3D</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/wiggle-3d-node.webp" alt="The Wiggle 3D node in the editor, with its controls at their defaults" width="268" height="242" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/wiggle-3d.webp" alt="What Wiggle 3D makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Depth with no glasses for any picture: a depth map slides each pixel sideways by how near it is, rocking back and forth like a wigglegram, near things one way and far ones the other while the <strong>focus</strong> depth stays still. The depth is the picture&#39;s own brightness (bright = near), or wire one into <code>depth</code>: a 3D Object with material <code>depth</code> behind a copy of it, Body Tracking&#39;s <code>mask</code>, or a Text over a dark background.</p>
+<p><strong>Controls:</strong> <strong>amount</strong> (how far it rocks, part of the frame width: 0.01–0.03), <strong>wiggle</strong> (swings per second: 2–4 reads best; keep it moderate for photosensitive viewers), <strong>focus</strong> (the depth that stays still), <strong>soften</strong> (smooths the depth so edges don&#39;t tear); <strong>style</strong> wiggle (flick) / sway (glide); input <strong>depth</strong></p>
+<h2 id="stereogram"><a class="anchor" href="#stereogram" aria-hidden="true">#</a>Stereogram</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/stereogram-node.webp" alt="The Stereogram node in the editor, with its controls at their defaults" width="268" height="298" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/stereogram.webp" alt="What Stereogram makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>A Magic Eye picture: the input&#39;s brightness is depth (bright = near), hidden in repeating random dots or a tiled <code>pattern</code> image. Relax your eyes as if looking through the screen (or cross them, with view cross-eyed) and the shape appears in 3D. Works best with bold, simple shapes: Text, Shape, Body Tracking&#39;s <code>mask</code>, or a 3D Object with material <code>depth</code>. View it full size (an Output window): the small preview shrinks the dots to mush. The dots along a near shape&#39;s edges are random on purpose: only one eye can see there.</p>
+<p><strong>Controls:</strong> <strong>depth</strong>, <strong>strip</strong> (repeat width, part of the frame width: about the distance between your eyes on screen), <strong>dots</strong> (px), <strong>soften</strong> (smooths depth edges), <strong>sat</strong> (dot colour); <strong>view</strong> wall-eyed / cross-eyed; <strong>motion</strong> still dots / new dots every frame (for moving shapes: still dots slide where the shape changes, showing its outline repeated across the picture; new dots shimmer evenly, so only the 3D shape stands out); input <strong>pattern</strong></p>
+<h2 id="goo"><a class="anchor" href="#goo" aria-hidden="true">#</a>Goo</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/goo-node.webp" alt="The Goo node in the editor, with its controls at their defaults" width="268" height="306" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/goo.webp" alt="What Goo makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Any shape turns to liquid: drips hang from its undersides, stretch and let go, and drifting blobs fuse with it when they touch. Drips and blobs take the shape&#39;s own colour, with a wet highlight. Best on Text, logos (PNG/SVG) and Body Tracking&#39;s <code>mask</code>.</p>
+<p><strong>Controls:</strong> <strong>blobs</strong>, <strong>size</strong> (blob size), <strong>goo</strong> (how far apart blobs and the shape start to melt together; drips always join with a small rounded neck), <strong>drip</strong> (share of the shape&#39;s width that drips), <strong>speed</strong>, <strong>shine</strong>, <strong>level</strong>; <strong>from</strong> alpha / brightness</p>
+<h2 id="zoom-blur"><a class="anchor" href="#zoom-blur" aria-hidden="true">#</a>Zoom blur</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/zoom-blur-node.webp" alt="The Zoom blur node in the editor, with its controls at their defaults" width="268" height="166" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/zoom-blur.webp" alt="What Zoom blur makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>The picture smeared towards a point: a punch-in. Wire <code>beat</code> into amount.</p>
+<p><strong>Controls:</strong> <strong>amount</strong>, <strong>x</strong>, <strong>y</strong> (the centre)</p>
+<h2 id="spin-blur"><a class="anchor" href="#spin-blur" aria-hidden="true">#</a>Spin blur</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/spin-blur-node.webp" alt="The Spin blur node in the editor, with its controls at their defaults" width="268" height="166" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/spin-blur.webp" alt="What Spin blur makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>The picture smeared round a point.</p>
+<p><strong>Controls:</strong> <strong>amount</strong>, <strong>x</strong>, <strong>y</strong> (the centre)</p>
+<h2 id="ridgelines"><a class="anchor" href="#ridgelines" aria-hidden="true">#</a>Ridgelines</h2>
+<div class="shots"><figure class="card"><img src="img/nodes/ridgelines-node.webp" alt="The Ridgelines node in the editor, with its controls at their defaults" width="268" height="250" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/ridgelines.webp" alt="What Ridgelines makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>The picture as stacked lines lifted by its brightness, nearer lines hiding farther ones (the <em>Unknown Pleasures</em> cover).</p>
+<ul>
+<li>Each line runs across the picture and rises where the picture under it is bright, so it looks best on dark pictures with bright parts: Shape, Text, a spectrogram, a dark video, Body Tracking&#39;s <code>mask</code>. On a bright photo every line rises and they pile up.</li>
+<li><strong>lines</strong> <code>60 [10–200]</code>: how many. <strong>height</strong> <code>0.12 [0–0.5]</code>: how far full brightness lifts a line (in screen heights).</li>
+<li><strong>thickness</strong> <code>1.5 [0.5–6]</code>: line width in pixels at 1080p. <strong>soften</strong> <code>0.3 [0–1]</code>: reads a blurred copy, for smooth hills instead of jagged edges.</li>
+<li><strong>fill:</strong> <code>black</code> (the area under each line is black, hiding the lines behind: the classic look) or <code>clear</code> (transparent, for layering over something).</li>
+<li><strong>colour:</strong> <code>white</code> or <code>picture</code> (each line takes the colour under it).</li>
+</ul>
+
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="prev" href="nodes-3d.html"><small>Previous</small>3D</a>
+        <a class="next" href="nodes-mix.html"><small>Next</small>Mix</a>
+      </nav>
+    </main>
+  </div>
+  <script src="search.js" defer></script>
+  <script src="guide.js" defer></script>
+</body>
+</html>

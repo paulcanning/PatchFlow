@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Phone remote and streaming to other devices · PatchFlow guide</title>
+  <meta name="description" content="PatchFlow guide: Phone remote and streaming to other devices." />
+  <link rel="icon" type="image/png" href="../img/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="guide.css" />
+</head>
+<body>
+  <a class="skip" href="#doc">Skip to the guide</a>
+  <nav class="top" aria-label="Site">
+    <div class="bar">
+      <a class="logo" href="../index.html"><img src="../img/icon.png" alt="" width="28" height="28" />PatchFlow</a>
+      <ul>
+        <li><a href="index.html">Guide</a></li>
+        <li class="opt"><a href="https://github.com/paulcanning/PatchFlow">GitHub</a></li>
+        <li><a href="../index.html#download">Download</a></li>
+      </ul>
+    </div>
+  </nav>
+  <div class="layout">
+    <aside class="side">
+      <div class="search" role="search">
+        <label for="q">Search the guide</label>
+        <input id="q" type="search" placeholder="Search: a node, a control…" autocomplete="off" aria-controls="results" />
+        <ol id="results" class="results" hidden></ol>
+      </div>
+      <details class="menu" open>
+        <summary>All pages</summary>
+        <nav aria-label="Guide"><p class="side-group">Using PatchFlow</p><ul><li><a href="first-five-minutes.html">First five minutes</a></li><li><a href="the-editor.html">The editor</a></li><li><a href="how-signals-drive-sliders.html">How signals drive sliders</a></li><li><a href="toolbar.html">Toolbar</a></li><li><a href="set-list.html">Set list</a></li><li><a href="phone-remote-and-streaming-to-other-devices.html" aria-current="page">Phone remote and streaming to other devices</a></li></ul><p class="side-group">Nodes</p><ul><li><a href="nodes.html">All nodes</a></li><li><a href="nodes-audio.html">Audio</a></li><li><a href="nodes-control.html">Control</a></li><li><a href="nodes-signal.html">Signal</a></li><li><a href="nodes-sources.html">Sources</a></li><li><a href="nodes-3d.html">3D</a></li><li><a href="nodes-effects.html">Effects</a></li><li><a href="nodes-mix.html">Mix</a></li><li><a href="nodes-output.html">Output</a></li></ul><p class="side-group">Reference</p><ul><li><a href="recipes.html">Recipes</a></li><li><a href="files-formats-and-permissions.html">Files, formats and permissions</a></li><li><a href="keyboard-shortcuts.html">Keyboard shortcuts</a></li><li><a href="long-shows-and-recovery.html">Long shows and recovery</a></li><li><a href="known-limits.html">Known limits</a></li></ul></nav>
+      </details>
+    </aside>
+    <main id="doc" class="doc">
+      <p class="crumb"><a href="index.html">Guide</a> · Using PatchFlow</p><h1>Phone remote and streaming to other devices</h1>
+      <p>Both work over your local network (Wi-Fi or Ethernet): the phone, tablet or computer must be on the same network as the Mac running PatchFlow. Nothing goes over the internet, and nothing needs installing on the other device: it&#39;s a web page in its normal browser.</p>
+<p><strong>Pairing is a QR code.</strong> Point a phone camera at it and tap the link that appears. On a laptop, click the link under the code to copy it, then paste it into the other machine&#39;s browser. The link contains a random key, and PatchFlow refuses any request without it, so other people on the network can&#39;t open your remote or stream. The key changes every time PatchFlow starts, so after a restart, scan again (old links say &quot;This link has expired&quot;).</p>
+<p>The first time, macOS may ask whether PatchFlow may <strong>accept incoming network connections</strong>: choose <strong>Allow</strong>, or other devices can&#39;t connect. (If you chose Deny: System Settings › Network › Firewall › Options.)</p>
+<p><strong>Phone remote</strong> (toolbar › <strong>Phone remote</strong>):</p>
+<ul>
+<li><strong>Choosing controls:</strong> right-click any slider, switch, button or dropdown on a node and choose <strong>Show on phone remote</strong> (again to remove). Controls on the remote have a blue bar on their left edge. The choice is saved with the scene.</li>
+<li><strong>On the phone:</strong> the controls appear grouped under their node&#39;s name, in the same order as the patch.<ul>
+<li><strong>Sliders</strong> are big bars. Drag sideways anywhere on one; it moves relative to where your finger lands, so touching it never makes the value jump.</li>
+<li><strong>Switches</strong> light up when on; <strong>buttons</strong> (tap tempo, load, reset…) press once per tap; <strong>dropdowns</strong> use the phone&#39;s own picker.</li>
+<li><strong>Snapshots 1–8</strong> recall the snapshots stored in the toolbar, with the toolbar&#39;s morph time. Empty slots are greyed out; the remote can&#39;t store or clear snapshots.</li>
+<li><strong>Set list</strong> (at the top, when it has scenes): tap a scene to cue it, then <strong>Go</strong> (or tap it again) to fade it in, with the set list&#39;s fade and style. <strong>Auto</strong> turns auto mode on and off and shows the countdown. The live scene is marked <strong>● LIVE</strong> (solid outline), the cued one <strong>◆ CUED</strong> (dashed). Adding or removing scenes is done in PatchFlow.</li>
+</ul>
+</li>
+<li>It&#39;s two-way: moving a control in the editor, by MIDI or by a snapshot updates the phone within about 0.1 s. While your finger is on a phone control, the phone&#39;s value wins.</li>
+<li>Several phones can connect at once. The toolbar button shows how many are connected. The dot at the top of the remote is green while connected; if PatchFlow quits or the Wi-Fi drops, it turns red and reconnects on its own.</li>
+<li>Only the controls you put on the remote can be changed from the network, and only to values they accept.</li>
+</ul>
+<p><strong>Streaming an Output</strong> (Output node › <strong>stream</strong>): see <a href="#output-1">Output</a>. Any browser can watch, including phones, tablets, smart-TV browsers and laptops driving a projector.</p>
+<hr>
+
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="prev" href="set-list.html"><small>Previous</small>Set list</a>
+        <a class="next" href="nodes.html"><small>Next</small>All nodes</a>
+      </nav>
+    </main>
+  </div>
+  <script src="search.js" defer></script>
+  <script src="guide.js" defer></script>
+</body>
+</html>

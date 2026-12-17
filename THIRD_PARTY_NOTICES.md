@@ -9,6 +9,10 @@ under its own licence.
   Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0.
   Used unmodified by the Body Tracking node.
 
+- **MediaPipe Selfie Segmentation model**, `src/renderer/assets/selfie_segmenter.tflite`, by Google LLC.
+  Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0.
+  Used unmodified by the Body Tracking node (its mask).
+
 - **gl-transitions** (https://github.com/gl-transitions/gl-transitions), 46 transition shaders in
   `src/renderer/nodes/gl-transitions.ts` (each keeps its author and licence in its source), adapted by `src/renderer/engine/glt.ts`
   for Crossfade and Switcher. All are under the MIT licence below except `InvertedPageCurl` (the `page curl` style), which is
