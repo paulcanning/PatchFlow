@@ -178,6 +178,13 @@
     .legend b { color: var(--paper); }
 
     .table-wrap { overflow-x: auto; border-bottom: 1px solid var(--rule); }
+    /* shortcut tabs: the chosen one is filled black, the others outlined (not told apart by colour alone) */
+    .os-tabs { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px var(--g); border-bottom: 1px solid var(--rule); }
+    .os-tabs button { font: 800 14px/1 Archivo, sans-serif; text-transform: uppercase; letter-spacing: 0.04em; padding: 10px 16px; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); cursor: pointer; }
+    .os-tabs button:hover { background: var(--accent); }
+    .os-tabs button[aria-selected="true"] { background: var(--ink); color: var(--paper); }
+    #keys[data-os="mac"] .k-pc, #keys:not([data-os="mac"]) .k-mac { display: none; }
+    #keys kbd { margin: 2px 0; }
     table { width: 100%; border-collapse: collapse; font-size: 15px; }
     th, td { text-align: left; padding: 10px var(--g); border-bottom: 1px solid var(--rule); vertical-align: top; }
     th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
@@ -272,11 +279,11 @@
           </li>
           <li>
             <h3>66 effects, plus ISF</h3>
-            <p>Glow, feedback tunnels, echo, datamosh, pixel sort, infinite Droste zoom, hex kaleidoscope, psychedelic contours, gooey melting text, Magic Eye stereograms, Unknown Pleasures ridgelines, shatter, zoom and spin blur, CRT, VHS, signal loss, halftone, ASCII, slit-scan and more. Chain as many as you like. It also runs ISF shaders, the format VDMX and Resolume use, so hundreds of free effects and generators load straight in.</p>
+            <p>Glow, feedback tunnels, echo, datamosh, pixel sort, infinite Droste zoom, hex kaleidoscope, psychedelic contours, gooey melting text, Magic Eye stereograms, Unknown Pleasures ridgelines, shatter, laser beams that trace any shape through haze, zoom and spin blur, CRT, VHS, signal loss, halftone, ASCII, slit-scan and more. Chain as many as you like. It also runs ISF shaders, the format VDMX and Resolume use, so hundreds of free effects and generators load straight in.</p>
           </li>
           <li>
             <h3>2D and 3D</h3>
-            <p>Shapes, waves, text, noise fields, oscilloscopes, curves, strange attractors, fractals, tunnels, flights through 3D fractals, metaballs and lava-lamp blobs, a spiking ferrofluid, lightning, laser rooms, aurora, caustics, Chladni figures, a spinning 4D tesseract, plexus networks, Rutt-Etra scanlines, 3D objects, your own glTF, OBJ and STL models, 50,000-particle systems with fireworks, bubbles and flocking boids chased by a predator, and falling code rain. For depth: red/cyan anaglyph for 3D glasses, or wiggle 3D, which you see without glasses.</p>
+            <p>Shapes, text, spectrum analysers, LED meters and ring scopes, noise fields, oscilloscopes, curves, strange attractors, fractals, tunnels, flights through 3D fractals, metaballs and lava-lamp blobs, a spiking ferrofluid, lightning, laser rooms whose beams follow the music, aurora, caustics, Chladni figures, a spinning 4D tesseract, plexus networks, Rutt-Etra scanlines, 3D objects, your own glTF, OBJ and STL models, 50,000-particle systems with fireworks, bubbles and flocking boids chased by a predator, and falling code rain. For depth: red/cyan anaglyph for 3D glasses, or wiggle 3D, which you see without glasses.</p>
           </li>
           <li>
             <h3>Your media</h3>
@@ -339,18 +346,51 @@
         <p class="lead"><span>From download to visuals on a second screen in about five minutes.</span></p>
 
         <h3 class="qs-head">Install</h3>
-        <ol class="steps">
-          <li><div class="body"><b class="ui">Download the DMG</b> for your Mac (<a href="#download">which one?</a>), open it, and drag <b class="ui">PatchFlow</b> into <b class="ui">Applications</b>.</div></li>
-          <li><div class="body"><b class="ui">Open it the first time.</b>
-            <p>PatchFlow isn't signed with a paid Apple developer certificate yet, so macOS stops the first launch with a warning that it can't check the app.</p>
-            <ul>
-              <li>Click <b class="ui">Done</b> (or <b class="ui">OK</b>), then open <b class="ui">System Settings › Privacy &amp; Security</b>.</li>
-              <li>Scroll down to <i>"PatchFlow" was blocked</i> and click <b class="ui">Open Anyway</b>, then confirm.</li>
-              <li>You only do this once. After that it opens like any other app.</li>
-            </ul>
-          </div></li>
-          <li><div class="body"><b class="ui">Allow the microphone</b> when asked, so visuals can react to sound (and the camera, if you want to use one). You can change this later in Privacy &amp; Security.</div></li>
-        </ol>
+        <div class="os-tabs" role="tablist" aria-label="Install on">
+          <button type="button" role="tab" id="inst-mac" data-os="mac" aria-selected="true" aria-controls="install-mac">macOS</button>
+          <button type="button" role="tab" id="inst-win" data-os="win" aria-selected="false" aria-controls="install-win" tabindex="-1">Windows</button>
+          <button type="button" role="tab" id="inst-linux" data-os="linux" aria-selected="false" aria-controls="install-linux" tabindex="-1">Linux</button>
+        </div>
+        <div id="install-mac" role="tabpanel" aria-labelledby="inst-mac">
+          <ol class="steps">
+            <li><div class="body"><b class="ui">Download the DMG</b> for your Mac (<a href="#download">which one?</a>), open it, and drag <b class="ui">PatchFlow</b> into <b class="ui">Applications</b>.</div></li>
+            <li><div class="body"><b class="ui">Open it the first time.</b>
+              <p>PatchFlow isn't signed with a paid Apple developer certificate yet, so macOS stops the first launch with a warning that it can't check the app.</p>
+              <ul>
+                <li>Click <b class="ui">Done</b> (or <b class="ui">OK</b>), then open <b class="ui">System Settings › Privacy &amp; Security</b>.</li>
+                <li>Scroll down to <i>"PatchFlow" was blocked</i> and click <b class="ui">Open Anyway</b>, then confirm.</li>
+                <li>You only do this once. After that it opens like any other app.</li>
+              </ul>
+            </div></li>
+            <li><div class="body"><b class="ui">Allow the microphone</b> when asked, so visuals can react to sound (and the camera, if you want to use one). You can change this later in Privacy &amp; Security.</div></li>
+          </ol>
+        </div>
+        <div id="install-win" role="tabpanel" aria-labelledby="inst-win" hidden>
+          <ol class="steps">
+            <li><div class="body"><b class="ui">Download the installer</b> (<a href="#download">the EXE</a>) and run it. Choose where to install PatchFlow; it adds Start menu and desktop shortcuts. Windows 10 or 11, 64-bit.</div></li>
+            <li><div class="body"><b class="ui">Get past SmartScreen.</b>
+              <p>The installer isn't code-signed yet, so Windows may show <i>Windows protected your PC</i>.</p>
+              <ul>
+                <li>Click <b class="ui">More info</b>, then <b class="ui">Run anyway</b>.</li>
+                <li>You only do this once.</li>
+              </ul>
+            </div></li>
+            <li><div class="body"><b class="ui">Check the microphone is allowed.</b> Windows doesn't ask: if Audio In lists no inputs, turn on <b class="ui">Settings › Privacy &amp; security › Microphone › Let desktop apps access your microphone</b> (and the same for the camera). The first time you use the phone remote, Windows Firewall may ask: allow it on private networks.</div></li>
+          </ol>
+        </div>
+        <div id="install-linux" role="tabpanel" aria-labelledby="inst-linux" hidden>
+          <ol class="steps">
+            <li><div class="body"><b class="ui">Download the AppImage</b> (<a href="#download">one file</a>, 64-bit Intel or AMD). There's nothing to install.</div></li>
+            <li><div class="body"><b class="ui">Make it executable and open it.</b>
+              <ul>
+                <li>Right-click it › <b class="ui">Properties › Allow executing as program</b>, or run <code>chmod +x PatchFlow-*.AppImage</code>.</li>
+                <li>Then double-click it. Once it has run, <code>.patchflow</code> scenes open in PatchFlow from your file manager.</li>
+                <li>If it doesn't start on Ubuntu 22.04 or later, install FUSE: <code>sudo apt install libfuse2</code> (<code>libfuse2t64</code> on 24.04). On NixOS, set <code>programs.appimage.enable = true;</code>.</li>
+              </ul>
+            </div></li>
+            <li><div class="body"><b class="ui">Pick your sound.</b> Choose your mic or line-in in Audio In's <b class="ui">source</b> list. For the computer's own sound, pick the <i>Monitor of …</i> device instead: Linux can't capture it directly.</div></li>
+          </ol>
+        </div>
 
         <h3 class="qs-head">Your first patch</h3>
         <ol class="steps">
@@ -370,7 +410,7 @@
             </ul>
           </div></li>
           <li><div class="body"><b class="ui">Put it on a screen.</b> On the <b class="ui">Output</b> node, pick a <b class="ui">display</b>, set <b class="ui">mode</b> to <i>fullscreen</i> and press <b class="ui">open / close</b>. <kbd>Esc</kbd> closes it.</div></li>
-          <li><div class="body"><b class="ui">Save</b> with <kbd>⌘S</kbd>. Your last session also comes back automatically next time.</div></li>
+          <li><div class="body"><b class="ui">Save</b> with <kbd>⌘S</kbd> (<kbd>Ctrl+S</kbd> on Windows and Linux). Your last session also comes back automatically next time.</div></li>
         </ol>
 
         <h3 class="qs-head">Good to know</h3>
@@ -397,17 +437,22 @@
         </div>
 
         <h3 class="qs-head">Handy shortcuts</h3>
-        <div class="table-wrap">
+        <div class="os-tabs" role="tablist" aria-label="Shortcuts for">
+          <button type="button" role="tab" id="os-mac" data-os="mac" aria-selected="true" aria-controls="keys">macOS</button>
+          <button type="button" role="tab" id="os-win" data-os="win" aria-selected="false" aria-controls="keys" tabindex="-1">Windows</button>
+          <button type="button" role="tab" id="os-linux" data-os="linux" aria-selected="false" aria-controls="keys" tabindex="-1">Linux</button>
+        </div>
+        <div class="table-wrap" id="keys" role="tabpanel" aria-labelledby="os-mac" data-os="mac">
           <table>
             <thead><tr><th scope="col">Key</th><th scope="col">Does</th></tr></thead>
             <tbody>
-              <tr><td><kbd>⌘S</kbd> <kbd>⇧⌘S</kbd> <kbd>⌘O</kbd></td><td>Save, save as, open</td></tr>
-              <tr><td><kbd>⌘Z</kbd> <kbd>⇧⌘Z</kbd></td><td>Undo, redo: nodes, wires, moves and slider values</td></tr>
+              <tr><td><kbd><span class="k-mac">⌘S</span><span class="k-pc">Ctrl+S</span></kbd> <kbd><span class="k-mac">⇧⌘S</span><span class="k-pc">Ctrl+Shift+S</span></kbd> <kbd><span class="k-mac">⌘O</span><span class="k-pc">Ctrl+O</span></kbd></td><td>Save, save as, open</td></tr>
+              <tr><td><kbd><span class="k-mac">⌘Z</span><span class="k-pc">Ctrl+Z</span></kbd> <kbd><span class="k-mac">⇧⌘Z</span><span class="k-pc">Ctrl+Shift+Z</span></kbd></td><td>Undo, redo: nodes, wires, moves and slider values</td></tr>
               <tr><td><kbd>F</kbd> / <kbd>P</kbd></td><td>Fit everything in view / show or hide the preview</td></tr>
               <tr><td><kbd>B</kbd></td><td>Bypass the selected nodes (again to turn them back on)</td></tr>
               <tr><td><kbd>Enter</kbd> · <kbd>↑</kbd> <kbd>↓</kbd></td><td>With the set list open: go to the cued scene · cue the previous / next one</td></tr>
-              <tr><td>Drag on empty canvas</td><td>Box-select; then <kbd>⌘C</kbd> <kbd>⌘V</kbd> <kbd>⌘D</kbd> to copy, paste, duplicate</td></tr>
-              <tr><td>Two-finger scroll · pinch</td><td>Pan · zoom</td></tr>
+              <tr><td>Drag on empty canvas</td><td>Box-select; then <kbd><span class="k-mac">⌘C</span><span class="k-pc">Ctrl+C</span></kbd> <kbd><span class="k-mac">⌘V</span><span class="k-pc">Ctrl+V</span></kbd> <kbd><span class="k-mac">⌘D</span><span class="k-pc">Ctrl+D</span></kbd> to copy, paste, duplicate</td></tr>
+              <tr><td><span class="k-mac">Two-finger scroll · pinch</span><span class="k-pc">Mouse wheel · <kbd>Ctrl</kbd>+wheel or pinch</span></td><td>Pan · zoom</td></tr>
               <tr><td><kbd>1</kbd>–<kbd>8</kbd> / <kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>8</kbd></td><td>Recall / store a snapshot (editor or output window)</td></tr>
               <tr><td><kbd>Esc</kbd> · <kbd>F</kbd></td><td>In an output window: close it · toggle the fps readout</td></tr>
             </tbody>
@@ -447,13 +492,13 @@
           </div>
           <div class="card" data-arch="linux">
             <h3>Linux <span class="badge">Your PC</span></h3>
-            <p>64-bit (Intel or AMD), most distributions. One file, no install: make it executable and run it.</p>
+            <p>64-bit (Intel or AMD), most distributions. One file, no install: make it executable and run it. Scenes open from your file manager.</p>
             <div class="links">
               <a class="btn primary" href="https://github.com/paulcanning/PatchFlow/releases/latest" data-asset="linux-x86_64.AppImage"><span>AppImage<small>app</small></span></a>
             </div>
           </div>
         </div>
-        <p class="note">The first launch needs one extra click in <b>System Settings › Privacy &amp; Security › Open Anyway</b>, because the app isn't notarized by Apple yet. See <a href="#quick-start">Install</a>. On Windows the installer isn't code-signed yet, so SmartScreen may warn: click <b>More info › Run anyway</b>. On Linux, right-click the AppImage › <b>Properties › Allow executing as program</b> (or <code>chmod +x</code> it), then open it. Syphon is Mac only, Linux can't capture the computer's own sound (pick a <i>Monitor of …</i> input instead), and the Windows and Linux versions are new.</p>
+        <p class="note">The first launch needs one extra click in <b>System Settings › Privacy &amp; Security › Open Anyway</b>, because the app isn't notarized by Apple yet. See <a href="#quick-start">Install</a>. On Windows the installer isn't code-signed yet, so SmartScreen may warn: click <b>More info › Run anyway</b>. On Linux, right-click the AppImage › <b>Properties › Allow executing as program</b> (or <code>chmod +x</code> it), then open it. Syphon is Mac only, Linux can't capture the computer's own sound (pick a <i>Monitor of …</i> input instead), and the Windows version is new.</p>
         <p class="fine">Older versions and release notes are on the <a href="https://github.com/paulcanning/PatchFlow/releases">releases page</a>.</p>
       </div>
     </section>
@@ -471,6 +516,40 @@
   </footer>
 
   <script>
+    // Platform tabs (Install, Shortcuts): open on this computer's platform; picking one in either section switches both.
+    // Click, or the arrow keys / Home / End (the ARIA tabs pattern). A list whose tabs share one panel swaps its
+    // data-os (the shortcut table shows Mac or PC keys); otherwise each tab shows its own panel.
+    ;(() => {
+      const lists = [...document.querySelectorAll('.os-tabs')].map((l) => [...l.querySelectorAll('[role="tab"]')])
+      const show = (os, focus) => {
+        for (const tabs of lists) {
+          for (const t of tabs) {
+            const on = t.dataset.os === os, panel = document.getElementById(t.getAttribute('aria-controls'))
+            t.setAttribute('aria-selected', on)
+            t.tabIndex = on ? 0 : -1
+            if (tabs.every((x) => x.getAttribute('aria-controls') === t.getAttribute('aria-controls'))) {
+              if (on) panel.dataset.os = os, panel.setAttribute('aria-labelledby', t.id)
+            } else panel.hidden = !on
+            if (on && t === focus) t.focus()
+          }
+        }
+      }
+      for (const tabs of lists) {
+        tabs.forEach((t, i) => {
+          t.onclick = () => show(t.dataset.os)
+          t.onkeydown = (e) => {
+            const j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : null
+            if (j === null) return
+            e.preventDefault()
+            const next = tabs[(j + tabs.length) % tabs.length]
+            show(next.dataset.os, next)
+          }
+        })
+      }
+      const os = /Win/.test(navigator.platform) || /Windows/.test(navigator.userAgent) ? 'win'
+        : /Linux/.test(navigator.platform) && !/Android/.test(navigator.userAgent) ? 'linux' : 'mac'
+      show(os)
+    })();
     // Mark the download that matches this computer. Windows and Linux say so; browsers report "MacIntel" on every Mac, so the
     // GPU name gives it away: Apple Silicon reports an "Apple M…" / "Apple GPU" renderer. If unsure, nothing is marked.
     (() => {

@@ -1509,7 +1509,10 @@ PatchFlow is built to run unattended for hours or days:
 
 ## Thanks
 
-- **[Lite5h4dow](https://github.com/Lite5h4dow)**: reading the tempo written inside audio files (Audio In's `bpm` output and the BPM Clock locking to the song), new in 1.2.0.
+- **[Lite5h4dow](https://github.com/Lite5h4dow)**:
+  - reading the tempo written inside audio files (Audio In's `bpm` output and the BPM Clock locking to the song), new in 1.2.0;
+  - shortcuts that use Ctrl on Windows and Linux, and the File menu, new in 1.4.0;
+  - the Linux build's scene file types and testing, and the Nix flake, new in 1.4.0.
 
 ## Licence
 
