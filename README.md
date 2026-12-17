@@ -46,7 +46,7 @@ Node-based, audio-reactive visuals for live shows, streams and installations. Wi
 **What's inside**
 
 - 🎧 **Hears everything:** mic, line-in, audio files or the computer's own sound, split into bass / mids / highs, kicks, onsets, pitch and tempo.
-- 🎛️ **Patch, don't program:** 28 sources, 6 3D nodes and 65 shader effects, plus any **ISF** shader. Every slider has an input, so anything can drive anything.
+- 🎛️ **Patch, don't program:** 28 sources, 6 3D nodes and 66 shader effects, plus any **ISF** shader. Every slider has an input, so anything can drive anything.
 - 🥁 **Locked to the beat:** BPM Clock, Trigger and a paintable Sequencer change looks on the bar, not whenever a detector happens to fire.
 - 🎬 **Plays a show:** snapshots that morph, a set list with 68 transitions, a phone remote over Wi-Fi, and MIDI learn on any slider.
 - 🖥️ **Any screen:** output windows on every display with corner-pin warping, recording to video, and Syphon into OBS, Resolume or MadMapper (Mac).
