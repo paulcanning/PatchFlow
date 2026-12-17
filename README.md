@@ -523,10 +523,22 @@ Crisp vector shapes.
 
 #### Waves
 Draws the audio.
-- **mode:** `waveform` (oscilloscope line), `bars` (spectrum bars), `radial` (spectrum ring), `meters` (level / bass / mid / high).
+- **mode:**
+  - `waveform`: an oscilloscope line;
+  - `bars`: spectrum bars;
+  - `radial`: a spectrum ring;
+  - `meters`: level / bass / mid / high;
+  - `mirror bars`: lows in the middle, mirrored out to both sides, each bar reaching up and down from the centre;
+  - `LED bars`: a hi-fi analyser of lit segments, the top ones changing colour;
+  - `ribbon`: the waveform and its mirror image with the space between filled;
+  - `spectrum line`: the spectrum as a smooth curve with the area under it shaded;
+  - `spokes`: bars standing out round a circle, the lows at the top;
+  - `ring scope`: the waveform bent round a circle.
+  - `analyser`: a hardware spectrum analyser of thin segments, green at the bottom, then yellow, then red at the top, with the top segment part-lit between steps. Its colours are fixed: only **bright** and **alpha** apply.
 - **height** `0.6 [0–2]`: how far the wave, bars or ring swing for a given loudness (vertical scale).
-- **thickness** `0.01 [0.001–0.1]`: line thickness, or bar width in bars and meters modes.
-- **hue / sat / bright / alpha**, **colour** hsb/rgb: see *Colour* above. The hue drifts slightly from left to right (+0.2 across the frame), so bars get a gentle rainbow.
+- **thickness** `0.01 [0.001–0.1]`: line thickness, or bar width in the bar modes.
+- **glow** `0 [0–1]`: a soft glow round the lines and above the bars. In `LED bars` and `analyser` it also shows the unlit segments faintly.
+- **hue / sat / bright / alpha**, **colour** hsb/rgb: see *Colour* above. The hue drifts slightly from left to right (+0.2 across the frame), so bars get a gentle rainbow (round the circle in `spokes` and `ring scope`, up the columns in `LED bars`).
 - **Input:** `spectrum` from Audio In (unwired: silent).
 
 #### Text
