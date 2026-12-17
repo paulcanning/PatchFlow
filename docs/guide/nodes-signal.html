@@ -41,11 +41,11 @@
 <div class="shots"><figure class="card"><img src="img/nodes/map-node.webp" alt="The Map node in the editor, with its controls at their defaults" width="268" height="278" loading="lazy" decoding="async" /></figure></div><p>The strength and shape control between a signal and a slider.
 It works in this order: <code>out = clamp(in × gain + offset, min, max)</code>, then smoothed.</p>
 <ul>
-<li><strong>in</strong> <code>0 [0–1]</code>: wire the signal here. The wire adds to the slider, so leave the slider at 0; unwired, the slider is a manual value (handy as a MIDI-learnable knob).</li>
+<li id="note-in"><strong>in</strong> <code>0 [0–1]</code>: wire the signal here. The wire adds to the slider, so leave the slider at 0; unwired, the slider is a manual value (handy as a MIDI-learnable knob).</li>
 <li><strong>gain</strong> <code>1 [0–10]</code>: multiply, i.e. strength. 0.3 = a gentle nudge, 3 = small signals reach full scale.</li>
-<li><strong>offset</strong> <code>0 [−1–1]</code>: add a constant, e.g. offset 0.5 so a slider driven by it rests halfway instead of at 0. Negative offsets ignore quiet parts (−0.3 means only signals above 0.3 get through).</li>
-<li><strong>min</strong> <code>0 [−2–2]</code> / <strong>max</strong> <code>1 [−2–10]</code>: clamp the result. A low max limits how far audio can push something.</li>
-<li><strong>attack</strong> <code>0 [0–1 s]</code> / <strong>release</strong> <code>0.2 [0–2 s]</code>: how slowly the output rises and falls towards the target (the time to get about two-thirds of the way there). 0 = instant. Attack 0 with release 0.5 makes a kick hit instantly and then fade like a swell; attack 0.3 makes rises lazy.</li>
+<li id="note-offset"><strong>offset</strong> <code>0 [−1–1]</code>: add a constant, e.g. offset 0.5 so a slider driven by it rests halfway instead of at 0. Negative offsets ignore quiet parts (−0.3 means only signals above 0.3 get through).</li>
+<li id="note-min"><strong>min</strong> <code>0 [−2–2]</code> / <strong>max</strong> <code>1 [−2–10]</code>: clamp the result. A low max limits how far audio can push something.</li>
+<li id="note-attack"><strong>attack</strong> <code>0 [0–1 s]</code> / <strong>release</strong> <code>0.2 [0–2 s]</code>: how slowly the output rises and falls towards the target (the time to get about two-thirds of the way there). 0 = instant. Attack 0 with release 0.5 makes a kick hit instantly and then fade like a swell; attack 0.3 makes rises lazy.</li>
 <li><strong>Output:</strong> <code>out</code>. Plain numbers in and out (they aren&#39;t rescaled to slider ranges).</li>
 </ul>
 <p>Because the next node maps 0–1 onto its slider&#39;s whole range, Map&#39;s gain and max are how you set how much of that range a signal can use.</p>

@@ -37,58 +37,58 @@
     </aside>
     <main id="doc" class="doc">
       <p class="crumb"><a href="index.html">Guide</a> · Nodes</p><h1>3D</h1>
-      <p>Both 3D nodes have the camera controls <strong>distance</strong>, <strong>stereo</strong> and <strong>eyeSep</strong> (see <em>3D camera</em> above) and the colour sliders (see <em>Colour</em>). They render on a transparent background (see Output <strong>bg</strong>).</p>
+      <p>Both 3D nodes have the camera controls <strong>distance</strong>, <strong>stereo</strong> and <strong>eyeSep</strong> (see <a href="how-signals-drive-sliders.html#note-3d-camera"><em>3D camera</em></a>) and the colour sliders (see <a href="how-signals-drive-sliders.html#note-colour"><em>Colour</em></a>). They render on a transparent background (see Output <strong>bg</strong>).</p>
 <h2 id="3d-object"><a class="anchor" href="#3d-object" aria-hidden="true">#</a>3D Object</h2>
 <div class="shots"><figure class="card"><img src="img/nodes/3d-object-node.webp" alt="The 3D Object node in the editor, with its controls at their defaults" width="268" height="770" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/3d-object.webp" alt="What 3D Object makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><ul>
 <li><strong>shape:</strong><ul>
-<li><strong>Solids:</strong> sphere, box, torus, knot, icosahedron, plane, geosphere (best for displace), tetrahedron, octahedron, dodecahedron, cone, cylinder, capsule, spring, star.</li>
-<li><strong>Parametric:</strong> starburst, urchin, supershape.</li>
-<li><strong>model:</strong> your own 3D model file, or an SVG drawing extruded into 3D (below).</li>
+<li id="note-solids"><strong>Solids:</strong> sphere, box, torus, knot, icosahedron, plane, geosphere (best for displace), tetrahedron, octahedron, dodecahedron, cone, cylinder, capsule, spring, star.</li>
+<li id="note-parametric"><strong>Parametric:</strong> starburst, urchin, supershape.</li>
+<li id="note-model"><strong>model:</strong> your own 3D model file, or an SVG drawing extruded into 3D (below).</li>
 </ul>
 </li>
-<li><strong>load model:</strong> opens a <strong>glTF / GLB</strong>, <strong>OBJ</strong>, <strong>STL</strong> or <strong>SVG</strong> file (or drop one on the node; a model on empty canvas makes a new 3D Object, an SVG makes an Image) and switches shape to <code>model</code>. The button shows the file and its triangle count, or <code>⚠ can&#39;t read</code>. The path is saved with the scene and the model reloads when you open it.<ul>
+<li id="note-load-model"><strong>load model:</strong> opens a <strong>glTF / GLB</strong>, <strong>OBJ</strong>, <strong>STL</strong> or <strong>SVG</strong> file (or drop one on the node; a model on empty canvas makes a new 3D Object, an SVG makes an Image) and switches shape to <code>model</code>. The button shows the file and its triangle count, or <code>⚠ can&#39;t read</code>. The path is saved with the scene and the model reloads when you open it.<ul>
 <li>Every mesh in the file is merged into one, centred and scaled to the same size as the built-in shapes. Everything else then works on it: copies and layouts, bands, size, spin, displace, the three materials, colour, and a wired <code>map</code> image (using the model&#39;s own texture coordinates).</li>
-<li><strong>The model&#39;s colour texture is used</strong> (the button says <code>textured</code>): a glTF / GLB material&#39;s own texture, an OBJ&#39;s <code>.mtl</code> colour map (<code>map_Kd</code>), or else an image beside the model whose name says it&#39;s the colour map (<code>BaseColor</code>, <code>Albedo</code>, <code>Diffuse</code>), as texture packs ship them. Exported <code>.mtl</code> files often point at the exporter&#39;s own drive or are named differently from the <code>.obj</code>; the same file names in the model&#39;s folder are tried too. A wired <code>map</code> image replaces it. A model with no texture takes the node&#39;s colour.</li>
+<li id="note-the-model39s-colour-texture-is-used"><strong>The model&#39;s colour texture is used</strong> (the button says <code>textured</code>): a glTF / GLB material&#39;s own texture, an OBJ&#39;s <code>.mtl</code> colour map (<code>map_Kd</code>), or else an image beside the model whose name says it&#39;s the colour map (<code>BaseColor</code>, <code>Albedo</code>, <code>Diffuse</code>), as texture packs ship them. Exported <code>.mtl</code> files often point at the exporter&#39;s own drive or are named differently from the <code>.obj</code>; the same file names in the model&#39;s folder are tried too. A wired <code>map</code> image replaces it. A model with no texture takes the node&#39;s colour.</li>
 <li>Other material settings, extra textures (normal, roughness, metallic, height) and animation aren&#39;t used, and only one texture is used for the whole model.</li>
-<li><strong>displace</strong> moves vertices, so it needs a detailed (high-polygon) model; a low-poly model&#39;s faces split apart.</li>
+<li id="note-displace"><strong>displace</strong> moves vertices, so it needs a detailed (high-polygon) model; a low-poly model&#39;s faces split apart.</li>
 <li>A <code>.gltf</code> with separate <code>.bin</code> or texture files finds them in the same folder. Draco- or meshopt-compressed glTF files aren&#39;t supported: re-export without compression, or use GLB.</li>
 <li>Very detailed models (millions of triangles) times many copies can slow things down; keep copies low for big models.</li>
 </ul>
 </li>
-<li><strong>SVG (logos, lettering):</strong> each filled shape becomes its own 3D piece, so a logo&#39;s letters can move on their own. The button shows how many shapes it found. Loading one sets <strong>displace</strong> to 0, for crisp flat faces.<ul>
+<li id="note-svg-logos-lettering"><strong>SVG (logos, lettering):</strong> each filled shape becomes its own 3D piece, so a logo&#39;s letters can move on their own. The button shows how many shapes it found. Loading one sets <strong>displace</strong> to 0, for crisp flat faces.<ul>
 <li>Up to 60 pieces: a drawing with more keeps its 60 biggest shapes (the button says <code>60 biggest of N</code>). Holes (the inside of an O) are kept.</li>
 <li>Fills only: strokes (lines with no fill) are skipped, and the drawing&#39;s own colours and gradients aren&#39;t used; it takes the node&#39;s colour, or a wired <code>map</code> image laid over the front like a print. Convert text to outlines (paths) before exporting.</li>
-<li><strong>depth</strong> <code>0.2 [0.02–1]</code>: how thick the pieces are (1 = about half the drawing&#39;s height).</li>
-<li><strong>dance</strong> <code>0 [0–1]</code>: each piece sways, tilts and bobs on its own timing. <strong>scatter</strong> <code>0 [0–2]</code>: the pieces fly apart, outwards and to different depths; 0 is the drawing as it is. Wire a beat or a Trigger into either to make the logo burst apart and come back together on the music.</li>
+<li id="note-depth"><strong>depth</strong> <code>0.2 [0.02–1]</code>: how thick the pieces are (1 = about half the drawing&#39;s height).</li>
+<li id="note-dance"><strong>dance</strong> <code>0 [0–1]</code>: each piece sways, tilts and bobs on its own timing. <strong>scatter</strong> <code>0 [0–2]</code>: the pieces fly apart, outwards and to different depths; 0 is the drawing as it is. Wire a beat or a Trigger into either to make the logo burst apart and come back together on the music.</li>
 <li>These three do nothing for other shapes. The <code>surface</code> output shows the pieces where they sit, without dance or scatter.</li>
 </ul>
 </li>
-<li><strong>material:</strong> <code>shaded</code>, <code>normals</code> (rainbow by surface direction), <code>wireframe</code>, <code>depth</code> (grey by distance: white nearest, black furthest; colour and lighting ignored). Use <code>depth</code> to feed a Stereogram, Displace or anything else that reads brightness as depth: shading would read as bumps.</li>
+<li id="note-material"><strong>material:</strong> <code>shaded</code>, <code>normals</code> (rainbow by surface direction), <code>wireframe</code>, <code>depth</code> (grey by distance: white nearest, black furthest; colour and lighting ignored). Use <code>depth</code> to feed a Stereogram, Displace or anything else that reads brightness as depth: shading would read as bumps.</li>
 <li><strong>size</strong> <code>1 [0.1–3]</code>: scale of the object (of each copy, when repeated). Wire bass in to make it pump.</li>
-<li><strong>spinX / spinY / spinZ</strong> <code>0 [−2–2]</code>: turns per second around each axis (X tumbles forwards, Y turns like a turntable, Z rolls like a wheel facing you). Negative spins the other way; 0 stops it where it is.</li>
-<li><strong>reset turn:</strong> puts the object back face-on (how it starts), whatever spin has turned it to. With spin still on it starts turning again from there.</li>
+<li id="note-spinx--spiny--spinz"><strong>spinX / spinY / spinZ</strong> <code>0 [−2–2]</code>: turns per second around each axis (X tumbles forwards, Y turns like a turntable, Z rolls like a wheel facing you). Negative spins the other way; 0 stops it where it is.</li>
+<li id="note-reset-turn"><strong>reset turn:</strong> puts the object back face-on (how it starts), whatever spin has turned it to. With spin still on it starts turning again from there.</li>
 <li><strong>displace</strong> <code>0.2 [0–2]</code>: how far a noise pattern pushes the surface in and out. <strong>detail</strong> <code>2 [0.5–8]</code>: how fine that pattern is (low = big lumps, high = small bumps).</li>
-<li><strong>Parametric shapes only:</strong><ul>
-<li><strong>points</strong> <code>12 [2–64]</code>: number of spikes (supershape: symmetry).</li>
-<li><strong>sharpness</strong> <code>0.6</code>: fat lobes at 0 → needles at 1.</li>
-<li><strong>length</strong> <code>0.8 [0–2]</code>: spike length (supershape: bulge).</li>
-<li><strong>points2</strong> <code>0 [0–32]</code> (supershape): the symmetry from top to bottom, separate from <strong>points</strong> round the middle (0 = the same). 7 / 3, 5 / 2, 8 / 4 give stars, flowers and crystals.</li>
-<li><strong>skew</strong> <code>0 [−1–1]</code> (supershape): makes each lobe lopsided, one side fuller than the other.</li>
+<li id="note-parametric-shapes-only"><strong>Parametric shapes only:</strong><ul>
+<li id="note-points"><strong>points</strong> <code>12 [2–64]</code>: number of spikes (supershape: symmetry).</li>
+<li id="note-sharpness"><strong>sharpness</strong> <code>0.6</code>: fat lobes at 0 → needles at 1.</li>
+<li id="note-length"><strong>length</strong> <code>0.8 [0–2]</code>: spike length (supershape: bulge).</li>
+<li id="note-points2"><strong>points2</strong> <code>0 [0–32]</code> (supershape): the symmetry from top to bottom, separate from <strong>points</strong> round the middle (0 = the same). 7 / 3, 5 / 2, 8 / 4 give stars, flowers and crystals.</li>
+<li id="note-skew"><strong>skew</strong> <code>0 [−1–1]</code> (supershape): makes each lobe lopsided, one side fuller than the other.</li>
 <li>Sharpness near 1 with length above 1 gives thin fins and crystals; near 0, soft pebbles. Wire audio in to morph them live.</li>
 </ul>
 </li>
 <li><strong>Repeat:</strong><ul>
-<li><strong>copies</strong> <code>1 [1–400]</code>: how many of the object to draw (cheap: they&#39;re drawn in one go).</li>
-<li><strong>layout:</strong> <code>grid</code> (a flat square-ish grid), <code>ring</code> (a circle), <code>line</code>, <code>cube</code> (a 3D block), <code>sphere</code> (spread over a ball), <code>random</code> (scattered in a cloud).</li>
-<li><strong>spacing</strong> <code>1.5 [0.1–5]</code>: roughly the distance between neighbouring copies.</li>
+<li id="note-copies"><strong>copies</strong> <code>1 [1–400]</code>: how many of the object to draw (cheap: they&#39;re drawn in one go).</li>
+<li id="note-layout"><strong>layout:</strong> <code>grid</code> (a flat square-ish grid), <code>ring</code> (a circle), <code>line</code>, <code>cube</code> (a 3D block), <code>sphere</code> (spread over a ball), <code>random</code> (scattered in a cloud).</li>
+<li id="note-spacing"><strong>spacing</strong> <code>1.5 [0.1–5]</code>: roughly the distance between neighbouring copies.</li>
 <li><strong>size</strong> scales each copy, not the layout; spin turns the whole group.</li>
 </ul>
 </li>
-<li><strong>bands</strong> <code>0 [0–3]</code>: each copy grows with its own frequency band, bass → treble across the copies (the first copy follows the bass). A copy&#39;s size is multiplied by 1 + bands × its band&#39;s loudness, so at 1 a loud band doubles its copy, at 3 it grows ×4. Wire Audio In <code>spectrum</code> into the <code>spectrum</code> input; unwired, nothing moves. It&#39;s meant for many copies: a single copy follows one band around 5 kHz, so for one object wire Audio In <code>bass</code> (through a Map) into size instead.</li>
+<li id="note-bands"><strong>bands</strong> <code>0 [0–3]</code>: each copy grows with its own frequency band, bass → treble across the copies (the first copy follows the bass). A copy&#39;s size is multiplied by 1 + bands × its band&#39;s loudness, so at 1 a loud band doubles its copy, at 3 it grows ×4. Wire Audio In <code>spectrum</code> into the <code>spectrum</code> input; unwired, nothing moves. It&#39;s meant for many copies: a single copy follows one band around 5 kHz, so for one object wire Audio In <code>bass</code> (through a Map) into size instead.</li>
 <li><strong>Input <code>map</code>:</strong> an image wrapped around the object, over its colour. Transparent parts of a PNG or SVG show the colour.</li>
-<li><strong>hue / sat / bright / alpha</strong>, <strong>colour</strong> hsb/rgb: the object&#39;s colour (see <em>Colour</em> above). The <code>normals</code> material ignores it.</li>
+<li><strong>hue / sat / bright / alpha</strong>, <strong>colour</strong> hsb/rgb: the object&#39;s colour (see <a href="how-signals-drive-sliders.html#note-colour"><em>Colour</em></a>). The <code>normals</code> material ignores it.</li>
 <li><strong>Output <code>surface</code>:</strong> the object&#39;s shape as points, for Particles (wire it into Particles&#39; <code>surface</code> and pick its <code>3D Object</code> shape). It follows everything that reshapes the object: shape, model, points, sharpness, length, points2, skew, displace, size and spin. Copies, layout and bands aren&#39;t included: it&#39;s the one object. The work is only done while it&#39;s wired.</li>
-<li><strong>distance</strong>, <strong>stereo</strong>, <strong>eyeSep</strong>: see <em>3D camera</em> above.</li>
+<li><strong>distance</strong>, <strong>stereo</strong>, <strong>eyeSep</strong>: see <a href="how-signals-drive-sliders.html#note-3d-camera"><em>3D camera</em></a>.</li>
 </ul>
 <h2 id="particles"><a class="anchor" href="#particles" aria-hidden="true">#</a>Particles</h2>
 <div class="shots"><figure class="card"><img src="img/nodes/particles-node.webp" alt="The Particles node in the editor, with its controls at their defaults" width="268" height="614" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/particles.webp" alt="What Particles makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Thousands of glowing points.</p>
@@ -118,16 +118,16 @@ Each particle is born at the centre (or on the map), travels out over its life w
 <li><strong>count</strong> <code>5000 [100–50000]</code>: how many particles.</li>
 <li><strong>speed</strong> <code>0.3 [0–3]</code>: how fast particles live and die (higher = shorter lives, faster flow).</li>
 <li><strong>spread</strong> <code>1 [0–4]</code>: how far they travel before they fade (the size of the cloud).</li>
-<li><strong>burst</strong> <code>0 [0–3]</code>: multiplies the distance travelled by 1 + burst. Wire Audio In <code>beat</code> in and the whole cloud jumps outwards on every hit, then falls back as the beat fades.</li>
+<li id="note-burst"><strong>burst</strong> <code>0 [0–3]</code>: multiplies the distance travelled by 1 + burst. Wire Audio In <code>beat</code> in and the whole cloud jumps outwards on every hit, then falls back as the beat fades.</li>
 <li><strong>size</strong> <code>10 [0.5–40]</code>: point size (bigger up close in 3d mode).</li>
 <li><strong>spin</strong> <code>0.1 [−2–2]</code>: turns per second around the vertical axis (warp, and <code>boids</code> in 2d: around the middle of the picture; not used by the map shapes).</li>
-<li><strong>trails</strong> <code>0 [0–0.98]</code>: leaves a fading trail behind every particle (0 = none). How much of the last frame stays each frame: 0.8 is a short smear, 0.95 long streaks. Works with every shape; <code>flow</code> and <code>sparks</code> look best. The Trails effect after the node does the same with more control.</li>
-<li><strong>reform</strong> <code>1.5 [0.1–6]</code> (seconds): <code>model</code> only: how long the model takes to blow apart and pull back together after a trigger. It&#39;s out in the first fifth of that time and eases back over the rest.</li>
-<li><strong>flock</strong> <code>0.5 [0–1]</code>: <code>boids</code> only: 0 is a loose drifting crowd that barely follows one another, 1 is close-packed schools that turn as one.</li>
-<li><strong>predator</strong> <code>0 [−1–1]</code>: <code>boids</code> only. Above 0, a hunter they flee: the flock tears open around it and closes behind. Below 0, a lure that pulls them in to swarm round it. 0 is off. It&#39;s invisible; you see it by the hole or the swarm.</li>
-<li><strong>pred x</strong>, <strong>pred y</strong> <code>0 [−1–1]</code>: where the predator is. Left at 0 (and unwired), it wanders through the flock on its own; move or wire either and it stays where they put it (−1–1 is the flock&#39;s reach; in 2d, x 1 is right, y 1 is up). To sweep it side to side, set <strong>pred x</strong> to −1 and wire an LFO in.</li>
-<li><strong>hue / sat / bright / alpha</strong>, <strong>colour</strong> hsb/rgb: see <em>Colour</em> above. The hue shifts a little as each particle ages.</li>
-<li><strong>distance</strong>, <strong>stereo</strong>, <strong>eyeSep</strong>: see <em>3D camera</em> above (3d mode).</li>
+<li id="note-trails"><strong>trails</strong> <code>0 [0–0.98]</code>: leaves a fading trail behind every particle (0 = none). How much of the last frame stays each frame: 0.8 is a short smear, 0.95 long streaks. Works with every shape; <code>flow</code> and <code>sparks</code> look best. The Trails effect after the node does the same with more control.</li>
+<li id="note-reform"><strong>reform</strong> <code>1.5 [0.1–6]</code> (seconds): <code>model</code> only: how long the model takes to blow apart and pull back together after a trigger. It&#39;s out in the first fifth of that time and eases back over the rest.</li>
+<li id="note-flock"><strong>flock</strong> <code>0.5 [0–1]</code>: <code>boids</code> only: 0 is a loose drifting crowd that barely follows one another, 1 is close-packed schools that turn as one.</li>
+<li id="note-predator"><strong>predator</strong> <code>0 [−1–1]</code>: <code>boids</code> only. Above 0, a hunter they flee: the flock tears open around it and closes behind. Below 0, a lure that pulls them in to swarm round it. 0 is off. It&#39;s invisible; you see it by the hole or the swarm.</li>
+<li id="note-pred-x"><strong>pred x</strong>, <strong>pred y</strong> <code>0 [−1–1]</code>: where the predator is. Left at 0 (and unwired), it wanders through the flock on its own; move or wire either and it stays where they put it (−1–1 is the flock&#39;s reach; in 2d, x 1 is right, y 1 is up). To sweep it side to side, set <strong>pred x</strong> to −1 and wire an LFO in.</li>
+<li><strong>hue / sat / bright / alpha</strong>, <strong>colour</strong> hsb/rgb: see <a href="how-signals-drive-sliders.html#note-colour"><em>Colour</em></a>. The hue shifts a little as each particle ages.</li>
+<li><strong>distance</strong>, <strong>stereo</strong>, <strong>eyeSep</strong>: see <a href="how-signals-drive-sliders.html#note-3d-camera"><em>3D camera</em></a> (3d mode).</li>
 <li><strong>Input <code>map</code>:</strong> colours particles from an image, or provides the spawn stencil for the map shapes.</li>
 <li><strong>Input <code>spectrum</code>:</strong> Audio In&#39;s <code>spectrum</code>, for the <code>spectrum</code> shape.</li>
 <li><strong>Input <code>surface</code>:</strong> a 3D Object&#39;s <code>surface</code>, for the <code>3D Object</code> shape.</li>
@@ -144,13 +144,13 @@ Each particle is born at the centre (or on the map), travels out over its life w
 <ul>
 <li><strong>mode:</strong> <code>2d</code> (across the frame) or <code>3d</code> (a cube of dots, turned by <strong>spin</strong>, using the 3D camera).</li>
 <li><strong>count</strong> <code>150 [10–500]</code>: how many dots.</li>
-<li><strong>link</strong> <code>0.35 [0.05–1]</code>: how close two dots must be to join. Lines fade as they stretch towards this distance. Wire Audio In <code>beat</code> in and the web flashes denser on each kick.</li>
+<li id="note-link"><strong>link</strong> <code>0.35 [0.05–1]</code>: how close two dots must be to join. Lines fade as they stretch towards this distance. Wire Audio In <code>beat</code> in and the web flashes denser on each kick.</li>
 <li><strong>speed</strong> <code>0.3 [0–3]</code>: how fast they drift.</li>
-<li><strong>dots</strong> <code>4 [0–20]</code>: dot size (0 = lines only). <strong>lines</strong> <code>1.5 [0.5–8]</code>: line thickness, in pixels at 1080p.</li>
+<li id="note-dots"><strong>dots</strong> <code>4 [0–20]</code>: dot size (0 = lines only). <strong>lines</strong> <code>1.5 [0.5–8]</code>: line thickness, in pixels at 1080p.</li>
 <li><strong>spin</strong> <code>0.1 [−2–2]</code>: turns per second (3d).</li>
-<li><strong>hue / sat / bright / alpha</strong>, <strong>colour</strong> hsb/rgb: see <em>Colour</em> above. Where lines cross they add up and glow brighter.</li>
+<li><strong>hue / sat / bright / alpha</strong>, <strong>colour</strong> hsb/rgb: see <a href="how-signals-drive-sliders.html#note-colour"><em>Colour</em></a>. Where lines cross they add up and glow brighter.</li>
 <li><strong>Input <code>map</code>:</strong> colours the dots and lines from an image, by where they are on screen (a Gradient gives a smooth colour sweep across the web).</li>
-<li><strong>distance</strong>, <strong>stereo</strong>, <strong>eyeSep</strong>: see <em>3D camera</em> above (3d mode).</li>
+<li><strong>distance</strong>, <strong>stereo</strong>, <strong>eyeSep</strong>: see <a href="how-signals-drive-sliders.html#note-3d-camera"><em>3D camera</em></a> (3d mode).</li>
 <li>At most 20,000 lines are drawn; with 500 dots and a long link the web is capped there.</li>
 </ul>
 <h2 id="wireframe"><a class="anchor" href="#wireframe" aria-hidden="true">#</a>Wireframe</h2>
@@ -164,35 +164,35 @@ Each particle is born at the centre (or on the map), travels out over its life w
 </li>
 <li><strong>size</strong> <code>1 [0.2–2.5]</code>. <strong>spinX</strong> <code>0.15 [−2–2]</code> / <strong>spinY</strong> <code>0.25 [−2–2]</code>: turns about the two axes. <strong>spin4d</strong> <code>0.3 [−2–2]</code> (tesseract): the turn through the 4th dimension.</li>
 <li><strong>detail</strong> <code>16 [4–48]</code> (surfaces): how many lines run each way across the surface.</li>
-<li><strong>flow</strong> <code>0.1 [−2–2]</code> (surfaces): how fast the lines slide along it.</li>
-<li><strong>edges</strong> <code>20 [1–90]</code> (model): how sharp a bend (in degrees) must be to draw an edge. Lower shows more of the model&#39;s mesh, higher only its outline and creases. Dense scanned models can have tens of thousands of edges: raise it if the fps drops.</li>
+<li id="note-flow"><strong>flow</strong> <code>0.1 [−2–2]</code> (surfaces): how fast the lines slide along it.</li>
+<li id="note-edges"><strong>edges</strong> <code>20 [1–90]</code> (model): how sharp a bend (in degrees) must be to draw an edge. Lower shows more of the model&#39;s mesh, higher only its outline and creases. Dense scanned models can have tens of thousands of edges: raise it if the fps drops.</li>
 <li><strong>thickness</strong> <code>3 [1–12]</code>: line width in px at 1080p.</li>
-<li><strong>hue / sat / bright / alpha</strong>, <strong>colour</strong> hsb/rgb: see <em>Colour</em> above. <strong>distance</strong>, <strong>stereo</strong>, <strong>eyeSep</strong>: see <em>3D camera</em> above.</li>
+<li><strong>hue / sat / bright / alpha</strong>, <strong>colour</strong> hsb/rgb: see <a href="how-signals-drive-sliders.html#note-colour"><em>Colour</em></a>. <strong>distance</strong>, <strong>stereo</strong>, <strong>eyeSep</strong>: see <a href="how-signals-drive-sliders.html#note-3d-camera"><em>3D camera</em></a>.</li>
 </ul>
 <h2 id="synthwave"><a class="anchor" href="#synthwave" aria-hidden="true">#</a>Synthwave</h2>
 <div class="shots"><figure class="card"><img src="img/nodes/synthwave-node.webp" alt="The Synthwave node in the editor, with its controls at their defaults" width="268" height="358" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/synthwave.webp" alt="What Synthwave makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>The 80s neon grid: a wireframe landscape rolling towards you down a valley, with a striped sun setting on the horizon. Near hills hide the lines and the sun behind them, like a solid landscape, but nothing is drawn except the lines and the sun, so it layers over anything with Blend.</p>
 <ul>
 <li><strong>speed</strong> <code>1.5 [0–8]</code>: how fast you fly forwards.</li>
 <li><strong>height</strong> <code>0.5 [0–1.5]</code>: how tall the mountains are.</li>
-<li><strong>lift</strong> <code>0 [0–1]</code>: raises the mountains (never the road). Wire Audio In <code>beat</code> or a Map&#39;d <code>bass</code> in and the valley walls jump with the kick.</li>
-<li><strong>valley</strong> <code>0.9 [0–1]</code>: 1 = a flat road down the middle with mountains either side; 0 = hills everywhere (the camera flies over them).</li>
+<li id="note-lift"><strong>lift</strong> <code>0 [0–1]</code>: raises the mountains (never the road). Wire Audio In <code>beat</code> or a Map&#39;d <code>bass</code> in and the valley walls jump with the kick.</li>
+<li id="note-valley"><strong>valley</strong> <code>0.9 [0–1]</code>: 1 = a flat road down the middle with mountains either side; 0 = hills everywhere (the camera flies over them).</li>
 <li><strong>density</strong> <code>20 [6–32]</code>: grid cells per few units (higher = a finer grid; 32 costs about 4 ms of CPU a frame).</li>
 <li><strong>thickness</strong> <code>2 [1–8]</code>: line width in px at 1080p.</li>
-<li><strong>sun</strong> <code>0.5 [0–1]</code>: the sun&#39;s size (0 = no sun). It&#39;s drawn in the node&#39;s colour at the bottom shading to a warm yellow at the top, with bars across its lower half that drift down.</li>
-<li><strong>camera</strong> <code>0.35 [0.05–1.5]</code>: how high above the road you fly. Low is fast and dramatic; high looks down over the hills.</li>
-<li><strong>hue / sat / bright / alpha</strong>, <strong>colour</strong> hsb/rgb: see <em>Colour</em> above (default magenta; try hue 0.55 for cyan). <strong>stereo</strong>, <strong>eyeSep</strong>: see <em>3D camera</em> above (there&#39;s no <strong>distance</strong>: the camera always rides the road).</li>
+<li id="note-sun"><strong>sun</strong> <code>0.5 [0–1]</code>: the sun&#39;s size (0 = no sun). It&#39;s drawn in the node&#39;s colour at the bottom shading to a warm yellow at the top, with bars across its lower half that drift down.</li>
+<li id="note-camera"><strong>camera</strong> <code>0.35 [0.05–1.5]</code>: how high above the road you fly. Low is fast and dramatic; high looks down over the hills.</li>
+<li><strong>hue / sat / bright / alpha</strong>, <strong>colour</strong> hsb/rgb: see <a href="how-signals-drive-sliders.html#note-colour"><em>Colour</em></a> (default magenta; try hue 0.55 for cyan). <strong>stereo</strong>, <strong>eyeSep</strong>: see <a href="how-signals-drive-sliders.html#note-3d-camera"><em>3D camera</em></a> (there&#39;s no <strong>distance</strong>: the camera always rides the road).</li>
 </ul>
 <h2 id="rutt-etra"><a class="anchor" href="#rutt-etra" aria-hidden="true">#</a>Rutt-Etra</h2>
 <div class="shots"><figure class="card"><img src="img/nodes/rutt-etra-node.webp" alt="The Rutt-Etra node in the editor, with its controls at their defaults" width="268" height="358" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/rutt-etra.webp" alt="What Rutt-Etra makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Any picture as glowing horizontal scanlines in 3D, each line lifted towards you where the picture is bright: the 1970s Rutt/Etra video synthesiser look. Superb on a camera or a face.</p>
 <ul>
 <li><strong>Input <code>src</code>:</strong> the picture (video, camera, image, anything).</li>
-<li><strong>rows</strong> <code>80 [8–300]</code>: how many lines.</li>
+<li id="note-rows"><strong>rows</strong> <code>80 [8–300]</code>: how many lines.</li>
 <li><strong>height</strong> <code>0.5 [0–2]</code>: how far the bright parts lift out.</li>
 <li><strong>thickness</strong> <code>2 [0.5–8]</code>: line width in px at 1080p.</li>
 <li><strong>dark</strong> <code>0.7 [0–1]</code>: how much the picture&#39;s dark parts fade out (0 = every line at full brightness).</li>
 <li><strong>tilt</strong> <code>0.15 [−0.5–0.5]</code>, <strong>turn</strong> <code>0 [−0.5–0.5]</code>: the viewing angle (half-turns); <strong>spin</strong> <code>0 [−1–1]</code>: keeps turning (half-turns per second).</li>
-<li><strong>lines:</strong> <code>picture colours</code> or <code>one colour</code> (<strong>hue / sat / bright</strong>). <strong>alpha</strong>, <strong>colour</strong> hsb/rgb: see <em>Colour</em> above.</li>
-<li><strong>distance</strong>, <strong>stereo</strong>, <strong>eyeSep</strong>: see <em>3D camera</em> above.</li>
+<li id="note-lines"><strong>lines:</strong> <code>picture colours</code> or <code>one colour</code> (<strong>hue / sat / bright</strong>). <strong>alpha</strong>, <strong>colour</strong> hsb/rgb: see <a href="how-signals-drive-sliders.html#note-colour"><em>Colour</em></a>.</li>
+<li><strong>distance</strong>, <strong>stereo</strong>, <strong>eyeSep</strong>: see <a href="how-signals-drive-sliders.html#note-3d-camera"><em>3D camera</em></a>.</li>
 </ul>
 
       <nav class="pager" aria-label="Previous and next page">

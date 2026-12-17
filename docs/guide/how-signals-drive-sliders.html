@@ -38,7 +38,7 @@
     <main id="doc" class="doc">
       <p class="crumb"><a href="index.html">Guide</a> · Using PatchFlow</p><h1>How signals drive sliders</h1>
       <p>Every slider has an input dot of the same name on the left of the node. Unwired, the slider is simply the value used. Wire a signal into it and the slider becomes the <strong>starting point</strong>, with the signal added on top:</p>
-<p><strong>value used = slider + signal × (slider max − slider min)</strong>, kept within the slider&#39;s min and max.</p>
+<p id="note-value-used--slider--signal--slider-max--slider-min"><strong>value used = slider + signal × (slider max − slider min)</strong>, kept within the slider&#39;s min and max.</p>
 <p>In other words, a 0–1 signal sweeps the slider&#39;s whole range, starting from where the slider sits. For example, Shape <strong>size</strong> has the range 0–2:</p>
 <table>
 <thead>
@@ -64,19 +64,19 @@
 <td>0.4 + 2 = 2.4 → capped at <strong>2</strong></td>
 </tr>
 </tbody></table>
-<p><strong>What you see.</strong> While a slider is wired, a <strong>yellow marker</strong> on it shows the value actually being used, moving with the signal, and the label shows both, e.g. <code>size 0.40 → 1.00</code> (slider → live). The slider itself stays where you put it and still works: drag it to change the resting point the signal starts from. Count-like sliders round the live value to whole numbers too.</p>
-<p><strong>Getting the amount right.</strong></p>
+<p id="note-what-you-see"><strong>What you see.</strong> While a slider is wired, a <strong>yellow marker</strong> on it shows the value actually being used, moving with the signal, and the label shows both, e.g. <code>size 0.40 → 1.00</code> (slider → live). The slider itself stays where you put it and still works: drag it to change the resting point the signal starts from. Count-like sliders round the live value to whole numbers too.</p>
+<p id="note-getting-the-amount-right"><strong>Getting the amount right.</strong></p>
 <ul>
-<li><strong>Rest point:</strong> set the slider to where it should sit in silence, usually low. A slider near its max leaves the signal no room, so it just sits at the cap.</li>
-<li><strong>Too much movement:</strong> put a <strong>Map</strong> in the wire and lower its <strong>gain</strong> (0.2 = a fifth of the range) or its <strong>max</strong>.</li>
-<li><strong>Too little:</strong> raise Map&#39;s <strong>gain</strong> above 1, or turn on <strong>auto</strong> on the Audio In so signals use the full 0–1.</li>
-<li><strong>Moving the other way</strong> (shrinking on a beat): wire the signal into a <strong>Math</strong> node&#39;s <strong>a</strong>, set <strong>op</strong> to multiply and <strong>b</strong> to −1. Set the slider high, and the now-negative signal pulls it down.</li>
-<li><strong>Jittery or too snappy:</strong> Map&#39;s <strong>attack</strong> / <strong>release</strong> (or Audio In <strong>smooth</strong>) slow the signal down.</li>
+<li id="note-rest-point"><strong>Rest point:</strong> set the slider to where it should sit in silence, usually low. A slider near its max leaves the signal no room, so it just sits at the cap.</li>
+<li id="note-too-much-movement"><strong>Too much movement:</strong> put a <strong>Map</strong> in the wire and lower its <strong>gain</strong> (0.2 = a fifth of the range) or its <strong>max</strong>.</li>
+<li id="note-too-little"><strong>Too little:</strong> raise Map&#39;s <strong>gain</strong> above 1, or turn on <strong>auto</strong> on the Audio In so signals use the full 0–1.</li>
+<li id="note-moving-the-other-way"><strong>Moving the other way</strong> (shrinking on a beat): wire the signal into a <strong>Math</strong> node&#39;s <strong>a</strong>, set <strong>op</strong> to multiply and <strong>b</strong> to −1. Set the slider high, and the now-negative signal pulls it down.</li>
+<li id="note-jittery-or-too-snappy"><strong>Jittery or too snappy:</strong> Map&#39;s <strong>attack</strong> / <strong>release</strong> (or Audio In <strong>smooth</strong>) slow the signal down.</li>
 <li>One wire per input. To combine two signals into one slider, use <strong>Math</strong> (add, multiply, max…) first.</li>
 </ul>
-<p><strong>Plain-number nodes.</strong> On <strong>Map</strong>, <strong>Math</strong>, <strong>Audio In</strong>, <strong>Band</strong>, <strong>LFO</strong>, <strong>BPM Clock</strong>, <strong>Trigger</strong> and <strong>MIDI In</strong>, a wired signal is simply added to the slider as a number (not scaled to the range), and only whole-number sliders such as Trigger <strong>every</strong> are capped to their range. That&#39;s what you want on these: they&#39;re the tools for shaping signals, so +0.5 should mean +0.5 (e.g. a wired <code>bpm</code> input of 2 = 2 BPM faster).</p>
-<p><strong>Wires are the only way</strong> audio, video or MIDI moves a slider, so what&#39;s driving what is always visible. The one exception is MIDI learn (below): a learned knob moves the slider itself (its position, not the yellow marker), so you can still wire a signal on top.</p>
-<p><strong>Slider handling.</strong></p>
+<p id="note-plain-number-nodes"><strong>Plain-number nodes.</strong> On <strong>Map</strong>, <strong>Math</strong>, <strong>Audio In</strong>, <strong>Band</strong>, <strong>LFO</strong>, <strong>BPM Clock</strong>, <strong>Trigger</strong> and <strong>MIDI In</strong>, a wired signal is simply added to the slider as a number (not scaled to the range), and only whole-number sliders such as Trigger <strong>every</strong> are capped to their range. That&#39;s what you want on these: they&#39;re the tools for shaping signals, so +0.5 should mean +0.5 (e.g. a wired <code>bpm</code> input of 2 = 2 BPM faster).</p>
+<p id="note-wires-are-the-only-way"><strong>Wires are the only way</strong> audio, video or MIDI moves a slider, so what&#39;s driving what is always visible. The one exception is MIDI learn (below): a learned knob moves the slider itself (its position, not the yellow marker), so you can still wire a signal on top.</p>
+<p id="note-slider-handling"><strong>Slider handling.</strong></p>
 <table>
 <thead>
 <tr>
@@ -110,7 +110,7 @@
 </tr>
 </tbody></table>
 <p>Count-like sliders (copies, points, sides, repeat, segments, blocks, cells, glow radius, particle count) snap to whole numbers, including wired values.</p>
-<p><strong>Colour.</strong> Shape, Waves, Text, Noise field, Oscilloscope XY, Spectrogram, 3D Object and Particles share the same four colour sliders, plus a <strong>colour: hsb / rgb</strong> switch:</p>
+<p id="note-colour"><strong>Colour.</strong> Shape, Waves, Text, Noise field, Oscilloscope XY, Spectrogram, 3D Object and Particles share the same four colour sliders, plus a <strong>colour: hsb / rgb</strong> switch:</p>
 <table>
 <thead>
 <tr>
@@ -141,20 +141,20 @@
 </tr>
 </tbody></table>
 <p>Switching mode relabels the sliders and keeps their numbers, so the colour changes. Above each set of colour sliders (also Gradient map&#39;s and Gradient&#39;s A / B colours, Output&#39;s background and ISF colour inputs) a <strong>swatch</strong> shows the colour with its hex value and a plain name (e.g. <code>#4dc9ff · cyan</code>, &quot;over-bright&quot; when bright is above 1); click it to pick a colour, which sets the sliders. A folded Colour section shows the swatch&#39;s colour and name on its line. Some nodes spread the hue across the picture: Waves shifts hue slightly from left to right, Particles shift it over each particle&#39;s life, and Noise field and Spectrogram use <strong>spread</strong> (below). Images are kept premultiplied, so transparency carries through effects and shows the Output&#39;s background colour.</p>
-<p><strong>3D camera.</strong> 3D Object, Particles and Spectrogram (in <code>3d terrain</code> mode) render through a camera with these controls:</p>
+<p id="note-3d-camera"><strong>3D camera.</strong> 3D Object, Particles and Spectrogram (in <code>3d terrain</code> mode) render through a camera with these controls:</p>
 <ul>
-<li><strong>distance</strong> <code>3 [1–10]</code>: how far the camera is from the centre. Lower = closer, bigger and more perspective; wire bass in for a punch-in zoom.</li>
-<li><strong>stereo:</strong><ul>
+<li id="note-distance"><strong>distance</strong> <code>3 [1–10]</code>: how far the camera is from the centre. Lower = closer, bigger and more perspective; wire bass in for a punch-in zoom.</li>
+<li id="note-stereo"><strong>stereo:</strong><ul>
 <li><code>off</code>;</li>
 <li><code>anaglyph</code> for red/cyan 3D glasses. The scene is rendered twice from two eye positions, and the two views are merged with a Dubois anaglyph filter (red lens on the left eye);</li>
 <li><code>wiggle</code>: depth with no glasses, for a whole crowd. The camera flicks between the two eye positions, swinging round the centre of the scene: the middle stays still while nearer and farther things rock against it, like a wigglegram;</li>
 <li><code>sway</code>: the same swing, gliding smoothly instead of flicking. Gentler; good for slow sections.</li>
 </ul>
 </li>
-<li><strong>eyeSep</strong> <code>0.08 [0–0.4]</code>: the distance between the two eyes, i.e. how strong the 3D depth is. 0 = flat. For anaglyph around 0.05–0.1 is comfortable (high values pop out more but are harder to fuse); wiggle and sway need more, 0.2–0.4, to read on a big screen. Only used with stereo on.</li>
-<li><strong>wiggle</strong> <code>3 [0.5–6]</code>: swings per second for <code>wiggle</code> and <code>sway</code>. Wigglegrams read best at 2–4. Fast flicking is hard on the eyes and can be a problem for people with photosensitive epilepsy, so keep it moderate in front of an audience.</li>
+<li id="note-eyesep"><strong>eyeSep</strong> <code>0.08 [0–0.4]</code>: the distance between the two eyes, i.e. how strong the 3D depth is. 0 = flat. For anaglyph around 0.05–0.1 is comfortable (high values pop out more but are harder to fuse); wiggle and sway need more, 0.2–0.4, to read on a big screen. Only used with stereo on.</li>
+<li id="note-wiggle"><strong>wiggle</strong> <code>3 [0.5–6]</code>: swings per second for <code>wiggle</code> and <code>sway</code>. Wigglegrams read best at 2–4. Fast flicking is hard on the eyes and can be a problem for people with photosensitive epilepsy, so keep it moderate in front of an audience.</li>
 </ul>
-<p><strong>MIDI learn.</strong> Right-click a slider, choose <strong>MIDI learn</strong> and move a knob or fader: that controller now sweeps the slider&#39;s full range. Mapped sliders show <strong>ᴹ</strong>, and mappings are saved with the scene. <strong>Forget MIDI</strong> removes a mapping.</p>
+<p id="note-midi-learn"><strong>MIDI learn.</strong> Right-click a slider, choose <strong>MIDI learn</strong> and move a knob or fader: that controller now sweeps the slider&#39;s full range. Mapped sliders show <strong>ᴹ</strong>, and mappings are saved with the scene. <strong>Forget MIDI</strong> removes a mapping.</p>
 <hr>
 
       <nav class="pager" aria-label="Previous and next page">

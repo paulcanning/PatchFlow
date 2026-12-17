@@ -40,32 +40,32 @@
       <h2 id="output"><a class="anchor" href="#output" aria-hidden="true">#</a>Output</h2>
 <div class="shots"><figure class="card"><img src="img/nodes/output-node.webp" alt="The Output node in the editor, with its controls at their defaults" width="268" height="598" loading="lazy" decoding="async" /></figure></div><p>Puts an image on a screen, and also records and publishes it.</p>
 <ul>
-<li><strong>Blackout and flash</strong> (toolbar › Show, or the <strong>.</strong> and <strong>,</strong> keys, in the editor or with an output window in front): instant safety controls for a live show.<ul>
-<li><strong>Blackout</strong> turns every Output black at once: windows, fullscreen, Syphon and network streams, and a recording records it. Press it again to bring the picture back. The editor&#39;s preview keeps showing the patch, so you can get the next look ready in the dark.</li>
-<li><strong>Flash</strong> turns every Output full white while held, over blackout too. With <strong>warp</strong> on, the white fills the warped area only.</li>
+<li id="note-blackout-and-flash"><strong>Blackout and flash</strong> (toolbar › Show, or the <strong>.</strong> and <strong>,</strong> keys, in the editor or with an output window in front): instant safety controls for a live show.<ul>
+<li id="note-blackout"><strong>Blackout</strong> turns every Output black at once: windows, fullscreen, Syphon and network streams, and a recording records it. Press it again to bring the picture back. The editor&#39;s preview keeps showing the patch, so you can get the next look ready in the dark.</li>
+<li id="note-flash"><strong>Flash</strong> turns every Output full white while held, over blackout too. With <strong>warp</strong> on, the white fills the warped area only.</li>
 <li>The toolbar shows <strong>■ BLACKOUT</strong> or <strong>□ FLASH</strong> while one is on. They aren&#39;t part of the scene: undo, snapshots and the set list never change them, and the app always starts with them off.</li>
 </ul>
 </li>
-<li><strong>Display:</strong> <strong>mode</strong> <code>window</code> / <code>fullscreen</code>, <strong>display</strong> (which monitor), then <strong>open / close</strong>. In the output window, <strong>Esc</strong> closes it and <strong>F</strong> toggles <strong>show fps</strong>. Add more Output nodes for more screens.</li>
-<li><strong>Background:</strong> <strong>bg colour</strong> (hsb / rgb) and <strong>bg hue / bg sat / bg bright</strong>, shown wherever the image is transparent. Wireable, e.g. bass → bg bright.</li>
-<li><strong>record:</strong> saves what the output window shows, with the Audio In sound, to <strong>Movies › AV Recordings</strong> as WebM (VP9 + Opus; YouTube takes it as it is). It opens the output window if it&#39;s closed. If nothing is playing, every Audio In and Video In file goes back to the start and plays, so a track (and its timed lyrics) is recorded from the top: open the scene, press record, turn record off at the end. If something is already playing (recording mid-set), nothing is restarted. <strong>recording</strong> shows time and file name. It records in real time at the window&#39;s size, so a patch that drops frames on screen drops them in the file.</li>
-<li><strong>warp:</strong> corner-pin for projectors.<ul>
+<li id="note-display"><strong>Display:</strong> <strong>mode</strong> <code>window</code> / <code>fullscreen</code>, <strong>display</strong> (which monitor), then <strong>open / close</strong>. In the output window, <strong>Esc</strong> closes it and <strong>F</strong> toggles <strong>show fps</strong>. Add more Output nodes for more screens.</li>
+<li id="note-background"><strong>Background:</strong> <strong>bg colour</strong> (hsb / rgb) and <strong>bg hue / bg sat / bg bright</strong>, shown wherever the image is transparent. Wireable, e.g. bass → bg bright.</li>
+<li id="note-record"><strong>record:</strong> saves what the output window shows, with the Audio In sound, to <strong>Movies › AV Recordings</strong> as WebM (VP9 + Opus; YouTube takes it as it is). It opens the output window if it&#39;s closed. If nothing is playing, every Audio In and Video In file goes back to the start and plays, so a track (and its timed lyrics) is recorded from the top: open the scene, press record, turn record off at the end. If something is already playing (recording mid-set), nothing is restarted. <strong>recording</strong> shows time and file name. It records in real time at the window&#39;s size, so a patch that drops frames on screen drops them in the file.</li>
+<li id="note-warp"><strong>warp:</strong> corner-pin for projectors.<ul>
 <li>Turn on <strong>edit warp</strong> and drag the four corners in the output window to fit a wall, screen or object. Any four-sided shape works, however extreme; a corner stops where dragging it further would fold the shape or cross its edges (that can&#39;t be projected).</li>
 <li><strong>warp</strong> keeps it applied; <strong>reset warp</strong> restores the full frame.</li>
 <li>The corners are saved with the scene.</li>
 </ul>
 </li>
-<li><strong>syphon</strong> (macOS): publishes this output as a Syphon source &quot;AV – Output N&quot; for <strong>OBS</strong> (add a <em>Syphon Client</em> source), Resolume, VDMX, MadMapper, TouchDesigner…<ul>
-<li><strong>syphon size:</strong> 960×540 / 1280×720 / 1920×1080.</li>
+<li id="note-syphon"><strong>syphon</strong> (macOS): publishes this output as a Syphon source &quot;AV – Output N&quot; for <strong>OBS</strong> (add a <em>Syphon Client</em> source), Resolume, VDMX, MadMapper, TouchDesigner…<ul>
+<li id="note-syphon-size"><strong>syphon size:</strong> 960×540 / 1280×720 / 1920×1080.</li>
 <li>Works without an output window. Unwarped, with the background colour.</li>
 </ul>
 </li>
-<li><strong>stream:</strong> watch this output in a web browser on another device on the same network (WebRTC, the technology browsers use for video calls). Turning it on shows a QR code; scan it, or open the link in any browser. See <a href="phone-remote-and-streaming-to-other-devices.html">Phone remote and streaming</a> for pairing.<ul>
-<li><strong>stream size:</strong> 960×540 / 1280×720 (default) / 1920×1080. Full size and 60 fps from the first second, at up to about 12 Mbit/s per viewer; on weak Wi-Fi the browser automatically drops to a lower resolution, keeping the frame rate.</li>
-<li><strong>stream QR code:</strong> shows the code again. <strong>stream status</strong> shows the size and how many are watching.</li>
+<li id="note-stream"><strong>stream:</strong> watch this output in a web browser on another device on the same network (WebRTC, the technology browsers use for video calls). Turning it on shows a QR code; scan it, or open the link in any browser. See <a href="phone-remote-and-streaming-to-other-devices.html">Phone remote and streaming</a> for pairing.<ul>
+<li id="note-stream-size"><strong>stream size:</strong> 960×540 / 1280×720 (default) / 1920×1080. Full size and 60 fps from the first second, at up to about 12 Mbit/s per viewer; on weak Wi-Fi the browser automatically drops to a lower resolution, keeping the frame rate.</li>
+<li id="note-stream-qr-code"><strong>stream QR code:</strong> shows the code again. <strong>stream status</strong> shows the size and how many are watching.</li>
 <li>Works without an output window. Unwarped, with the background colour. Picture only: no sound.</li>
 <li><strong>Delay:</strong> about 0.1–0.25 s on a typical network. If the music plays from the Mac and the visuals on a remote screen, they&#39;ll be slightly behind.</li>
-<li><strong>In the browser:</strong> tap or click the picture for fullscreen. If the stream stops (stream switched off, PatchFlow closed, Wi-Fi drops), the page says so and reconnects by itself.</li>
+<li id="note-in-the-browser"><strong>In the browser:</strong> tap or click the picture for fullscreen. If the stream stops (stream switched off, PatchFlow closed, Wi-Fi drops), the page says so and reconnects by itself.</li>
 <li>The Output encodes only while someone is watching. Each extra viewer costs another encode, so for many screens, a few viewers per output is the comfortable limit.</li>
 </ul>
 </li>

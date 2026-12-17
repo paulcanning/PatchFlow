@@ -38,35 +38,35 @@
     <main id="doc" class="doc">
       <p class="crumb"><a href="index.html">Guide</a> · Reference</p><h1>Files, formats and permissions</h1>
       <ul>
-<li><strong>Scenes</strong> are <code>.patchflow</code> files (JSON; <code>.avscene</code> files from before the rename open too, same format): nodes, wires, groups, slider values, MIDI mappings, phone-remote controls, warp corners, snapshots and resolution. Media files are stored by path and devices by name, then reconnected on load. Scenes saved by the older litegraph version of the app open and convert automatically.</li>
-<li><strong>Prefabs</strong> are scene files too, kept in <em>Documents/PatchFlow/Prefabs</em> (see <em>Prefabs</em> under <em>The editor</em>). Dropping a <code>.patchflow</code> onto the canvas inserts it into the open scene instead of replacing it.</li>
-<li><strong>Opening from Finder:</strong> double-click a <code>.patchflow</code> (or <code>.avscene</code>) file, use <em>Open With › PatchFlow</em>, or drop one on PatchFlow&#39;s Dock icon. It opens in PatchFlow whether or not the app is already running, the same as <strong>Open…</strong>. (This works in the packaged app; macOS learns the file type once the app has been opened from /Applications.) On Windows and Linux, double-clicking a scene while PatchFlow is running opens it in the running copy instead of starting a second one.</li>
-<li><strong>Scene bundles</strong> (<strong>Bundle…</strong> in the toolbar): copies the scene and every media file it uses into one folder, ready to move to another computer, and (ticked by default) a <code>.zip</code> of that folder next to it. The dialog lists each file first: which nodes use it, its size, the total, and any that are missing (those are left out, and their nodes report them on load as before). It saves <code>Name/Name.patchflow</code> plus <code>Name/assets/…</code>:<ul>
+<li id="note-scenes"><strong>Scenes</strong> are <code>.patchflow</code> files (JSON; <code>.avscene</code> files from before the rename open too, same format): nodes, wires, groups, slider values, MIDI mappings, phone-remote controls, warp corners, snapshots and resolution. Media files are stored by path and devices by name, then reconnected on load. Scenes saved by the older litegraph version of the app open and convert automatically.</li>
+<li><strong>Prefabs</strong> are scene files too, kept in <em>Documents/PatchFlow/Prefabs</em> (see <a href="the-editor.html#note-prefabs"><em>Prefabs</em></a> under <em>The editor</em>). Dropping a <code>.patchflow</code> onto the canvas inserts it into the open scene instead of replacing it.</li>
+<li id="note-opening-from-finder"><strong>Opening from Finder:</strong> double-click a <code>.patchflow</code> (or <code>.avscene</code>) file, use <em>Open With › PatchFlow</em>, or drop one on PatchFlow&#39;s Dock icon. It opens in PatchFlow whether or not the app is already running, the same as <strong>Open…</strong>. (This works in the packaged app; macOS learns the file type once the app has been opened from /Applications.) On Windows and Linux, double-clicking a scene while PatchFlow is running opens it in the running copy instead of starting a second one.</li>
+<li id="note-scene-bundles"><strong>Scene bundles</strong> (<strong>Bundle…</strong> in the toolbar): copies the scene and every media file it uses into one folder, ready to move to another computer, and (ticked by default) a <code>.zip</code> of that folder next to it. The dialog lists each file first: which nodes use it, its size, the total, and any that are missing (those are left out, and their nodes report them on load as before). It saves <code>Name/Name.patchflow</code> plus <code>Name/assets/…</code>:<ul>
 <li>image sequences keep their folder (only the images in it are copied), a <code>.gltf</code> gets its own folder with the <code>.bin</code> and textures it points to, an <code>.obj</code> its own folder with its <code>.mtl</code> and colour texture, and two different files with the same name are renamed (<code>clip-2.mp4</code>) so nothing is overwritten;</li>
 <li>inside a bundle the scene stores paths as <code>assets/…</code>, relative to the scene file, so the folder works wherever it&#39;s unzipped. Saving a scene that sits next to its <code>assets</code> folder keeps those paths relative, so an opened bundle stays a bundle after you edit and save it;</li>
 <li>the scene you&#39;re working on is not changed and stays the open file; a bundle never overwrites an existing folder or .zip.</li>
 </ul>
 </li>
-<li><strong>Autosave:</strong> the current session is kept every 5 seconds and restored on launch, so a crash or accidental quit doesn&#39;t lose work.</li>
-<li><strong>Recordings:</strong> <code>~/Movies/AV Recordings/AV &lt;date time&gt;.webm</code>.</li>
-<li><strong>Media:</strong><ul>
+<li id="note-autosave"><strong>Autosave:</strong> the current session is kept every 5 seconds and restored on launch, so a crash or accidental quit doesn&#39;t lose work.</li>
+<li id="note-recordings"><strong>Recordings:</strong> <code>~/Movies/AV Recordings/AV &lt;date time&gt;.webm</code>.</li>
+<li id="note-media"><strong>Media:</strong><ul>
 <li><strong>Audio:</strong> mp3, wav, ogg, flac, m4a, aac, aif, plus the soundtrack of a video file.</li>
-<li><strong>Video:</strong> mp4, webm, mov, m4v, mkv, encoded as H.264, HEVC, VP9 or AV1 (not ProRes or MJPEG).</li>
-<li><strong>Images:</strong> png, jpg, gif, webp, avif, bmp, svg, or a folder of png / jpg / webp / avif / bmp frames as an image sequence.</li>
-<li><strong>SVG as lines:</strong> the Curve node traces an SVG&#39;s paths as an oscilloscope beam (dropped on a Curve node; dropped on empty canvas it opens as an Image).</li>
-<li><strong>3D models:</strong> glb, gltf (with its .bin and textures alongside), obj (with its .mtl and colour texture alongside), stl.</li>
+<li id="note-video"><strong>Video:</strong> mp4, webm, mov, m4v, mkv, encoded as H.264, HEVC, VP9 or AV1 (not ProRes or MJPEG).</li>
+<li id="note-images"><strong>Images:</strong> png, jpg, gif, webp, avif, bmp, svg, or a folder of png / jpg / webp / avif / bmp frames as an image sequence.</li>
+<li id="note-svg-as-lines"><strong>SVG as lines:</strong> the Curve node traces an SVG&#39;s paths as an oscilloscope beam (dropped on a Curve node; dropped on empty canvas it opens as an Image).</li>
+<li id="note-3d-models"><strong>3D models:</strong> glb, gltf (with its .bin and textures alongside), obj (with its .mtl and colour texture alongside), stl.</li>
 <li><strong>Text:</strong> txt, md, lrc (Text node, one line per line).</li>
 <li>Every file dialog also has <strong>All files</strong>; a node tells you if it can&#39;t play something.</li>
 <li>Drag files (or an image folder) from Finder onto a node, or onto empty canvas to create the right one.</li>
 </ul>
 </li>
-<li><strong>macOS permissions</strong> are asked for only when something needs them, never at launch:<ul>
-<li><strong>Microphone:</strong> when you pick a mic or line-in as an Audio In source (audio files need nothing).</li>
+<li id="note-macos-permissions"><strong>macOS permissions</strong> are asked for only when something needs them, never at launch:<ul>
+<li id="note-microphone"><strong>Microphone:</strong> when you pick a mic or line-in as an Audio In source (audio files need nothing).</li>
 <li><strong>Camera:</strong> when you pick a camera as a Video In source.</li>
-<li><strong>Screen Recording:</strong> when you choose <code>screen / window…</code> on Video In, or <code>system audio</code> on Audio In. Without it macOS sends black frames; allow it in System Settings › Privacy &amp; Security.</li>
+<li id="note-screen-recording"><strong>Screen Recording:</strong> when you choose <code>screen / window…</code> on Video In, or <code>system audio</code> on Audio In. Without it macOS sends black frames; allow it in System Settings › Privacy &amp; Security.</li>
 <li>Each new build of the app is ad-hoc signed, so macOS treats it as a new app and asks once more after you install an update.</li>
-<li><strong>MIDI</strong>: works without asking.</li>
-<li><strong>Incoming network connections:</strong> when you first use the phone remote or <strong>stream</strong> (macOS firewall, if it&#39;s on).</li>
+<li id="note-midi"><strong>MIDI</strong>: works without asking.</li>
+<li id="note-incoming-network-connections"><strong>Incoming network connections:</strong> when you first use the phone remote or <strong>stream</strong> (macOS firewall, if it&#39;s on).</li>
 </ul>
 </li>
 </ul>

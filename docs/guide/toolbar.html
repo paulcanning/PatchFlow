@@ -46,7 +46,7 @@
 </thead>
 <tbody><tr>
 <td>Scene</td>
-<td><strong>Home</strong> (start panel), <strong>Help</strong> (this guide inside the app: ? or F1; contents links jump, Find… searches it, Esc closes), <strong>New</strong> (blank canvas), <strong>Open…</strong>, <strong>Save</strong> (⌘S), <strong>Save As…</strong> (⇧⌘S), <strong>Bundle…</strong> (the scene and its media in one folder / .zip, see <em>Scene bundles</em>), <strong>Save prefab…</strong> (the selected nodes as a prefab, see <em>Prefabs</em>)</td>
+<td><strong>Home</strong> (start panel), <strong>Help</strong> (this guide inside the app: ? or F1; contents links jump, Find… searches it, Esc closes), <strong>New</strong> (blank canvas), <strong>Open…</strong>, <strong>Save</strong> (⌘S), <strong>Save As…</strong> (⇧⌘S), <strong>Bundle…</strong> (the scene and its media in one folder / .zip, see <a href="files-formats-and-permissions.html#note-scene-bundles"><em>Scene bundles</em></a>), <strong>Save prefab…</strong> (the selected nodes as a prefab, see <a href="the-editor.html#note-prefabs"><em>Prefabs</em></a>)</td>
 </tr>
 <tr>
 <td>History</td>
@@ -62,7 +62,7 @@
 </tr>
 <tr>
 <td>Show</td>
-<td><strong>Blackout</strong> (. key): every Output goes black at once, until pressed again. <strong>Flash</strong> (hold, or the , key): every Output full white while held. See <em>Blackout and flash</em> under Output</td>
+<td><strong>Blackout</strong> (. key): every Output goes black at once, until pressed again. <strong>Flash</strong> (hold, or the , key): every Output full white while held. See <a href="nodes-output.html#note-blackout-and-flash"><em>Blackout and flash</em></a> under Output</td>
 </tr>
 <tr>
 <td>Phone remote</td>
@@ -82,25 +82,25 @@
 </tr>
 </tbody></table>
 <p>The scene&#39;s name is in the <strong>window&#39;s title bar</strong> (&quot;scene.patchflow — PatchFlow&quot;). On macOS the close button shows a dot while there are unsaved changes; it clears if you undo back to the saved state. ⌘-click the title to see where the file is.</p>
-<p><strong>Theme</strong> sets the editor&#39;s look, remembered on this computer:</p>
+<p id="note-theme"><strong>Theme</strong> sets the editor&#39;s look, remembered on this computer:</p>
 <ul>
-<li><strong>Dark</strong>: the default.</li>
-<li><strong>Stage (dim)</strong>: darker and lower in brightness, so the laptop doesn&#39;t light up a dark booth and the visuals stay the brightest thing in the room.</li>
-<li><strong>Paper (light)</strong>: the website&#39;s paper and ink, for daylight and the studio.</li>
-<li><strong>High contrast</strong>: black and white with bold edges, thicker wires and bigger focus rings.</li>
-<li><strong>CRT (amber)</strong>: amber phosphor on a dark tube, in a monospace font, with a soft glow and scanlines over the patch (never over the preview).</li>
-<li><strong>Swiss</strong>: the website&#39;s paper with black rules, square corners and one orange.</li>
-<li><strong>Follow system</strong>: Paper or Dark, following macOS&#39;s light / dark setting.</li>
+<li id="note-dark"><strong>Dark</strong>: the default.</li>
+<li id="note-stage-dim"><strong>Stage (dim)</strong>: darker and lower in brightness, so the laptop doesn&#39;t light up a dark booth and the visuals stay the brightest thing in the room.</li>
+<li id="note-paper-light"><strong>Paper (light)</strong>: the website&#39;s paper and ink, for daylight and the studio.</li>
+<li id="note-high-contrast"><strong>High contrast</strong>: black and white with bold edges, thicker wires and bigger focus rings.</li>
+<li id="note-crt-amber"><strong>CRT (amber)</strong>: amber phosphor on a dark tube, in a monospace font, with a soft glow and scanlines over the patch (never over the preview).</li>
+<li id="note-swiss"><strong>Swiss</strong>: the website&#39;s paper with black rules, square corners and one orange.</li>
+<li id="note-follow-system"><strong>Follow system</strong>: Paper or Dark, following macOS&#39;s light / dark setting.</li>
 </ul>
-<p><strong>UI</strong> scale and <strong>Wires</strong> thickness sit next to it and are remembered too; neither ever changes an output window. Text meets WCAG AA contrast in every theme, and wires keep their meaning: each kind has its own colour, tuned per theme, plus its dash and dot shape. Output windows, the preview and recordings show your visuals and are never themed.</p>
-<p><strong>Quality and render size.</strong> Heavy shaders (Lightning, Contours, Dive, Tunnel, Ferrofluid…) cost the same for every pixel, so drawing them smaller is the big saving at 4K. <strong>Quality</strong> (100 / 75 / 50%, remembered on this computer) draws every node that can at that share of the resolution; outputs stay full size and the smaller pictures are smoothly enlarged, so 50% is softer but about 4× cheaper. Measured at 4K on the Main stage example (M4 Pro): 29 fps at 100%, 51 at 75%, 104 at 50%. Right-click a node › <strong>Render size</strong> to override it for that node: <strong>full</strong> keeps it sharp whatever the Quality (good for Text and images, which are cheap), <strong>½</strong> or <strong>¼</strong> shrinks just that one; <strong>auto</strong> follows Quality. The node&#39;s title shows full / ½ / ¼ when set. Pixel-sized settings (blur radius, cell size) keep their look at any size. A few nodes that work on exact pixels (Interlace, Stereogram) always render at full size, as do 3D scenes.</p>
-<p><strong>Snapshots 1–8</strong> store whole &quot;looks&quot; (every slider, dropdown and switch) so you can jump between them in a show.</p>
+<p id="note-ui"><strong>UI</strong> scale and <strong>Wires</strong> thickness sit next to it and are remembered too; neither ever changes an output window. Text meets WCAG AA contrast in every theme, and wires keep their meaning: each kind has its own colour, tuned per theme, plus its dash and dot shape. Output windows, the preview and recordings show your visuals and are never themed.</p>
+<p id="note-quality-and-render-size"><strong>Quality and render size.</strong> Heavy shaders (Lightning, Contours, Dive, Tunnel, Ferrofluid…) cost the same for every pixel, so drawing them smaller is the big saving at 4K. <strong>Quality</strong> (100 / 75 / 50%, remembered on this computer) draws every node that can at that share of the resolution; outputs stay full size and the smaller pictures are smoothly enlarged, so 50% is softer but about 4× cheaper. Measured at 4K on the Main stage example (M4 Pro): 29 fps at 100%, 51 at 75%, 104 at 50%. Right-click a node › <strong>Render size</strong> to override it for that node: <strong>full</strong> keeps it sharp whatever the Quality (good for Text and images, which are cheap), <strong>½</strong> or <strong>¼</strong> shrinks just that one; <strong>auto</strong> follows Quality. The node&#39;s title shows full / ½ / ¼ when set. Pixel-sized settings (blur radius, cell size) keep their look at any size. A few nodes that work on exact pixels (Interlace, Stereogram) always render at full size, as do 3D scenes.</p>
+<p id="note-snapshots-18"><strong>Snapshots 1–8</strong> store whole &quot;looks&quot; (every slider, dropdown and switch) so you can jump between them in a show.</p>
 <ul>
-<li><strong>Store:</strong> click an empty slot, or <strong>Shift-click</strong> / <strong>Shift+1–8</strong> to overwrite one. Stored slots are highlighted.</li>
-<li><strong>Recall:</strong> click a stored slot, or press <strong>1–8</strong>.</li>
-<li><strong>Clear:</strong> <strong>Alt-click</strong>.</li>
-<li><strong>morph:</strong> how long a recall takes. <em>cut</em> is instant; 0.5–4 s glides sliders from the current look to the stored one (dropdowns and switches change at the start).</li>
-<li><strong>Left alone:</strong> sources (audio and video inputs, files), output windows, recording and Syphon, so recalling a look never cuts your input or a screen.</li>
+<li id="note-store"><strong>Store:</strong> click an empty slot, or <strong>Shift-click</strong> / <strong>Shift+1–8</strong> to overwrite one. Stored slots are highlighted.</li>
+<li id="note-recall"><strong>Recall:</strong> click a stored slot, or press <strong>1–8</strong>.</li>
+<li id="note-clear"><strong>Clear:</strong> <strong>Alt-click</strong>.</li>
+<li id="note-morph"><strong>morph:</strong> how long a recall takes. <em>cut</em> is instant; 0.5–4 s glides sliders from the current look to the stored one (dropdowns and switches change at the start).</li>
+<li id="note-left-alone"><strong>Left alone:</strong> sources (audio and video inputs, files), output windows, recording and Syphon, so recalling a look never cuts your input or a screen.</li>
 <li>Snapshots are saved with the scene.</li>
 </ul>
 <hr>

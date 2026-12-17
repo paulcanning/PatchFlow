@@ -38,20 +38,20 @@
     <main id="doc" class="doc">
       <p class="crumb"><a href="index.html">Guide</a> · Reference</p><h1>Known limits</h1>
       <ul>
-<li><strong>NDI isn&#39;t supported.</strong> The only Node binding is unmaintained and needs NewTek&#39;s SDK. Syphon covers macOS app-to-app.</li>
-<li><strong>Each screen copies the image once per frame.</strong> Every output window and the preview gets a full-resolution GPU copy. Several 4K outputs at once may need a faster machine.</li>
-<li><strong>Frame history is half resolution</strong> (32 frames; Slit-scan, Echo, RGB delay, Motion), to save memory.</li>
-<li><strong>Fluid</strong> swirls the previous frame with noise rather than simulating real fluid.</li>
-<li><strong>Compressed audio files over 300 MB</strong> get a plain progress bar instead of a waveform (WAVs of any size are fine).</li>
-<li><strong>Screen capture and system audio need macOS Screen Recording permission</strong> (system audio also needs macOS 13 or later).</li>
+<li id="note-ndi-isn39t-supported"><strong>NDI isn&#39;t supported.</strong> The only Node binding is unmaintained and needs NewTek&#39;s SDK. Syphon covers macOS app-to-app.</li>
+<li id="note-each-screen-copies-the-image-once-per-frame"><strong>Each screen copies the image once per frame.</strong> Every output window and the preview gets a full-resolution GPU copy. Several 4K outputs at once may need a faster machine.</li>
+<li id="note-frame-history-is-half-resolution"><strong>Frame history is half resolution</strong> (32 frames; Slit-scan, Echo, RGB delay, Motion), to save memory.</li>
+<li id="note-fluid"><strong>Fluid</strong> swirls the previous frame with noise rather than simulating real fluid.</li>
+<li id="note-compressed-audio-files-over-300-mb"><strong>Compressed audio files over 300 MB</strong> get a plain progress bar instead of a waveform (WAVs of any size are fine).</li>
+<li id="note-screen-capture-and-system-audio-need-macos-screen-recording-permission"><strong>Screen capture and system audio need macOS Screen Recording permission</strong> (system audio also needs macOS 13 or later).</li>
 <li><strong>Set list:</strong> while a scene is cued it runs beside the live one (about 10 preview frames a second, plus anything it computes), so a very heavy scene can cost some fps until it goes live. Its videos start playing when it&#39;s cued.</li>
-<li><strong>MIDI has only been tested with simulated messages here.</strong></li>
+<li id="note-midi-has-only-been-tested-with-simulated-messages-here"><strong>MIDI has only been tested with simulated messages here.</strong></li>
 <li><strong>3D models</strong> keep their shape and one colour texture: other materials and textures, animation and skinning are dropped, and compressed (Draco / meshopt) glTF isn&#39;t decoded.</li>
-<li><strong>Scrubbing video</strong> (Video In position mode) is only as smooth as the file&#39;s keyframes allow: files with keyframes seconds apart update a few times a second. An every-frame-keyframe copy (<code>ffmpeg … -g 1</code>, see Video In) or an image sequence scrubs smoothly.</li>
-<li><strong>ProRes and MJPEG video can&#39;t be played</strong>; use H.264, HEVC, VP9 or AV1.</li>
-<li><strong>Phone remote and streams are local-network only</strong> (no internet relay), and the pairing link changes each launch. Venue Wi-Fi that isolates devices from each other (&quot;client isolation&quot;, common on guest networks) blocks them; use your own router or the Mac&#39;s Ethernet.</li>
-<li><strong>Streams are video only</strong> and use VP8. They&#39;ve been tested with Chromium browsers; Safari on iPhone / iPad should work (it has the same WebRTC support) but hasn&#39;t been tested here.</li>
-<li><strong>Body Tracking</strong> follows one person&#39;s wrists and nose only: no fingers, face expressions or multiple people. It needs the person reasonably visible; dark rooms and very small figures lose them. Its mask is worked out at 256 pixels, so fine detail like loose hair is approximate, and where clothes match the background closely the edge can take a little of it.</li>
+<li id="note-scrubbing-video"><strong>Scrubbing video</strong> (Video In position mode) is only as smooth as the file&#39;s keyframes allow: files with keyframes seconds apart update a few times a second. An every-frame-keyframe copy (<code>ffmpeg … -g 1</code>, see Video In) or an image sequence scrubs smoothly.</li>
+<li id="note-prores-and-mjpeg-video-can39t-be-played"><strong>ProRes and MJPEG video can&#39;t be played</strong>; use H.264, HEVC, VP9 or AV1.</li>
+<li id="note-phone-remote-and-streams-are-local-network-only"><strong>Phone remote and streams are local-network only</strong> (no internet relay), and the pairing link changes each launch. Venue Wi-Fi that isolates devices from each other (&quot;client isolation&quot;, common on guest networks) blocks them; use your own router or the Mac&#39;s Ethernet.</li>
+<li id="note-streams-are-video-only"><strong>Streams are video only</strong> and use VP8. They&#39;ve been tested with Chromium browsers; Safari on iPhone / iPad should work (it has the same WebRTC support) but hasn&#39;t been tested here.</li>
+<li id="note-body-tracking"><strong>Body Tracking</strong> follows one person&#39;s wrists and nose only: no fingers, face expressions or multiple people. It needs the person reasonably visible; dark rooms and very small figures lose them. Its mask is worked out at 256 pixels, so fine detail like loose hair is approximate, and where clothes match the background closely the edge can take a little of it.</li>
 <li><strong>Audio In <code>pitch</code></strong> follows the loudest note, which suits melodies and sparse music better than dense mixes. It isn&#39;t chord or key detection.</li>
 </ul>
 

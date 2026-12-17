@@ -41,7 +41,7 @@
 <div class="shots"><figure class="card"><img src="img/nodes/blend-node.webp" alt="The Blend node in the editor, with its controls at their defaults" width="268" height="158" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/blend.webp" alt="What Blend makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Combines two images <code>a</code> and <code>b</code>.</p>
 <ul>
 <li><strong>mode:</strong> <code>mix</code>, <code>add</code>, <code>screen</code>, <code>multiply</code>, <code>difference</code>, <code>over</code> (b layered on top of a, using b&#39;s own transparency), <code>mask</code> (a only where b is solid), <code>mask by brightness</code> (a only where b is bright).<ul>
-<li><strong>Photo-editor modes</strong>, as in Photoshop or GIMP, with <code>b</code> as the top layer:<ul>
+<li id="note-photo-editor-modes"><strong>Photo-editor modes</strong>, as in Photoshop or GIMP, with <code>b</code> as the top layer:<ul>
 <li><code>overlay</code>: boosts contrast, so a&#39;s darks get darker and lights lighter, tinted by b. Good for laying a texture or a colour wash over footage.</li>
 <li><code>soft light</code>: a gentle overlay.</li>
 <li><code>hard light</code>: overlay led by b instead of a, so it&#39;s punchier.</li>
@@ -53,8 +53,8 @@
 <li>These layer <code>b</code> on <code>a</code> by <code>b</code>&#39;s own transparency, like <code>over</code>: where <code>b</code> is see-through, <code>a</code> shows unchanged.</li>
 </ul>
 </li>
-<li><strong>opacity</strong> <code>1 [0–1]</code>: how much of <code>b</code>&#39;s effect is applied. In mix mode 0 shows only <code>a</code> and 1 only <code>b</code>; in the add/screen/multiply/difference/over and photo-editor modes 0 leaves <code>a</code> untouched; in the mask modes 0 turns the mask off (all of <code>a</code> shows).</li>
-<li><strong>Layering one image on another, both at full strength:</strong> use <code>over</code> with opacity 1. <code>b</code> sits on top exactly as it is (its solid parts cover <code>a</code>, its see-through parts show <code>a</code>, and half-transparent parts blend at their own strength), and <code>a</code> is unchanged underneath. That needs <code>b</code> to <em>have</em> transparency:<ul>
+<li id="note-opacity"><strong>opacity</strong> <code>1 [0–1]</code>: how much of <code>b</code>&#39;s effect is applied. In mix mode 0 shows only <code>a</code> and 1 only <code>b</code>; in the add/screen/multiply/difference/over and photo-editor modes 0 leaves <code>a</code> untouched; in the mask modes 0 turns the mask off (all of <code>a</code> shows).</li>
+<li id="note-layering-one-image-on-another-both-at-full-strength"><strong>Layering one image on another, both at full strength:</strong> use <code>over</code> with opacity 1. <code>b</code> sits on top exactly as it is (its solid parts cover <code>a</code>, its see-through parts show <code>a</code>, and half-transparent parts blend at their own strength), and <code>a</code> is unchanged underneath. That needs <code>b</code> to <em>have</em> transparency:<ul>
 <li>Shapes, text, waves, scopes, 3D objects, particles, SVGs and PNGs with transparency all do.</li>
 <li>Video, JPEGs, Gradient and Noise field are solid everywhere, so <code>over</code> simply shows <code>b</code>. Either make the parts you don&#39;t want transparent first with <strong>Key</strong> (remove dark, remove bright or a colour, e.g. a green screen), or, if <code>b</code> is bright things on black (fire, particles, light leaks), use <strong>screen</strong> (or <strong>add</strong> for a hotter look): black disappears and both images stay at full brightness, no transparency needed.</li>
 <li><code>mix</code> is a crossfade, not layering: in between 0 and 1 both images are partly faded.</li>
@@ -89,17 +89,17 @@
 <li><strong>soft</strong> <code>0.05 [0–0.5]</code>: how soft the edge of the wipes is (0 = a hard line).</li>
 <li><strong>count</strong> <code>8 [2–32]</code>: how many slats (blinds), strips (slices) or rows of tiles (blocks).</li>
 <li><strong>angle</strong> <code>0 [0–1]</code>: turns the straight wipes and the blinds, in turns: 0.25 makes <code>wipe right</code> a wipe down and the blinds vertical, 0.125 diagonal. For <code>clock</code>, where the hand starts.</li>
-<li><strong>x</strong> / <strong>y</strong> <code>0 [−1–1]</code>: the centre for iris, diamond, clock, zoom, ripple and swirl (0, 0 = the middle of the frame).</li>
+<li id="note-x"><strong>x</strong> / <strong>y</strong> <code>0 [−1–1]</code>: the centre for iris, diamond, clock, zoom, ripple and swirl (0, 0 = the middle of the frame).</li>
 <li><strong>direction:</strong> <code>forward</code> or <code>reverse</code>: wipes from the other side, slides, pushes and slices from the other way, the swirl turning the other way round.</li>
 </ul>
 <h2 id="switcher"><a class="anchor" href="#switcher" aria-hidden="true">#</a>Switcher</h2>
 <div class="shots"><figure class="card"><img src="img/nodes/switcher-node.webp" alt="The Switcher node in the editor, with its controls at their defaults" width="268" height="394" loading="lazy" decoding="async" /></figure><figure class="pic"><img src="img/nodes/switcher.webp" alt="What Switcher makes with its default settings" width="960" height="540" loading="lazy" decoding="async" /></figure></div><p>Four decks <code>a b c d</code>.</p>
 <ul>
-<li><strong>select</strong> <code>0 [0–3]</code>: which deck is showing (0 = a, 1 = b, 2 = c, 3 = d). A wired 0–1 signal sweeps the whole range (0.34 → b, 1 → d), and the value is rounded to the nearest deck.</li>
-<li><strong>time</strong> <code>0.5 [0–5 s]</code>: whenever select changes, it plays the transition from the old deck to the new one over this long (0 = a hard cut).</li>
-<li><strong>style</strong>, <strong>soft</strong>, <strong>count</strong>, <strong>angle</strong>, <strong>x</strong>, <strong>y</strong>, <strong>direction</strong>: the transition and its settings, from fades and wipes to slides, zoom, pixelate, ripple, swirl and burn: see <em>Crossfade</em> above.</li>
+<li id="note-select"><strong>select</strong> <code>0 [0–3]</code>: which deck is showing (0 = a, 1 = b, 2 = c, 3 = d). A wired 0–1 signal sweeps the whole range (0.34 → b, 1 → d), and the value is rounded to the nearest deck.</li>
+<li id="note-time"><strong>time</strong> <code>0.5 [0–5 s]</code>: whenever select changes, it plays the transition from the old deck to the new one over this long (0 = a hard cut).</li>
+<li><strong>style</strong>, <strong>soft</strong>, <strong>count</strong>, <strong>angle</strong>, <strong>x</strong>, <strong>y</strong>, <strong>direction</strong>: the transition and its settings, from fades and wipes to slides, zoom, pixelate, ripple, swirl and burn: see <a href="#crossfade"><em>Crossfade</em></a>.</li>
 <li>Wire a Trigger (step mode, 4 steps) into <code>select</code> to change decks on the beat.</li>
-<li><strong>Only the decks in play are rendered:</strong> the one showing, plus the one it&#39;s leaving while a transition plays. Everything that feeds only the hidden decks rests, so four heavy looks cost about the same as one. A deck picks up where it left off when it comes back (a Feedback or Trails chain inside it resumes from its last picture). Crossfade does the same at fade 0 or 1, and Blend skips <code>b</code> at opacity 0.</li>
+<li id="note-only-the-decks-in-play-are-rendered"><strong>Only the decks in play are rendered:</strong> the one showing, plus the one it&#39;s leaving while a transition plays. Everything that feeds only the hidden decks rests, so four heavy looks cost about the same as one. A deck picks up where it left off when it comes back (a Feedback or Trails chain inside it resumes from its last picture). Crossfade does the same at fade 0 or 1, and Blend skips <code>b</code> at opacity 0.</li>
 </ul>
 
       <nav class="pager" aria-label="Previous and next page">

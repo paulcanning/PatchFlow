@@ -39,11 +39,11 @@
       <p class="crumb"><a href="index.html">Guide</a> · Reference</p><h1>Long shows and recovery</h1>
       <p>PatchFlow is built to run unattended for hours or days:</p>
 <ul>
-<li><strong>The display never sleeps while an output window is open</strong> (macOS&#39;s display sleep is held off; it&#39;s released when the last output closes). The Mac&#39;s own lock screen or a scheduled shutdown still apply.</li>
-<li><strong>If the graphics driver resets</strong> (it can happen when displays are plugged in or out mid-show), the picture is rebuilt automatically, usually within a second. If the GPU doesn&#39;t come back within 3 seconds, the editor reloads itself.</li>
-<li><strong>If the editor page crashes or is reloaded</strong>, the patch comes back from the autosave (at most 5 seconds old) and <strong>the output windows that were open reopen on their screens</strong>, without the start panel. It gives up after 3 recoveries in a minute rather than looping. Feedback trails and simulations restart from empty.</li>
-<li><strong>Time-based animation stays smooth indefinitely:</strong> the shaders&#39; clock wraps every 4 hours (one tiny jump each time), because 32-bit time turns steppy after about a day. Sliders, LFOs and the BPM Clock use full-precision time and never jump.</li>
-<li><strong>Measured on an M4 Pro:</strong> a 10-minute soak of a 17-node stress patch held steady memory (JavaScript heap 30 MB, renderer process about 260 MB), and loading scenes 56 times in a row leaves nothing behind.</li>
+<li id="note-the-display-never-sleeps-while-an-output-window-is-open"><strong>The display never sleeps while an output window is open</strong> (macOS&#39;s display sleep is held off; it&#39;s released when the last output closes). The Mac&#39;s own lock screen or a scheduled shutdown still apply.</li>
+<li id="note-if-the-graphics-driver-resets"><strong>If the graphics driver resets</strong> (it can happen when displays are plugged in or out mid-show), the picture is rebuilt automatically, usually within a second. If the GPU doesn&#39;t come back within 3 seconds, the editor reloads itself.</li>
+<li id="note-if-the-editor-page-crashes-or-is-reloaded"><strong>If the editor page crashes or is reloaded</strong>, the patch comes back from the autosave (at most 5 seconds old) and <strong>the output windows that were open reopen on their screens</strong>, without the start panel. It gives up after 3 recoveries in a minute rather than looping. Feedback trails and simulations restart from empty.</li>
+<li id="note-time-based-animation-stays-smooth-indefinitely"><strong>Time-based animation stays smooth indefinitely:</strong> the shaders&#39; clock wraps every 4 hours (one tiny jump each time), because 32-bit time turns steppy after about a day. Sliders, LFOs and the BPM Clock use full-precision time and never jump.</li>
+<li id="note-measured-on-an-m4-pro"><strong>Measured on an M4 Pro:</strong> a 10-minute soak of a 17-node stress patch held steady memory (JavaScript heap 30 MB, renderer process about 260 MB), and loading scenes 56 times in a row leaves nothing behind.</li>
 </ul>
 
       <nav class="pager" aria-label="Previous and next page">
