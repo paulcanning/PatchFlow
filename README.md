@@ -1451,6 +1451,8 @@ Puts an image on a screen, and also records and publishes it.
 
 ## Keyboard shortcuts
 
+On Windows and Linux read **⌘** as **Ctrl** and **⇧⌘** as **Ctrl+Shift**; the menus, toolbar tooltips and right-click items say which key this machine uses.
+
 | Key | Where | Does |
 |---|---|---|
 | ⌘S / ⇧⌘S / ⌘O | anywhere | save / save as / open |
