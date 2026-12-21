@@ -99,7 +99,7 @@
 <li id="note-fit"><strong>fit:</strong> <code>cover</code> (fill the frame, cropping), <code>contain</code> (whole image, letterboxed), <code>stretch</code>.</li>
 </ul>
 <h2 id="video-in"><a class="anchor" href="#video-in" aria-hidden="true">#</a>Video In</h2>
-<div class="shots"><figure class="card"><img src="img/nodes/video-in-node.webp" alt="The Video In node in the editor, with its controls at their defaults" width="268" height="394" loading="lazy" decoding="async" /></figure></div><p>A video file, a camera, or a screen or app window.</p>
+<div class="shots"><figure class="card"><img src="img/nodes/video-in-node.webp" alt="The Video In node in the editor, with its controls at their defaults" width="268" height="478" loading="lazy" decoding="async" /></figure></div><p>A video file, a camera, or a screen or app window.</p>
 <ul>
 <li><strong>source:</strong> <code>none</code>, <code>file</code>, cameras, and screens. Choose <code>screen / window…</code> to list your displays and app windows (that&#39;s when macOS asks for Screen Recording permission), then pick one of the <code>screen: …</code> entries that appear. The list stays up to date each time you open the menu. The node warns if permission is missing.</li>
 <li id="note-load-file"><strong>load file</strong>, or drop a file. <strong>Transport</strong> as on Audio In: scrubber, ⏮ ⏪ ▶/❚❚ ⏹ ⏩, <strong>loop</strong>.</li>
@@ -113,6 +113,11 @@
 </ul>
 </li>
 <li><strong>speed</strong> <code>1 [0–4]</code>: playback rate (files, <code>play</code> mode). <strong>fit</strong> as on Image.</li>
+<li id="note-cut"><strong>cut</strong> <code>0 [0–1]</code>: autocut (files, <code>play</code> mode). Each time it crosses 0.5 going up, the video jumps to a random moment in the file and keeps playing from there: wire Audio In <code>beat</code> or a Trigger in for a cut on every beat or every bar. Unlike <code>position</code> mode, which holds one frame, the picture keeps moving between cuts. A cut never lands within 3 s of where the video already is (a quarter of the clip for clips under 12 s), so every cut is a visible jump.<ul>
+<li id="note-skip-start"><strong>skip start</strong> / <strong>skip end</strong> <code>0 [0–120]</code> seconds: keep cuts away from the beginning and end, e.g. a title card or credits. Ignored if they leave less than half a second.</li>
+<li>How fast a cut shows depends on the file, as with scrubbing: it decodes from the keyframe before the new moment. A file with frequent keyframes (<code>-g 15</code> above) cuts instantly; one with keyframes seconds apart may hold the last frame for a moment first.</li>
+</ul>
+</li>
 <li><strong>Outputs:</strong> <code>out</code> plus <code>brightness</code> and <code>motion</code> (0–1, how much the picture is changing), so video can drive other things.</li>
 </ul>
 <h2 id="body-tracking"><a class="anchor" href="#body-tracking" aria-hidden="true">#</a>Body Tracking</h2>

@@ -123,6 +123,11 @@ Node-based, audio-reactive visuals for live shows, streams and installations. Wi
   - [Recipes](#recipes)
   - [Files, formats and permissions](#files-formats-and-permissions)
   - [Keyboard shortcuts](#keyboard-shortcuts)
+  - [For developers](#for-developers)
+  - [Long shows and recovery](#long-shows-and-recovery)
+  - [Known limits](#known-limits)
+  - [Thanks](#thanks)
+  - [Licence](#licence)
   - [Long shows and recovery](#long-shows-and-recovery)
   - [Known limits](#known-limits)
   - [Thanks](#thanks)
@@ -388,7 +393,8 @@ Microphone, line-in or an audio file, turned into control signals.
   - `brightness`: how bright or bassy the sound is (its spectral centroid, the "average" frequency weighted by loudness), on a log scale from 100 Hz (0) to 10 kHz (1). A bass drop pulls it down; hi-hats, cymbals and distorted leads push it up. Goes through auto, gain and smooth like `level`. With auto on, it swings with changes in tone, so a steady sound reads 0.
   - `onset`: any *new* sound at any pitch (spectral flux: how much the spectrum grew since the last frame). It spikes on every note, chord change, snare or clap, not just kicks, and stays near 0 on held notes. Goes through auto, gain and smooth. Wire it into a Trigger or Strobe for hits that `beat` misses.
   - `pitch`: the strongest note right now, as its place in the octave: C = 0, C♯ = 1/12, D = 2/12 … B = 11/12 (A = 0.75), whatever the octave. It's read from a long, fine-grained spectrum (5.9 Hz steps, so even bass notes are told apart) averaged over about 0.3 s, and holds its last value while it's quiet. Made for hue: wire it straight into a hue slider and each note gets its own colour. With chords or full mixes it follows whichever note is loudest overall, so it's steadiest on melodic, sparse music.
-  - `strength`: `beat` scaled by how big the hit was, next to the recent big ones: a full hit peaks at 1, a ghost note or soft kick at down to 0.35. Wire it where `beat` would go to make big hits punch harder than small ones. It's the last output, under `bpm`.
+  - `strength`: `beat` scaled by how big the hit was, next to the recent big ones: a full hit peaks at 1, a ghost note or soft kick at down to 0.35. Wire it where `beat` would go to make big hits punch harder than small ones. It's under `bpm`.
+  - `intensity`: how hard the music is going right now, 0–1: it rises into a drop and sinks through a breakdown. It mixes bass, loudness and how many kicks there were over the last ~2 s, measured against the loudest and quietest of the last minute or so (so it reaches 1 on a quiet mix too), and moves slowly: about 0.7 s to rise, 2.2 s to fall, so it never flickers on single hits. `gain`, `auto` and `smooth` don't affect it. It learns the track as it plays, so for the first minute it compares only with what it has heard so far. It's the last output, under `strength`.
   - `bpm`: the tempo written inside the file's own metadata, as a plain BPM number (140, not 0–1), or 0 when the file has none. FL Studio's WAV exports carry it in an ACID chunk; MP3s use an ID3 `TBPM` or `TXXX` TEMPO tag; FLAC and Ogg use a `BPM` comment. The node shows it as `bpm: 140 (file)`. Wire it into a BPM Clock's `tempo` input and the clock locks to the song's tempo.
   - `spectrum`: image data carrying the spectrum, waveform and left/right channels, for Waves, Oscilloscope, Spectrogram, Band and 3D Object `bands`.
 
@@ -572,6 +578,9 @@ A video file, a camera, or a screen or app window.
     `-g 15` instead of `-g 1` (a keyframe every 15 frames) is a middle ground: about a quarter of the size and still smooth (~60 frames a second). Scaling a 4K source to 1080p (`scale=1920:-2`) also makes every jump cheaper. An image sequence on the Image node scrubs smoothly too.
   - ProRes and MJPEG files can't be played at all (the video decoder built into the app doesn't support them). Use H.264, H.265/HEVC, VP9 or AV1.
 - **speed** `1 [0–4]`: playback rate (files, `play` mode). **fit** as on Image.
+- **cut** `0 [0–1]`: autocut (files, `play` mode). Each time it crosses 0.5 going up, the video jumps to a random moment in the file and keeps playing from there: wire Audio In `beat` or a Trigger in for a cut on every beat or every bar. Unlike `position` mode, which holds one frame, the picture keeps moving between cuts. A cut never lands within 3 s of where the video already is (a quarter of the clip for clips under 12 s), so every cut is a visible jump.
+  - **skip start** / **skip end** `0 [0–120]` seconds: keep cuts away from the beginning and end, e.g. a title card or credits. Ignored if they leave less than half a second.
+  - How fast a cut shows depends on the file, as with scrubbing: it decodes from the keyframe before the new moment. A file with frequent keyframes (`-g 15` above) cuts instantly; one with keyframes seconds apart may hold the last frame for a moment first.
 - **Outputs:** `out` plus `brightness` and `motion` (0–1, how much the picture is changing), so video can drive other things.
 
 #### Body Tracking
@@ -1372,12 +1381,12 @@ Puts an image on a screen, and also records and publishes it.
   - The toolbar shows **■ BLACKOUT** or **□ FLASH** while one is on. They aren't part of the scene: undo, snapshots and the set list never change them, and the app always starts with them off.
 - **Display:** **mode** `window` / `fullscreen`, **display** (which monitor), then **open / close**. In the output window, **Esc** closes it and **F** toggles **show fps**. Add more Output nodes for more screens.
 - **Background:** **bg colour** (hsb / rgb) and **bg hue / bg sat / bg bright**, shown wherever the image is transparent. Wireable, e.g. bass → bg bright.
-- **record:** saves what the output window shows, with the Audio In sound, to **Movies › AV Recordings** as WebM (VP9 + Opus; YouTube takes it as it is). It opens the output window if it's closed. If nothing is playing, every Audio In and Video In file goes back to the start and plays, so a track (and its timed lyrics) is recorded from the top: open the scene, press record, turn record off at the end. If something is already playing (recording mid-set), nothing is restarted. **recording** shows time and file name. It records in real time at the window's size, so a patch that drops frames on screen drops them in the file.
+- **record:** saves what the output window shows, with the Audio In sound, to **Movies › PatchFlow Recordings** as WebM (VP9 + Opus; YouTube takes it as it is). It opens the output window if it's closed. If nothing is playing, every Audio In and Video In file goes back to the start and plays, so a track (and its timed lyrics) is recorded from the top: open the scene, press record, turn record off at the end. If something is already playing (recording mid-set), nothing is restarted. **recording** shows time and file name. It records in real time at the window's size, so a patch that drops frames on screen drops them in the file.
 - **warp:** corner-pin for projectors.
   - Turn on **edit warp** and drag the four corners in the output window to fit a wall, screen or object. Any four-sided shape works, however extreme; a corner stops where dragging it further would fold the shape or cross its edges (that can't be projected).
   - **warp** keeps it applied; **reset warp** restores the full frame.
   - The corners are saved with the scene.
-- **syphon** (macOS): publishes this output as a Syphon source "AV – Output N" for **OBS** (add a *Syphon Client* source), Resolume, VDMX, MadMapper, TouchDesigner…
+- **syphon** (macOS): publishes this output as a Syphon source "PatchFlow – Output N" for **OBS** (add a *Syphon Client* source), Resolume, VDMX, MadMapper, TouchDesigner…
   - **syphon size:** 960×540 / 1280×720 / 1920×1080.
   - Works without an output window. Unwarped, with the background colour.
 - **stream:** watch this output in a web browser on another device on the same network (WebRTC, the technology browsers use for video calls). Turning it on shows a QR code; scan it, or open the link in any browser. See [Phone remote and streaming](#phone-remote-and-streaming-to-other-devices) for pairing.
@@ -1405,9 +1414,11 @@ Puts an image on a screen, and also records and publishes it.
 - **Psychedelic mandala (UV-poster / festival look):** Shape (grid) → **Kaleidoscope** → **Contours** (density 12, lines 0.3, sat 0.65). Wire Audio In `bass` into Contours `flow` so the bands surge on the drops, and an LFO into Kaleidoscope `rotation`.
 - **Dancer controls the visuals:** Video In (camera) → **Body Tracking**. `right hand y` → Twirl `amount`, `left hand x` → Shape `hue`. Body Tracking `out` → **Feedback** for a trail of the dancer, over a Noise field with Blend.
 - **Projection mapping:** Output → **edit warp**, drag the corners onto the surface, then turn edit warp off. **warp** stays on.
-- **Stream to Twitch / YouTube:** Output → **syphon** on → in OBS add *Syphon Client* "AV – Output N".
+- **Stream to Twitch / YouTube:** Output → **syphon** on → in OBS add *Syphon Client* "PatchFlow – Output N".
+- **Music-video cuts:** Video In (a long clip, a keyframe every 15 frames) with Audio In `beat` → Trigger (every 4) `pulse` → Video In `cut`: a jump to a new moment every bar, playing on between cuts.
 - **Scratch a video to the beat:** Video In (an every-frame-keyframe copy, see Video In) with **playback** position. Audio In `bass` → Map (gain 0.5, release 0.4) → `position`. Every kick jumps forward, and the release drifts it back.
 - **Lyrics on the beat:** Text → **load text file** (one lyric per line). BPM Clock `beat` → Trigger (every 4) `pulse` → Text `next`: a new line every bar. For lyrics timed to the song itself, load a `.lrc` file instead (see Text).
+- **Heavier in the drops:** Audio In `intensity` → **Glitch** `amount` (or Feedback `zoom`, Glow `amount`): calm through the breakdown, wild in the drop. Or `intensity` → **Crossfade** `fade` with a calm chain in `a` and a heavy one in `b`: the look slides over as each drop builds.
 - **A melody in colour:** Audio In `pitch` → Shape `hue`. Each note gets its own colour (C red … through the rainbow).
 - **Patterned pulses:** BPM Clock `beats` → **Sequencer** `beats` (rate 2, steps 8; paint a rhythm). `out` → Map (release 0.15) → Shape `size`, or `pulse` → Strobe `trigger`.
 - **Your logo in 3D:** 3D Object → **load model** (a GLB of your logo), copies 12, layout ring, spinY 0.3, with Audio In `spectrum` → `spectrum` and bands 1.
@@ -1425,7 +1436,7 @@ Puts an image on a screen, and also records and publishes it.
   - inside a bundle the scene stores paths as `assets/…`, relative to the scene file, so the folder works wherever it's unzipped. Saving a scene that sits next to its `assets` folder keeps those paths relative, so an opened bundle stays a bundle after you edit and save it;
   - the scene you're working on is not changed and stays the open file; a bundle never overwrites an existing folder or .zip.
 - **Autosave:** the current session is kept every 5 seconds and restored on launch, so a crash or accidental quit doesn't lose work.
-- **Recordings:** `~/Movies/AV Recordings/AV <date time>.webm`.
+- **Recordings:** `~/Movies/PatchFlow Recordings/PatchFlow <date time>.webm`.
 - **Media:**
   - **Audio:** mp3, wav, ogg, flac, m4a, aac, aif, plus the soundtrack of a video file.
   - **Video:** mp4, webm, mov, m4v, mkv, encoded as H.264, HEVC, VP9 or AV1 (not ProRes or MJPEG).
